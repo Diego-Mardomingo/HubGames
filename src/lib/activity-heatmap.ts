@@ -177,6 +177,21 @@ export function dayLabel(day: Pick<HeatDay, 'date' | 'minutes' | 'achievements'>
     return parts.join(' · ')
 }
 
+const RANGE = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** «dic 2025 – nov 2026»: lo que abarca el mapa. */
+export function heatmapRangeLabel(map: Pick<Heatmap, 'from' | 'to'>): string {
+    const f = (d: string) => RANGE.format(new Date(`${d}T00:00:00Z`)).replace('.', '')
+    return `${f(map.from)} – ${f(map.to)}`
+}
+
+/** El día con más tiempo jugado del mapa (null si no hay horas registradas). */
+export function longestDay(map: Pick<Heatmap, 'days'>): HeatDay | null {
+    let best: HeatDay | null = null
+    for (const d of map.days) if (!d.future && d.minutes > 0 && (!best || d.minutes > best.minutes)) best = d
+    return best
+}
+
 /** Resumen textual del mapa entero, para lectores de pantalla. */
 export function heatmapSummary(map: Heatmap): string {
     const { minutes, achievements, activeDays } = map.totals

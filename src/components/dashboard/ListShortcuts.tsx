@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { moveListCount, type ListCountKey } from '@/lib/dashboard'
-import { ChevronRight } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 import CountUp from '@/components/CountUp'
 
 const LIST_SHORTCUTS: { key: ListCountKey; label: string }[] = [
@@ -37,13 +37,13 @@ function listShortcut(list: string): HTMLElement | null {
     const el = document.querySelector<HTMLElement>(`.home-lib [data-list="${list}"]`)
     if (!el) return null
     const r = el.getBoundingClientRect()
-    const nav = el.closest('.home-lib__bar')?.getBoundingClientRect()
+    const nav = el.closest('.home-lib__keys')?.getBoundingClientRect()
     // En móvil los atajos se desplazan en horizontal: uno fuera de la franja no cuenta.
     const inside = !nav || (r.right > nav.left && r.left < nav.right)
     return r.width > 0 && inside && r.bottom > 0 && r.top < window.innerHeight ? el : null
 }
 
-/** Atajos a tus listas: una franja con un tramo por lista, tan ancho como lo que tiene, y la bandeja aparte. */
+/** Atajos a tus listas: una barra con un tramo por lista, tan ancho como lo que tiene; debajo, cada lista con su número; la bandeja aparte. */
 export default function ListShortcuts({ counts: initial, limit, style }: { counts: Record<ListCountKey, number>; limit: number; style?: CSSProperties }) {
     // Los cambios hechos en el Inicio se suman a lo que vino del servidor; al recargar (sincronizar), manda el servidor.
     const [base, setBase] = useState(initial)
@@ -76,39 +76,59 @@ export default function ListShortcuts({ counts: initial, limit, style }: { count
 
     const shelves = LIST_SHORTCUTS.filter((l) => l.key !== 'bandeja' && (l.key === 'jugando' || counts[l.key] > 0))
     const total = shelves.reduce((sum, l) => sum + counts[l.key], 0)
+    // Al pasar por una lista (o enfocarla), su tramo de la barra sube y el resto se apaga.
+    const [hot, setHot] = useState<ListCountKey | null>(null)
+    const over = counts.jugando > limit
     return (
-        <nav className="home-lib hg-enter" style={style} aria-label="Tus listas">
-            {/* Cada tramo es tan ancho como su lista: la franja es la forma de tu biblioteca y a la vez la navegación */}
-            <ul className="home-lib__bar">
-                {shelves.map(({ key, label }) => {
-                    const over = key === 'jugando' && counts.jugando > limit
-                    return (
-                        <li key={key} style={{ '--n': Math.max(1, counts[key]) } as CSSProperties}>
-                            <Link
-                                href={`/biblioteca?estado=${key}`}
-                                className={`home-lib__seg st-${key}${over ? ' is-over' : ''}`}
-                                data-list={key}
-                                title={`Ver ${label.toLowerCase()} (${counts[key]} de ${total})`}
-                            >
-                                <span className="home-lib__label">
-                                    {label}
-                                    <ChevronRight aria-hidden />
-                                </span>
-                                <b>
-                                    <CountUp value={counts[key]} />
-                                    {key === 'jugando' && <small>/{limit}</small>}
-                                </b>
-                            </Link>
-                        </li>
-                    )
-                })}
+        <nav className={`home-lib hg-enter${hot ? ' is-hot' : ''}`} style={style} aria-label="Tus listas">
+            {/* La barra es la forma de tu biblioteca: cada tramo, tan ancho como su lista */}
+            <div className="home-lib__bar" aria-hidden>
+                {shelves.map(({ key }, i) => (
+                    <span
+                        key={key}
+                        className={`home-lib__seg st-${key}${hot === key ? ' is-hot' : ''}`}
+                        style={{ '--n': Math.max(1, counts[key]), '--k': i } as CSSProperties}
+                    />
+                ))}
+            </div>
+            <ul className="home-lib__keys">
+                {shelves.map(({ key, label }) => (
+                    <li key={key}>
+                        <Link
+                            href={`/biblioteca?estado=${key}`}
+                            className={`home-lib__key st-${key}${key === 'jugando' && over ? ' is-over' : ''}`}
+                            data-list={key}
+                            title={`Ver ${label.toLowerCase()} (${counts[key]} de ${total})`}
+                            onPointerEnter={() => setHot(key)}
+                            onPointerLeave={() => setHot(null)}
+                            onFocus={() => setHot(key)}
+                            onBlur={() => setHot(null)}
+                        >
+                            <b>
+                                <CountUp value={counts[key]} />
+                                {key === 'jugando' && (
+                                    <>
+                                        <small>/{limit}</small>
+                                        <span className="home-lib__slots" aria-hidden>
+                                            {Array.from({ length: Math.max(limit, Math.min(counts.jugando, 6)) }, (_, i) => (
+                                                <i key={i} className={i < counts.jugando ? undefined : 'is-free'} />
+                                            ))}
+                                        </span>
+                                    </>
+                                )}
+                            </b>
+                            <span className="home-lib__label">{label}</span>
+                        </Link>
+                    </li>
+                ))}
             </ul>
             {counts.bandeja > 0 && (
                 <div className="home-lib__tray" data-list="bandeja">
+                    <Inbox aria-hidden />
                     <p>
                         <b>
                             <CountUp value={counts.bandeja} /> {counts.bandeja === 1 ? 'juego' : 'juegos'}
-                        </b>
+                        </b>{' '}
                         en la bandeja
                     </p>
                     <Link href="/biblioteca/bandeja" className="home-btn home-btn--inv">

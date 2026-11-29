@@ -146,6 +146,18 @@ export function judiStreak(days: JudiDay[], today: string): number {
     return streak
 }
 
+/** Mejor racha de JUDI: la serie más larga de JUDI publicados seguidos acertados (la actual cuenta si es la mayor). */
+export function judiBestStreak(days: JudiDay[]): number {
+    const sorted = [...days].sort((a, b) => (parseJudiDate(a.fecha) ?? 0) - (parseJudiDate(b.fecha) ?? 0))
+    let best = 0
+    let run = 0
+    for (const day of sorted) {
+        run = day.completado ? run + 1 : 0
+        best = Math.max(best, run)
+    }
+    return best
+}
+
 function time(iso: string | null): number {
     return iso ? Date.parse(iso) : 0
 }
