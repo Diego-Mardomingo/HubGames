@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio, parte baja | HubGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/*
+  Mockup (docs/mockups): la franja de listas y la parte baja del Inicio (tu año, metas, JUDI y ¿Qué juego hoy?)
+  llevadas al estilo de inicio-refract.html. Plano: la elevación es solo luminosidad, las secciones se separan con
+  un filete superior (como Logros recientes | Sale pronto), el color va sobre datos y la acción es la píldora invertida.
+  Tokens copiados de src/styles/globals.css.
+*/
+:root {
+  --background: #eef0f3; --foreground: #1b1f27; --muted: #5d6472;
+  --surface: #ffffff; --surface-2: #e4e7ec; --surface-3: #d6dae1;
+  --border: #dadde3; --border-hover: #c3c8d1;
+  --primary: #2453ff; --primary-glow: rgba(36, 83, 255, 0.12);
+  --danger: #c7243b; --success: #1a7743; --warning: #8e5e18;
+  --st-bandeja: #5d6472; --st-pendiente: #0b7285; --st-jugando: #2453ff; --st-pausado: #8e5e18;
+  --st-completado: #1a7743; --st-yajugado: #5c5b06; --st-otros: #931f8f; --st-rejugable: #9c3c08;
+  --st-favorito: #c2255c; --st-sinfinal: #6741d9;
+  --sc-top: #1a7743; --sc-good: #4d7c0f; --sc-mid: #8e5e18; --sc-bad: #c7243b;
+  --deal: #f5c400; --deal-foreground: #2b2100;
+  --radius-sm: 8px; --radius: 10px; --radius-lg: 14px; --radius-xl: 18px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --inv-bg: var(--foreground); --inv-ink: var(--background);
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --background: #15171c; --foreground: #e8eaee; --muted: #9aa1ae;
+  --surface: #1e2129; --surface-2: #282c36; --surface-3: #323744;
+  --border: #2e323c; --border-hover: #404553;
+  --primary: #7b9bff; --primary-glow: rgba(123, 155, 255, 0.14);
+  --danger: #f26b7e; --success: #4cc97e; --warning: #f2b53a;
+  --st-bandeja: #9aa1ae; --st-pendiente: #3bc9db; --st-jugando: #7b9bff; --st-pausado: #f2b53a;
+  --st-completado: #4cc97e; --st-yajugado: #d2cf5c; --st-otros: #eb84f8; --st-rejugable: #ff9a5c;
+  --st-favorito: #f783ac; --st-sinfinal: #b197fc;
+  --sc-top: #4cc97e; --sc-good: #a9d15b; --sc-mid: #f2b53a; --sc-bad: #f26b7e;
+  --deal: #ffd43b; --deal-foreground: #221a00;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--background); color: var(--foreground); overflow-x: clip; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Nota del mockup (no es diseño) ── */
+.memo { max-width: 1180px; margin: 24px auto 0; padding: 0 max(16px, 32px); color: var(--muted); font-size: 13px; }
+.memo details { background: var(--surface); border-radius: var(--radius-lg); padding: 14px 18px; }
+.memo summary { cursor: pointer; color: var(--foreground); font-weight: 650; font-size: 14px; }
+.memo h3 { margin: 14px 0 4px; color: var(--foreground); font-size: 13px; font-weight: 700; }
+.memo ul { margin: 0; padding-left: 18px; }
+.memo li { margin: 3px 0; max-width: 92ch; }
+.memo b { color: var(--foreground); font-weight: 600; }
+
+/* ── Lienzo ── */
+.page { container: page / inline-size; max-width: 1180px; margin: 0 auto; padding: 28px 32px 120px; transition: max-width .35s var(--ease-out); }
+.page.is-phone { max-width: 390px; padding: 20px 16px 120px; outline: 1px dashed var(--border-hover); outline-offset: 0; margin-top: 16px; border-radius: 24px; }
+.home { display: flex; flex-direction: column; gap: 40px; }
+.skip { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.skip::before, .skip::after { content: ''; flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--border-hover) 0 4px, transparent 4px 8px); }
+
+/* Entrada: las secciones suben un poco, escalonadas. En reposo, todo visible */
+.enter { animation: enter .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+/* ── Botones (los de home.css) ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--surface-2); color: var(--foreground); font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s, transform .15s, opacity .15s; }
+.btn:hover { background: var(--surface-3); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 14px; height: 14px; }
+.btn--inv, .btn--inv:hover { background: var(--inv-bg); color: var(--inv-ink); }
+.btn--inv:hover { opacity: .9; }
+.btn--inv svg.fill { fill: currentColor; stroke: none; }
+.btn--ghost { background: transparent; color: var(--muted); }
+.btn--ghost:hover { background: var(--surface-2); color: var(--foreground); }
+.btn--icon { width: 36px; padding: 0; }
+
+/* ── Cabecera de sección (la de home.css) ── */
+.head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; min-width: 0; }
+.head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.head__count { color: var(--muted); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head__end { margin-left: auto; display: flex; align-items: center; gap: 4px; align-self: center; }
+.head__more { margin-left: auto; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.head__more:hover { color: var(--foreground); }
+.panel { border-top: 1px solid var(--border); padding-top: 20px; min-width: 0; }
+
+/* Chip de estado: tinte al 14 % con icono y palabra */
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.chip svg { width: 13px; height: 13px; }
+.t-ok { --c: var(--success); } .t-warn { --c: var(--warning); } .t-ko { --c: var(--danger); } .t-acc { --c: var(--primary); } .t-neutral { --c: var(--muted); }
+
+/* ── Cabecera del Inicio (contexto, sin cambios) ── */
+.hello { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.hello-sub { margin-top: 6px; color: var(--muted); }
+.hello-sub b { color: var(--foreground); }
+
+/* ══ 1. Tus listas: una sola barra proporcional + la leyenda, que es la navegación ══ */
+.lib { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; align-items: end; }
+.lib__bar { grid-column: 1 / -1; display: flex; gap: 3px; height: 10px; align-items: flex-end; }
+.lib__seg { flex: var(--n) 1 0; height: 100%; min-width: 6px; border-radius: 3px; background: var(--c); transition: opacity .2s, height .25s var(--ease-out); transform-origin: left; }
+.lib__seg:first-child { border-radius: 999px 3px 3px 999px; }
+.lib__seg:last-child { border-radius: 3px 999px 999px 3px; }
+.lib.is-hot .lib__seg { opacity: .28; }
+.lib.is-hot .lib__seg.is-hot { opacity: 1; height: 14px; }
+.lib.is-in .lib__seg { animation: grow .7s var(--ease-out) backwards; animation-delay: calc(var(--k) * 45ms + 120ms); }
+@keyframes grow { from { transform: scaleX(0); opacity: 0; } }
+.lib__keys { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0 0 0 -10px; padding: 0; min-width: 0; }
+.lib__key { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 10px; border-radius: var(--radius); transition: background .15s; }
+.lib__key:hover, .lib__key:focus-visible { background: var(--surface); }
+.lib__key b { display: flex; align-items: baseline; gap: 1px; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
+.lib__key b small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.lib__key > span { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.lib__key > span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.lib__key:hover > span { color: var(--foreground); }
+.lib__slots { display: inline-flex; gap: 3px; margin-left: 6px; align-self: center; }
+.lib__slots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.lib__slots i.is-free { background: transparent; box-shadow: inset 0 0 0 1.5px var(--border-hover); }
+.lib__key.is-over b { color: var(--warning); }
+.lib__tray { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--surface); white-space: nowrap; color: var(--muted); }
+.lib__tray b { color: var(--foreground); font-weight: 700; }
+.lib__tray svg { width: 15px; height: 15px; color: var(--muted); }
+.lib__tray .btn { height: 32px; }
+
+/* ══ 2. Tu año: cifras en fila y el mapa a todo el ancho ══ */
+.figs { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 22px; }
+.fig dd { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.1; display: flex; align-items: center; gap: 6px; }
+.fig dd small { font-size: 16px; font-weight: 650; color: var(--muted); margin-left: 1px; }
+.fig dt { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.fig--score dd { color: var(--c); }
+.fig--score dd svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+
+.heat { --cell-gap: 3px; }
+.heat__scroll { overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.heat__scroll::-webkit-scrollbar { display: none; }
+.heat__body { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 8px; min-width: calc(53 * 11px + 26px); }
+.heat__wd { display: grid; grid-template-rows: repeat(7, 1fr); gap: var(--cell-gap); color: var(--muted); font-size: 11px; line-height: 1; }
+.heat__wd span { display: flex; align-items: center; }
+/* Las letras se quedan fijas al desplazar el mapa en móvil */
+.heat__wd { position: sticky; left: 0; z-index: 1; background: var(--background); margin-left: -3px; padding-left: 3px; }
+.heat__grid { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: var(--cell-gap); border-radius: 4px; }
+.heat__grid:focus-visible { outline-offset: 4px; }
+.heat__grid i, .heat__legend i { display: block; border-radius: 3px; background: var(--surface-2); }
+.heat__grid i { aspect-ratio: 1; animation: cell .22s var(--ease-out) backwards; animation-delay: calc(140ms + var(--w) * 6ms); }
+.heat [data-l='1'] { background: color-mix(in srgb, var(--primary) 28%, var(--surface-2)); }
+.heat [data-l='2'] { background: color-mix(in srgb, var(--primary) 52%, var(--surface-2)); }
+.heat [data-l='3'] { background: color-mix(in srgb, var(--primary) 76%, var(--surface-2)); }
+.heat [data-l='4'] { background: var(--primary); }
+.heat__grid i.is-future { visibility: hidden; }
+.heat__grid i:not(.is-future):hover, .heat__grid i.is-active, .heat__grid i.is-today { outline: 2px solid var(--foreground); outline-offset: 1px; }
+.heat__grid i.is-today { animation: cell .22s var(--ease-out) backwards, today .45s var(--ease-out) .62s; animation-delay: calc(140ms + var(--w) * 6ms), .62s; }
+@keyframes cell { from { opacity: 0; transform: scale(.4); } }
+@keyframes today { 40% { transform: scale(1.4); } }
+.heat__months { grid-column: 2; display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); column-gap: var(--cell-gap); margin-top: 8px; color: var(--muted); font-size: 12px; }
+.heat__months span { grid-row: 1; white-space: nowrap; }
+.heat__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 14px; color: var(--muted); font-size: 12px; }
+.heat__legend { display: inline-flex; align-items: center; gap: 3px; }
+.heat__legend i { width: 11px; height: 11px; }
+.heat__legend i:first-child { margin-left: 6px; } .heat__legend i:last-child { margin-right: 6px; }
+.heat__foot .end { margin-left: auto; }
+.heat__foot b { color: var(--foreground); font-weight: 600; }
+.tip { position: fixed; z-index: 60; transform: translate(-50%, calc(-100% - 8px)); padding: 6px 10px; border-radius: 8px; background: var(--foreground); color: var(--background); font-size: 12.5px; white-space: nowrap; pointer-events: none; }
+.tip b { font-weight: 700; }
+
+/* ══ 3. Metas | JUDI: dos columnas iguales ══ */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; align-items: stretch; }
+.duo > .panel { display: flex; flex-direction: column; }
+
+/* Metas */
+.goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.goal { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px; align-items: center; }
+.goal__icon { grid-row: 1; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.goal__icon svg { width: 17px; height: 17px; }
+.goal__txt { min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; color: var(--muted); }
+.goal__n { color: var(--foreground); font-size: 20px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
+.goal__n small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.goal__extra { font-size: 12px; color: var(--success); font-weight: 600; }
+.goal__track { grid-column: 2 / -1; position: relative; height: 6px; border-radius: 99px; background: var(--surface-2); }
+.goal__fill { position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--c); transition: width .7s var(--ease-out); }
+.goal__fill.is-draft { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--primary) 70%, transparent) 0 4px, color-mix(in srgb, var(--primary) 35%, transparent) 4px 8px); }
+.is-in .goal__fill { animation: fill .8s var(--ease-out) backwards; animation-delay: calc(250ms + var(--k) * 90ms); }
+@keyframes fill { from { width: 0; } }
+.goal__today { position: absolute; top: -4px; bottom: -4px; left: var(--t); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--foreground); opacity: .7; }
+.stepper { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: 999px; padding: 2px; }
+.stepper button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); transition: background .15s, color .15s; }
+.stepper button:hover:not(:disabled) { background: var(--surface); color: var(--foreground); }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper button svg { width: 14px; height: 14px; }
+.stepper output { min-width: 34px; text-align: center; font-weight: 750; font-size: 15px; color: var(--foreground); }
+.stepper output.bump { animation: bump .25s var(--ease-out); }
+@keyframes bump { 40% { transform: scale(1.25); } }
+.panel__note { color: var(--muted); margin: -6px 0 16px; }
+.panel__foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.panel__foot .acts { display: flex; gap: 8px; }
+.mark { display: inline-flex; align-items: center; gap: 8px; }
+.mark i { width: 2px; height: 12px; border-radius: 1px; background: var(--foreground); opacity: .7; }
+.draw path { stroke-dasharray: 24; animation: draw .4s var(--ease-out) backwards; animation-delay: .15s; }
+@keyframes draw { from { stroke-dashoffset: 24; } }
+
+/* JUDI */
+.judi__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.streak { display: flex; align-items: center; gap: 12px; }
+.streak__n { display: flex; align-items: center; gap: 6px; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.streak__n svg { width: 26px; height: 26px; color: var(--warning); }
+.streak.is-zero .streak__n svg { color: var(--muted); }
+.streak__lbl { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.streak__lbl b { display: block; color: var(--foreground); font-weight: 600; }
+.week { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.week li { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.week i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); color: var(--c, var(--muted)); animation: pop .3s var(--ease-out) backwards; animation-delay: calc(200ms + var(--k) * 45ms); }
+.week i svg { width: 15px; height: 15px; stroke-width: 2.25; }
+.week .ok i { --c: var(--success); background: color-mix(in srgb, var(--success) 16%, transparent); }
+.week .ko i { --c: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.week .hoy i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--warning); --c: var(--warning); }
+.week .hoy { color: var(--foreground); }
+.week .hoy.is-ok i { box-shadow: none; --c: var(--success); background: color-mix(in srgb, var(--success) 16%, transparent); }
+.week .hoy.is-ko i { box-shadow: none; --c: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+@keyframes pop { from { opacity: 0; transform: scale(.5); } }
+/* Seis capturas, seis intentos: un marco por captura */
+.shots { margin-top: 22px; }
+.shots__row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.shot { aspect-ratio: 16 / 9; border-radius: 6px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); transition: background .2s; }
+.shot svg { width: 14px; height: 14px; stroke-width: 2.25; }
+.shot.is-miss { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.shot.is-hit { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+.shot.is-next { background: transparent; box-shadow: inset 0 0 0 1.5px var(--border-hover); }
+.shot.is-off { opacity: .4; }
+.shots__cap { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.shots__cap b { color: var(--foreground); font-weight: 600; }
+
+/* ══ 4. ¿Qué juego hoy?: tres fichas con la cabecera del juego ══ */
+.filters { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 18px; }
+.filter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.filter > span { color: var(--muted); font-size: 13px; }
+.seg { position: relative; display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg__thumb { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.12); transition: transform .28s var(--ease-out), width .28s var(--ease-out); }
+.seg button { position: relative; height: 32px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color .15s; }
+.seg button:hover { color: var(--foreground); }
+.seg button[aria-checked='true'] { color: var(--foreground); }
+.dice { transition: transform .5s var(--ease-out); }
+.btn:hover .dice { transform: rotate(-20deg); }
+.btn.is-rolling .dice { transform: rotate(360deg); }
+
+.picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pick { position: relative; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-xl); overflow: hidden; transition: background .2s; }
+.pick:hover { background: color-mix(in srgb, var(--surface) 70%, var(--surface-2)); }
+.pick__art { position: relative; aspect-ratio: 460 / 215; overflow: hidden; background: var(--surface-2); }
+.pick__art img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+.pick:hover .pick__art img { transform: scale(1.04); }
+/* Sobre la imagen: velo oscuro y tinta clara fija en los dos temas (excepción de design-system.md) */
+.pick__st { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(10, 11, 14, .72); color: #fff; font-size: 12px; font-weight: 650; }
+.pick__st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.pick__fav { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 14, .72); color: #f783ac; }
+.pick__fav svg { width: 13px; height: 13px; fill: currentColor; stroke: none; }
+.pick__body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; min-width: 0; }
+.pick__name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick__name::after { content: ''; position: absolute; inset: 0; }
+.pick__why { margin-top: -6px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.pick__why b { display: block; color: var(--foreground); font-weight: 600; font-size: 13.5px; }
+.pick__prog { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pick__prog .bar { flex: 1; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.pick__prog .bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.facts .f { display: inline-flex; align-items: center; gap: 4px; }
+.facts svg { width: 13px; height: 13px; }
+.score { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border-radius: 6px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.price { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.price b { font-weight: 700; color: var(--foreground); font-size: 15px; }
+.price s { color: var(--muted); }
+.price .low { height: 22px; padding: 0 7px; border-radius: 6px; background: var(--deal); color: var(--deal-foreground); font-weight: 750; font-size: 12px; display: inline-flex; align-items: center; }
+.pick__acts { position: relative; z-index: 1; margin-top: auto; display: flex; gap: 8px; }
+.pick__acts .btn--inv { flex: 1; }
+.btn--icon svg { transition: transform .4s var(--ease-out); }
+.btn--icon:hover svg { transform: rotate(90deg); }
+.empty { color: var(--muted); padding: 28px 0; }
+
+/* ── Tableta ── */
+@container page (max-width: 900px) {
+  .duo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .picks > li:nth-child(3) { grid-column: 1 / -1; }
+  .picks > li:nth-child(3) { flex-direction: row; }
+  .picks > li:nth-child(3) .pick__art { width: 44%; aspect-ratio: auto; flex: none; }
+}
+/* ── Móvil ── */
+@container page (max-width: 640px) {
+  .hello { font-size: 24px; }
+  .home { gap: 36px; }
+  .lib { grid-template-columns: minmax(0, 1fr); }
+  .lib__keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 -6px; gap: 2px; }
+  .lib__key { padding: 6px; min-height: 48px; }
+  .lib__key b { font-size: 18px; }
+  .lib__key > span { font-size: 12px; gap: 5px; }
+  .lib__slots { display: none; }
+  .lib__tray { justify-self: stretch; justify-content: space-between; }
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  .fig dd { font-size: 22px; }
+  .heat__body { min-width: 860px; }
+  .heat__foot .end { margin-left: 0; width: 100%; }
+  .judi__top { align-items: flex-start; flex-direction: column; }
+  .week { width: 100%; justify-content: space-between; }
+  .week i { width: 38px; height: 38px; }
+  .filters { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+  .filter { flex-direction: column; align-items: stretch; gap: 6px; }
+  .seg button { flex: 1 0 auto; }
+  .picks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .picks > li, .picks > li:nth-child(3) { grid-column: auto; flex-direction: row; }
+  .pick__art, .picks > li:nth-child(3) .pick__art { width: 112px; aspect-ratio: auto; flex: none; }
+  .pick__st { top: 8px; left: 8px; height: 22px; font-size: 11px; padding: 0 8px 0 6px; }
+  .pick__fav { display: none; }
+  .pick__body { padding: 12px 12px 12px 14px; gap: 8px; }
+  .pick__name { font-size: 15px; }
+  .pick__prog { display: none; }
+  .pick__acts .btn { height: 40px; }
+  .pick__acts .btn--icon { width: 40px; }
+  .head h2 { font-size: 18px; }
+  .head__count { display: none; }
+}
+
+@media (max-width: 640px) { .page { padding: 20px 16px 120px; } .memo { padding: 0 16px; } }
+
+/* Movimiento reducido (y el interruptor del mockup) */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
+
+/* Controles del mockup (no son diseño) */
+.mock { position: fixed; right: 12px; bottom: 12px; z-index: 50; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 24px); padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--background) 85%, transparent); }
+.mock button { height: 30px; padding: 0 11px; border-radius: 99px; background: var(--surface-2); color: var(--foreground); font-size: 12px; font-weight: 600; }
+.mock button[aria-pressed='true'] { background: var(--inv-bg); color: var(--inv-ink); }
+.mock .grp { display: inline-flex; gap: 2px; align-items: center; }
+.mock .grp > span { font-size: 11px; color: var(--muted); padding: 0 4px 0 6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6.5-4-9.5-1 2.5-2.5 3.5-4 4 .5-2-0-4.5-2-6.5C8 7 5 10 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4M5 4h12l-2 4 2 4H5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4l5 6 5-6V2M7 22v-4l5-6 5 6v4"/></symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 18 21H7"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></symbol>
+</svg>
+
+<div class="memo">
+  <details open>
+    <summary>Qué cambia respecto a hoy y por qué</summary>
+    <h3>Tus listas (arriba del todo)</h3>
+    <ul>
+      <li>Fuera las baldosas tintadas con subrayado de color: eran el último resto del estilo de tarjetas. Ahora es <b>una sola barra proporcional</b> (la forma de tu biblioteca) y debajo su leyenda, que es la navegación: <b>número grande, punto de color y nombre</b>.</li>
+      <li>Al pasar por una lista se ilumina su tramo de la barra y el resto se apaga. Jugando enseña los huecos que te quedan (●●○) y se pone en ámbar si te pasas del límite.</li>
+      <li>La bandeja pasa a ser una píldora a la derecha con «Clasificar».</li>
+    </ul>
+    <h3>Tu año</h3>
+    <ul>
+      <li>Sin tarjeta: sección con filete superior como Logros recientes | Sale pronto, con «Ver estadísticas» en la cabecera.</li>
+      <li>La frase («59 h jugadas este año, 50 h en noviembre…») se convierte en <b>cinco cifras en fila</b> que se leen de un vistazo.</li>
+      <li><b>La rejilla se queda igual</b> (colores, tooltip, teclado con flechas, pintado por semanas, hoy con contorno), pero ocupa todo el ancho: celdas de ~18 px en vez de ~12 y letras L / X / V a la izquierda.</li>
+    </ul>
+    <h3>Metas de noviembre | JUDI de hoy</h3>
+    <ul>
+      <li>Dos columnas iguales bajo el mapa (hoy las metas quedaban debajo del mapa y JUDI solo, con un hueco vacío debajo).</li>
+      <li>Metas: cifra grande «3/2», barra del color del ritmo (verde cumplida, cobalto al día, ámbar por detrás) con la marca de hoy, y el chip del ritmo a la derecha. Si te pasas, «+1 de más». Tres estados: propuesta (barra rayada, Aceptar / Ajustar), aceptadas y ajustando (−/+).</li>
+      <li>JUDI: la racha en grande con su llama, la semana como casillas con check / cruz, y <b>seis marcos, uno por captura</b>, para los intentos: vacíos antes de jugar, en rojo los fallados, en verde el acierto.</li>
+    </ul>
+    <h3>¿Qué juego hoy?</h3>
+    <ul>
+      <li>De filas con chip + tres botones a <b>tres fichas con la cabecera del juego</b>, como Aparcados: lista sobre la imagen, el motivo principal en negrita, cuánto llevas de la historia, notas y Jugar como píldora invertida. «Otra» pasa a ser un botón redondo.</li>
+      <li>Los filtros son los segmentados del Inicio con el fondo que se desliza. En móvil, las fichas se vuelven filas con la portada a la izquierda.</li>
+    </ul>
+    <h3>Animaciones</h3>
+    <ul>
+      <li>Entrada escalonada de secciones (60 ms); la barra de listas crece tramo a tramo; las cifras cuentan; el mapa se pinta por semanas y hoy hace un pop; las barras de metas se rellenan; los días de JUDI aparecen uno a uno.</li>
+      <li>Hover: tramo de la barra que sube y resto que se apaga; imagen de la ficha que se acerca; el dado gira al barajar y las fichas se recogen y se reparten; «Otra» saca una ficha por la izquierda y mete la nueva por la derecha; el −/+ de las metas da un salto; el check del chip se dibuja al guardar.</li>
+      <li>Todo se anula con <code>prefers-reduced-motion</code> (y con el interruptor de abajo).</li>
+    </ul>
+  </details>
+</div>
+
+<main class="page" id="page">
+  <div class="home" id="home">
+    <header class="enter" style="--i:0">
+      <h1 class="hello">Buenas noches, Diego</h1>
+      <p class="hello-sub">Esta semana llevas <b>9,5 h</b> y <b>14 logros</b>.</p>
+      <nav class="lib" id="lib" aria-label="Tus listas">
+        <div class="lib__bar" id="lib-bar" aria-hidden="true"></div>
+        <ul class="lib__keys" id="lib-keys"></ul>
+        <div class="lib__tray"><svg class="i"><use href="#i-inbox"/></svg><span><b>4 juegos</b> en la bandeja</span><a class="btn btn--inv" href="#">Clasificar</a></div>
+      </nav>
+    </header>
+
+    <p class="skip">Continuar jugando, Pendientes, mínimos, aparcados, Logros recientes | Sale pronto (sin cambios)</p>
+
+    <section class="panel enter" style="--i:1" aria-labelledby="h-year">
+      <div class="head">
+        <h2 id="h-year">Tu año</h2>
+        <span class="head__count">dic 2025 – nov 2026</span>
+        <a class="head__more" href="#">Ver estadísticas</a>
+      </div>
+      <dl class="figs" id="figs"></dl>
+      <div class="heat">
+        <div class="heat__scroll" id="heat-scroll">
+          <div class="heat__body">
+            <div class="heat__wd" aria-hidden="true"><span>L</span><span></span><span>X</span><span></span><span>V</span><span></span><span>D</span></div>
+            <div class="heat__grid" id="heat" tabindex="0" role="group" aria-roledescription="mapa de actividad" aria-label="Días del último año. Usa las flechas para recorrerlos."></div>
+            <div class="heat__months" id="months" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="heat__foot">
+          <span class="heat__legend" aria-hidden="true">menos<i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i>más</span>
+          <span class="end" id="heat-sum"></span>
+        </div>
+        <p class="sr" aria-live="polite" id="heat-live"></p>
+      </div>
+    </section>
+
+    <div class="duo">
+      <section class="panel enter" style="--i:2" aria-labelledby="h-goals" id="goals-panel"></section>
+      <section class="panel enter" style="--i:3" aria-labelledby="h-judi" id="judi-panel"></section>
+    </div>
+
+    <section class="panel enter" style="--i:4" aria-labelledby="h-wtp">
+      <div class="head">
+        <h2 id="h-wtp">¿Qué juego hoy?</h2>
+        <span class="head__count" id="wtp-from">De tus Jugando y Pendientes</span>
+        <span class="head__end"><button class="btn btn--ghost" type="button" id="shuffle"><svg class="i dice"><use href="#i-dice"/></svg>Barajar</button></span>
+      </div>
+      <div class="filters">
+        <div class="filter"><span id="l-time">Tiempo</span><div class="seg" role="radiogroup" aria-labelledby="l-time" data-k="time"></div></div>
+        <div class="filter"><span id="l-mood">Ganas</span><div class="seg" role="radiogroup" aria-labelledby="l-mood" data-k="mood"></div></div>
+      </div>
+      <ul class="picks" id="picks"></ul>
+    </section>
+  </div>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<div class="mock" aria-label="Controles del mockup">
+  <button type="button" id="m-theme">Tema claro</button>
+  <button type="button" id="m-phone" aria-pressed="false">Móvil 390</button>
+  <button type="button" id="m-replay">Repetir entrada</button>
+  <button type="button" id="m-rm" aria-pressed="false">Reducir movimiento</button>
+  <span class="grp" id="m-goals"><span>Metas</span></span>
+  <span class="grp" id="m-judi"><span>JUDI</span></span>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const icon = (id, cls = '') => `<svg class="i ${cls}"><use href="#i-${id}"/></svg>`;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('rm');
+const fmtH = (m) => { const h = m / 60; return (h < 10 ? (Math.round(h * 10) / 10) : Math.round(h)).toString().replace('.', ',') + ' h'; };
+const img = (id) => `https://cdn.akamai.steamstatic.com/steam/apps/${id}/header.jpg`;
+
+/* ═════ Tus listas ═════ */
+const LISTS = [
+  ['jugando', 'Jugando', 2], ['pendiente', 'Pendiente', 20], ['pausado', 'Pausado', 6], ['rejugable', 'Rejugable', 8],
+  ['completado', 'Completado', 17], ['ya_jugado', 'Ya jugado', 21], ['otros', 'Otros', 13],
+];
+const LIMIT = 3;
+const color = (k) => `var(--st-${k.replace('_', '')})`;
+function renderLists() {
+  const total = LISTS.reduce((s, l) => s + l[2], 0);
+  $('#lib-bar').innerHTML = LISTS.map(([k, , n], i) => `<a class="lib__seg" data-k="${k}" tabindex="-1" href="#" style="--n:${Math.max(1, n)};--c:${color(k)};--k:${i}"></a>`).join('');
+  $('#lib-keys').innerHTML = LISTS.map(([k, label, n]) => {
+    const slots = k === 'jugando' ? `<span class="lib__slots" aria-hidden="true">${Array.from({ length: LIMIT }, (_, i) => `<i class="${i < n ? '' : 'is-free'}"></i>`).join('')}</span>` : '';
+    return `<li><a class="lib__key${k === 'jugando' && n > LIMIT ? ' is-over' : ''}" href="#" data-k="${k}" style="--c:${color(k)}" title="Ver ${label.toLowerCase()} (${n} de ${total})">
+      <b><span class="count" data-to="${n}">${n}</span>${k === 'jugando' ? `<small>/${LIMIT}</small>${slots}` : ''}</b><span>${label}</span></a></li>`;
+  }).join('');
+  const lib = $('#lib');
+  const hot = (k) => { lib.classList.toggle('is-hot', !!k); lib.querySelectorAll('.lib__seg').forEach((s) => s.classList.toggle('is-hot', s.dataset.k === k)); };
+  lib.querySelectorAll('[data-k]').forEach((el) => {
+    el.addEventListener('pointerenter', () => hot(el.dataset.k));
+    el.addEventListener('focus', () => hot(el.dataset.k));
+    el.addEventListener('pointerleave', () => hot(null));
+    el.addEventListener('blur', () => hot(null));
+  });
+}
+
+/* ═════ Tu año: datos del mapa ═════ */
+const TODAY = new Date(Date.UTC(2026, 10, 29)); // domingo 29 nov 2026
+const WEEKS = 53;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MONTH_P = [0.12, 0.14, 0.12, 0.42, 0.34, 0.22, 0.08, 0.1, 0.16, 0.3, 0.78, 0.18]; // ene..dic
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const WD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const days = [];
+(function buildDays() {
+  const r = rng(29);
+  // Empieza en lunes: 53 semanas que acaban en el domingo de hoy
+  const start = new Date(TODAY.getTime() - (WEEKS * 7 - 1) * 864e5);
+  for (let i = 0; i < WEEKS * 7; i++) {
+    const d = new Date(start.getTime() + i * 864e5);
+    const p = MONTH_P[d.getUTCMonth()];
+    const active = r() < p;
+    const minutes = active ? Math.round(20 + r() ** 1.6 * 300) : 0;
+    const ach = active && r() < 0.55 ? Math.ceil(r() * 9) : 0;
+    const level = minutes === 0 ? 0 : minutes < 60 ? 1 : minutes < 120 ? 2 : minutes < 200 ? 3 : 4;
+    days.push({ d, minutes, ach, level });
+  }
+  const t = days[days.length - 1]; t.minutes = 95; t.ach = 3; t.level = 2;
+})();
+const yearMin = days.filter((x) => x.d.getUTCFullYear() === 2026).reduce((s, x) => s + x.minutes, 0);
+const monthMin = days.filter((x) => x.d.getUTCFullYear() === 2026 && x.d.getUTCMonth() === 10).reduce((s, x) => s + x.minutes, 0);
+const activeDays = days.filter((x) => x.level > 0).length;
+const dayText = (x) => {
+  const parts = [`<b>${WD[x.d.getUTCDay()]} ${x.d.getUTCDate()} ${MONTHS[x.d.getUTCMonth()]}</b>`];
+  if (x.minutes) parts.push(fmtH(x.minutes));
+  if (x.ach) parts.push(x.ach === 1 ? '1 logro' : `${x.ach} logros`);
+  if (parts.length === 1) parts.push('sin actividad');
+  return parts.join(' · ');
+};
+
+function renderYear() {
+  const figs = [
+    { n: Math.round(yearMin / 60), suf: ' h', label: 'jugadas este año' },
+    { n: Math.round(monthMin / 60), suf: ' h', label: 'en noviembre' },
+    { n: 303, label: 'logros' },
+    { n: 6, label: 'completados' },
+    { n: 7.8, dec: true, label: 'tu nota media', score: true },
+  ];
+  $('#figs').innerHTML = figs.map((f) => `<div class="fig${f.score ? ' fig--score' : ''}" ${f.score ? 'style="--c:var(--sc-top)"' : ''}>
+    <dd>${f.score ? icon('star') : ''}<span class="count" data-to="${f.n}" ${f.dec ? 'data-dec="1"' : ''}>${f.dec ? String(f.n).replace('.', ',') : f.n}</span>${f.suf ? `<small>${f.suf.trim()}</small>` : ''}</dd>
+    <dt>${f.label}</dt></div>`).join('');
+
+  const grid = $('#heat');
+  grid.innerHTML = days.map((x, i) => `<i data-i="${i}" data-l="${x.level}" style="--w:${Math.floor(i / 7)}" class="${i === days.length - 1 ? 'is-today' : ''}"></i>`).join('');
+  // Etiqueta de mes en la primera semana que empieza en ese mes
+  let last = -1, html = '';
+  for (let w = 0; w < WEEKS; w++) {
+    const m = days[w * 7].d.getUTCMonth();
+    // Sin etiqueta si el mes no llega a 3 semanas en el mapa (al principio y al final): se pisarían
+    const next = w + 3 < WEEKS ? days[(w + 3) * 7].d.getUTCMonth() : -1;
+    if (m !== last && next === m) html += `<span style="grid-column-start:${w + 1}">${MONTHS[m]}</span>`;
+    last = m;
+  }
+  $('#months').innerHTML = html;
+  $('#heat-sum').innerHTML = `<b>${activeDays}</b> días con actividad · el más largo, <b>${fmtH(Math.max(...days.map((x) => x.minutes)))}</b>`;
+  const sc = $('#heat-scroll'); sc.scrollLeft = sc.scrollWidth;
+}
+
+/* Tooltip y teclado del mapa */
+(function heatInteractions() {
+  const grid = $('#heat'), tip = $('#tip');
+  let active = null;
+  const show = (i) => {
+    const c = grid.children[i]; if (!c) return;
+    const r = c.getBoundingClientRect();
+    tip.innerHTML = dayText(days[i]);
+    tip.style.left = Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)) + 'px';
+    tip.style.top = r.top + 'px';
+    tip.hidden = false;
+  };
+  const hide = () => { tip.hidden = true; };
+  grid.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const c = e.target.closest('[data-i]'); if (!c) return hide();
+    show(+c.dataset.i);
+  });
+  grid.addEventListener('pointerleave', () => active === null && hide());
+  grid.addEventListener('click', (e) => { const c = e.target.closest('[data-i]'); if (c) show(+c.dataset.i); });
+  const move = (i) => {
+    i = Math.max(0, Math.min(days.length - 1, i));
+    grid.children[active]?.classList.remove('is-active');
+    active = i; grid.children[i].classList.add('is-active');
+    grid.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    show(i); $('#heat-live').innerHTML = dayText(days[i]).replace(/<\/?b>/g, '');
+  };
+  grid.addEventListener('focus', () => move(active ?? days.length - 1));
+  grid.addEventListener('blur', () => { grid.children[active]?.classList.remove('is-active'); active = null; hide(); });
+  grid.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (step) move(active + step); else if (e.key === 'Home') move(0); else if (e.key === 'End') move(days.length - 1); else if (e.key === 'Escape') hide(); else return;
+    e.preventDefault();
+  });
+  addEventListener('scroll', hide, { passive: true, capture: true });
+})();
+
+/* ═════ Metas ═════ */
+const GOALS = [
+  { k: 'completar', icon: 'flag', c: 'var(--st-completado)', one: 'juego terminado', many: 'juegos terminados', done: 3, sug: 1, saved: 2, step: 1, max: 20 },
+  { k: 'logros', icon: 'trophy', c: 'var(--st-sinfinal)', one: 'logro', many: 'logros', done: 125, sug: 20, saved: 150, step: 5, max: 500 },
+  { k: 'perfectos', icon: 'target', c: 'var(--st-completado)', one: 'juego al 100 %', many: 'juegos al 100 %', done: 1, sug: 1, saved: 1, step: 1, max: 10 },
+];
+const DAY = 29, MDAYS = 30, ELAPSED = DAY / MDAYS;
+const PACE = {
+  cumplida: { t: 't-ok', icon: 'check', label: '¡Cumplida!', c: 'var(--success)' },
+  al_dia: { t: 't-acc', icon: 'clock', label: 'Vas al día', c: 'var(--primary)' },
+  por_detras: { t: 't-warn', icon: 'alert', label: 'Vas por detrás', c: 'var(--warning)' },
+};
+const pace = (done, target) => done >= target ? 'cumplida' : done / target >= ELAPSED - 0.08 ? 'al_dia' : 'por_detras';
+let goalsMode = 'propuesta';
+let draft = null, justSaved = false;
+function renderGoals(animate = true) {
+  const p = $('#goals-panel');
+  const editing = goalsMode === 'ajustando';
+  const accepted = goalsMode === 'aceptadas';
+  if (editing && !draft) draft = Object.fromEntries(GOALS.map((g) => [g.k, g.saved]));
+  const left = MDAYS - DAY;
+  p.innerHTML = `
+    <div class="head"><h2 id="h-goals">Metas de noviembre</h2><span class="head__count">día ${DAY} de ${MDAYS}</span>
+      ${accepted ? `<span class="head__end"><button class="btn btn--ghost" type="button" data-act="edit">${icon('pencil')}Ajustar</button></span>` : ''}</div>
+    ${goalsMode === 'propuesta' ? '<p class="panel__note">Te proponemos estas según tu media de los últimos meses.</p>' : ''}
+    ${editing ? '<p class="panel__note">Ajusta cada meta. Los logros van de 5 en 5.</p>' : ''}
+    <ul class="goals ${animate ? 'is-in' : ''}">${GOALS.map((g, i) => {
+      const target = editing ? draft[g.k] : accepted ? g.saved : g.sug;
+      const pc = pace(g.done, target);
+      const tone = accepted ? PACE[pc].c : 'var(--primary)';
+      const pct = Math.min(100, (g.done / target) * 100);
+      const extra = accepted && g.done > target ? `<span class="goal__extra">+${g.done - target} de más</span>` : '';
+      const text = editing
+        ? `<span class="stepper" role="group" aria-label="${g.many}"><button type="button" data-step="-1" data-k="${g.k}" aria-label="Menos" ${target <= g.step ? 'disabled' : ''}>${icon('minus')}</button><output>${target}</output><button type="button" data-step="1" data-k="${g.k}" aria-label="Más" ${target >= g.max ? 'disabled' : ''}>${icon('plus')}</button></span><span>${target === 1 ? g.one : g.many}</span>`
+        : `<span class="goal__n">${g.done}<small>/${target}</small></span><span>${target === 1 ? g.one : g.many}</span>${extra}`;
+      return `<li class="goal" style="--k:${i}">
+        <span class="goal__icon" style="--c:${g.c}" aria-hidden="true">${icon(g.icon)}</span>
+        <span class="goal__txt">${text}</span>
+        <span>${accepted ? `<span class="chip ${PACE[pc].t}">${icon(PACE[pc].icon, justSaved ? 'draw' : '')}${PACE[pc].label}</span>` : ''}</span>
+        <span class="goal__track" aria-hidden="true"><span class="goal__fill ${accepted ? '' : 'is-draft'}" style="--p:${pct}%;--c:${tone}"></span>${accepted ? `<span class="goal__today" style="--t:${ELAPSED * 100}%"></span>` : ''}</span>
+      </li>`;
+    }).join('')}</ul>
+    <div class="panel__foot">
+      ${accepted ? `<span class="mark"><i aria-hidden="true"></i>Hoy, día ${DAY} de ${MDAYS}</span><span>${left === 0 ? 'Último día' : left === 1 ? 'Queda 1 día' : `Quedan ${left} días`}</span>` : ''}
+      ${goalsMode === 'propuesta' ? `<span class="acts"><button class="btn btn--inv" type="button" data-act="accept">${icon('check')}Aceptar</button><button class="btn btn--ghost" type="button" data-act="edit">${icon('pencil')}Ajustar</button></span>` : ''}
+      ${editing ? `<span class="acts"><button class="btn btn--inv" type="button" data-act="save">${icon('check')}Guardar</button><button class="btn btn--ghost" type="button" data-act="cancel">Cancelar</button></span>` : ''}
+    </div>`;
+  justSaved = false;
+}
+$('#goals-panel').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.step) {
+    const g = GOALS.find((x) => x.k === b.dataset.k);
+    draft[g.k] = Math.max(g.step, Math.min(g.max, draft[g.k] + g.step * +b.dataset.step));
+    renderGoals(false);
+    const out = $(`#goals-panel [data-k="${g.k}"]`).parentElement.querySelector('output');
+    out.classList.add('bump');
+    $(`#goals-panel [data-k="${g.k}"][data-step="${b.dataset.step}"]`)?.focus();
+    return;
+  }
+  const act = b.dataset.act;
+  if (act === 'accept') { GOALS.forEach((g) => (g.saved = g.sug)); justSaved = true; setGoals('aceptadas'); }
+  if (act === 'edit') { draft = Object.fromEntries(GOALS.map((g) => [g.k, goalsMode === 'propuesta' ? g.sug : g.saved])); setGoals('ajustando'); }
+  if (act === 'save') { GOALS.forEach((g) => (g.saved = draft[g.k])); draft = null; justSaved = true; setGoals('aceptadas'); }
+  if (act === 'cancel') { draft = null; setGoals('aceptadas'); }
+});
+
+/* ═════ JUDI ═════ */
+const WEEK = [['L', 'ok'], ['M', 'ok'], ['X', 'ko'], ['J', 'ok'], ['V', 'sin'], ['S', 'ok'], ['Hoy', 'hoy']];
+const JUDI = {
+  pendiente: { t: 't-warn', icon: 'clock', label: 'Hoy', streak: 1, msg: 'El juego de hoy te está esperando.', shots: 'empty', cap: 'Seis capturas, seis intentos.', btn: 'Jugar', inv: true },
+  a_medias: { t: 't-warn', icon: 'clock', label: 'A medias', streak: 1, msg: 'Lo tienes a medias: te quedan 4 vidas.', shots: 2, cap: '<b>2 de 6</b> intentos usados', btn: 'Seguir', inv: true },
+  acertado: { t: 't-ok', icon: 'check', label: 'Acertado', streak: 2, msg: '¡Acertado! Vuelve mañana.', shots: 'hit3', cap: 'A la <b>tercera captura</b> · nuevo juego a las 00:00', btn: 'Ver JUDI', inv: false, today: 'is-ok' },
+  fallado: { t: 't-ko', icon: 'x', label: 'Fallado', streak: 0, msg: 'Hoy se te resistió. Mañana, más.', shots: 6, cap: 'Nuevo juego a las 00:00 (hora de Madrid)', btn: 'Ver JUDI', inv: false, today: 'is-ko' },
+};
+let judiMode = 'pendiente';
+function renderJudi() {
+  const s = JUDI[judiMode];
+  const shots = Array.from({ length: 6 }, (_, i) => {
+    if (s.shots === 'empty') return `<span class="shot"></span>`;
+    if (s.shots === 'hit3') return i < 2 ? `<span class="shot is-miss">${icon('x')}</span>` : i === 2 ? `<span class="shot is-hit">${icon('check')}</span>` : `<span class="shot is-off"></span>`;
+    return i < s.shots ? `<span class="shot is-miss">${icon('x')}</span>` : i === s.shots ? `<span class="shot is-next"></span>` : `<span class="shot"></span>`;
+  }).join('');
+  const dayIcon = (st) => st === 'ok' ? icon('check') : st === 'ko' ? icon('x') : st === 'hoy' ? icon(s.today === 'is-ok' ? 'check' : s.today === 'is-ko' ? 'x' : 'clock') : '';
+  $('#judi-panel').innerHTML = `
+    <div class="head"><h2 id="h-judi">JUDI de hoy</h2><span class="head__end"><span class="chip ${s.t}">${icon(s.icon)}${s.label}</span></span></div>
+    <div class="judi__top">
+      <div class="streak${s.streak === 0 ? ' is-zero' : ''}"><span class="streak__n">${icon('flame')}<span class="count" data-to="${s.streak}">${s.streak}</span></span>
+        <span class="streak__lbl"><b>${s.streak === 1 ? 'día de racha' : 'días de racha'}</b>Mejor: 12 días</span></div>
+      <ol class="week" aria-label="Tus últimos 7 días de JUDI">${WEEK.map(([d, st], i) => `<li class="${st} ${st === 'hoy' ? s.today || '' : ''}" title="${d}: ${{ ok: 'acertado', ko: 'fallado', sin: 'sin jugar', hoy: 'hoy' }[st]}"><i style="--k:${i}" aria-hidden="true">${dayIcon(st)}</i><span>${d}</span></li>`).join('')}</ol>
+    </div>
+    <div class="shots"><div class="shots__row" aria-hidden="true">${shots}</div><p class="shots__cap">${s.cap}</p></div>
+    <div class="panel__foot"><span>${s.msg}</span><a class="btn ${s.inv ? 'btn--inv' : ''}" href="#">${s.inv ? icon('play', 'fill') : ''}${s.btn}</a></div>`;
+}
+
+/* ═════ ¿Qué juego hoy? ═════ */
+const TIME = { corta: 'Menos de 1 h', media: '1–3 h', larga: 'Sesión larga' };
+const MOOD = { terminar: 'Terminar algo', nuevo: 'Empezar algo nuevo', logros: 'Cazar logros', sorpresa: 'Sorpréndeme' };
+const G = {
+  frostpunk: { id: 323190, name: 'Frostpunk', st: 'pendiente', len: 11, played: 9.2, mc: 84, rev: 93 },
+  ron: { id: 1144200, name: 'Ready or Not', st: 'pendiente', len: 16, played: 11.5, rev: 89 },
+  spell: { id: 1105670, name: 'The Last Spell', st: 'jugando', len: 41, played: 43, mc: 82, rev: 92, fav: true },
+  hades: { id: 1145350, name: 'Hades II', st: 'jugando', len: 38, played: 21, mc: 95, rev: 94 },
+  balatro: { id: 2379780, name: 'Balatro', st: 'rejugable', endless: true, mc: 90, rev: 97, fav: true },
+  outer: { id: 753640, name: 'Outer Wilds', st: 'pendiente', len: 22, played: 0, mc: 85, rev: 95 },
+  disco: { id: 632470, name: 'Disco Elysium', st: 'pendiente', len: 31, played: 0, mc: 91, rev: 92, unowned: true, price: '9,99', was: '39,99', off: 75, low: true },
+  celeste: { id: 504230, name: 'Celeste', st: 'pendiente', len: 9, played: 0, mc: 92, rev: 97 },
+  slay: { id: 646570, name: 'Slay the Spire', st: 'jugando', endless: true, mc: 89, rev: 97 },
+  cyber: { id: 1091500, name: 'Cyberpunk 2077', st: 'pausado', len: 26, played: 18, mc: 86, rev: 86 },
+};
+const PICKS = {
+  terminar: [['frostpunk', 'Te faltan unas 1,8 h para terminarlo', 'Te da tiempo a acabarlo hoy'], ['ron', 'Te faltan unas 4,5 h para terminarlo', 'Lo empezaste hace 3 semanas'], ['spell', 'Ya has pasado la historia (41 h): ¿lo cierras?', 'Te quedan 6 logros'], ['hades', 'Llevas algo más de la mitad', '17 h para el final']],
+  nuevo: [['outer', 'El primero de tus pendientes', 'Unas 22 h de historia'], ['celeste', 'Corto: unas 9 h', 'Lo añadiste hace 2 meses'], ['disco', 'En su mínimo histórico', 'Lo tienes en Pendientes sin comprar']],
+  logros: [['spell', 'Te quedan 6 logros, 2 raros', 'El 82 % ya es tuyo'], ['hades', '14 logros por desbloquear', 'Llevas el 61 %'], ['slay', '3 logros a tu alcance', 'Partidas de 40 min']],
+  sorpresa: [['cyber', 'Lo dejaste hace 64 días', 'Te faltan unas 8 h'], ['celeste', 'Hace mucho que no juegas un plataformas', 'Unas 9 h de historia'], ['balatro', 'Una partida rápida', 'Sin final']],
+};
+const tierOf = (n) => n >= 90 ? 'top' : n >= 80 ? 'good' : n >= 65 ? 'mid' : 'bad';
+const LABEL = { jugando: 'Jugando', pendiente: 'Pendiente', rejugable: 'Rejugable', pausado: 'Pausado' };
+let time = 'media', mood = 'terminar', seed = 0, slots = [0, 1, 2];
+function poolFor() {
+  const list = PICKS[mood].slice();
+  if (time === 'corta' && mood !== 'nuevo') list.unshift(['balatro', 'Una partida rápida', 'De tus Rejugables']);
+  // Barajar: rota la lista
+  const s = seed % list.length; return list.slice(s).concat(list.slice(0, s));
+}
+function pickHTML([key, why, why2], slot) {
+  const g = G[key];
+  const prog = !g.endless && g.played > 0 && g.len && mood === 'terminar'
+    ? `<div class="pick__prog"><span>${String(Math.min(g.played, g.len)).replace('.', ',')} de ${g.len} h</span><span class="bar"><span style="width:${Math.min(100, g.played / g.len * 100)}%"></span></span></div>` : '';
+  const facts = [
+    g.endless ? `<span class="f">∞ Sin final</span>` : g.st !== 'rejugable' && g.len ? `<span class="f" title="Duración de la historia">${icon('hourglass')}${g.len} h</span>` : '',
+    g.mc ? `<span class="score" style="--c:var(--sc-${tierOf(g.mc)})" title="Metacritic">${g.mc}</span>` : '',
+    g.rev ? `<span class="score" style="--c:var(--sc-${tierOf(g.rev)})" title="Reseñas de Steam">${icon('thumb')}${g.rev} %</span>` : '',
+  ].join('');
+  const price = g.unowned ? `<div class="price">${icon('cart')}<b>${g.price} €</b><s>${g.was} €</s>${g.low ? '<span class="low">Mínimo histórico</span>' : ''}</div>` : '';
+  const main = g.unowned
+    ? `<a class="btn btn--inv" href="https://store.steampowered.com/app/${g.id}/" target="_blank" rel="noreferrer">${icon('ext')}Ver en Steam</a>`
+    : `<a class="btn btn--inv" href="#" aria-label="Jugar a ${g.name}">${icon('play', 'fill')}Jugar</a>`;
+  return `<li class="pick" data-slot="${slot}">
+    <div class="pick__art"><img src="${img(g.id)}" alt="" loading="lazy"><span class="pick__st" style="--c:${color(g.st)}">${g.unowned ? 'Sin comprar' : LABEL[g.st]}</span>${g.fav ? `<span class="pick__fav" title="Favorito">${icon('heart')}</span>` : ''}</div>
+    <div class="pick__body">
+      <a class="pick__name" href="#">${g.name}</a>
+      <p class="pick__why"><b>${why}</b>${why2}</p>
+      ${prog}
+      <div class="facts">${facts}</div>
+      ${price}
+      <div class="pick__acts">${main}<button class="btn btn--icon" type="button" data-other="${slot}" aria-label="Otra propuesta" title="Otra">${icon('refresh')}</button></div>
+    </div></li>`;
+}
+function renderPicks() {
+  const list = poolFor();
+  const shown = slots.filter((i) => i < list.length);
+  $('#picks').innerHTML = shown.length ? shown.map((i, s) => pickHTML(list[i], s)).join('') : '<li class="empty">No hay juegos en Jugando ni en Pendientes que encajen.</li>';
+  $('#wtp-from').textContent = time === 'corta' ? 'De tus Jugando, Pendientes y Rejugables' : 'De tus Jugando y Pendientes';
+}
+function seg(el, opts, get, set) {
+  el.innerHTML = `<span class="seg__thumb" aria-hidden="true"></span>` + Object.entries(opts).map(([k, v]) => `<button type="button" role="radio" data-v="${k}">${v}</button>`).join('');
+  const sync = () => {
+    el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === get()));
+    const on = el.querySelector('[aria-checked="true"]'), th = el.querySelector('.seg__thumb');
+    th.style.width = on.offsetWidth + 'px'; th.style.transform = `translateX(${on.offsetLeft}px)`;
+  };
+  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.v === get()) return; set(b.dataset.v); sync(); });
+  sync(); addEventListener('resize', sync); el._sync = sync;
+}
+async function animatePicks(kind, apply, slot) {
+  const ul = $('#picks');
+  if (reduced()) { apply(); return; }
+  const rows = [...ul.children];
+  const mid = (rows.length - 1) / 2;
+  const off = (li) => { const r = li.getBoundingClientRect(), u = ul.getBoundingClientRect(); return { x: u.left + u.width / 2 - (r.left + r.width / 2), y: u.top + u.height / 2 - (r.top + r.height / 2) }; };
+  try {
+    if (kind === 'deal') {
+      await Promise.all(rows.map((li, i) => { const o = off(li); return li.animate([{ transform: 'none' }, { transform: `translate(${o.x}px, ${o.y}px) rotate(${(i - mid) * 4}deg) scale(.92)`, opacity: .6 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished; }));
+    } else if (kind === 'one') {
+      await rows[slot]?.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-24px)', opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished;
+    } else {
+      await ul.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).finished;
+    }
+  } catch {}
+  apply();
+  const fresh = [...ul.children];
+  if (kind === 'deal') fresh.forEach((li, i) => { const o = off(li); li.animate([{ transform: `translate(${o.x}px, ${o.y}px) rotate(${(i - mid) * 4}deg) scale(.92)`, opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); });
+  else if (kind === 'one') fresh[slot]?.animate([{ transform: 'translateX(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+  else ul.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+seg($('[data-k="time"]'), TIME, () => time, (v) => animatePicks('fade', () => { time = v; slots = [0, 1, 2]; renderPicks(); }));
+seg($('[data-k="mood"]'), MOOD, () => mood, (v) => animatePicks(v === 'sorpresa' ? 'deal' : 'fade', () => { mood = v; slots = [0, 1, 2]; renderPicks(); }));
+$('#shuffle').addEventListener('click', (e) => {
+  const b = e.currentTarget; b.classList.remove('is-rolling'); void b.offsetWidth; b.classList.add('is-rolling');
+  setTimeout(() => b.classList.remove('is-rolling'), 520);
+  animatePicks('deal', () => { seed++; slots = [0, 1, 2]; renderPicks(); });
+});
+$('#picks').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-other]'); if (!b) return;
+  const slot = +b.dataset.other, n = poolFor().length;
+  animatePicks('one', () => {
+    const start = Math.max(...slots) + 1;
+    for (let k = 0; k < n; k++) { const next = (start + k) % n; if (!slots.includes(next)) { slots = slots.map((s, i) => (i === slot ? next : s)); break; } }
+    renderPicks();
+  }, slot);
+});
+
+/* ═════ Cifras que cuentan ═════ */
+function countUp(root = document) {
+  root.querySelectorAll('.count').forEach((el) => {
+    const to = +el.dataset.to, dec = el.dataset.dec;
+    const out = (v) => (el.textContent = dec ? v.toFixed(1).replace('.', ',') : Math.round(v));
+    if (reduced() || !to) return out(to);
+    const t0 = performance.now(), dur = 700;
+    const tick = (t) => { const k = Math.min(1, (t - t0) / dur); out(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    out(0); requestAnimationFrame(tick);
+  });
+}
+
+/* ═════ Controles del mockup ═════ */
+function group(el, opts, get, set) {
+  Object.entries(opts).forEach(([k, v]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.dataset.v = k;
+    b.addEventListener('click', () => { set(k); sync(); }); el.append(b);
+  });
+  const sync = () => el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === get()));
+  sync(); el._sync = sync;
+}
+function setGoals(m) { goalsMode = m; renderGoals(); $('#m-goals')._sync?.(); }
+group($('#m-goals'), { propuesta: 'Propuesta', aceptadas: 'Aceptadas', ajustando: 'Ajustando' }, () => goalsMode, (m) => { draft = null; setGoals(m); });
+group($('#m-judi'), { pendiente: 'Pendiente', a_medias: 'A medias', acertado: 'Acertado', fallado: 'Fallado' }, () => judiMode, (m) => { judiMode = m; renderJudi(); countUp($('#judi-panel')); });
+$('#m-theme').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  e.currentTarget.textContent = dark ? 'Tema oscuro' : 'Tema claro';
+});
+$('#m-phone').addEventListener('click', (e) => {
+  const on = $('#page').classList.toggle('is-phone'); e.currentTarget.setAttribute('aria-pressed', on);
+  setTimeout(() => { document.querySelectorAll('.seg').forEach((s) => s._sync?.()); const sc = $('#heat-scroll'); sc.scrollLeft = sc.scrollWidth; }, 400);
+});
+$('#m-rm').addEventListener('click', (e) => { const on = document.documentElement.classList.toggle('rm'); e.currentTarget.setAttribute('aria-pressed', on); });
+function entrance() {
+  const home = $('#home');
+  home.querySelectorAll('.enter').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  const lib = $('#lib'); lib.classList.remove('is-in'); void lib.offsetWidth; lib.classList.add('is-in');
+  renderYear(); renderGoals(); renderJudi(); countUp();
+}
+$('#m-replay').addEventListener('click', entrance);
+
+renderLists(); renderPicks(); entrance();
+</script>
+</body>
+</html>
