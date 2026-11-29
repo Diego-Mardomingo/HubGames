@@ -5,9 +5,11 @@ import {
     buildHeatmap,
     dayLabel,
     dayLevel,
+    heatmapRangeLabel,
     heatmapStart,
     heatmapSummary,
     hoursLevel,
+    longestDay,
     madridDate,
 } from './activity-heatmap'
 
@@ -80,5 +82,19 @@ describe('mapa de actividad', () => {
             heatmapSummary(map),
             'Del 20 oct 2025 al 25 oct 2026: 2 días con actividad, 2 h registradas, 1 logro. Día más activo: 20 oct 2026 · 2 h.',
         )
+    })
+
+    it('rango del mapa y día más largo', () => {
+        const map = buildHeatmap({
+            today: '2026-11-29',
+            playtime: [
+                { date: '2026-11-20', minutes: 90 },
+                { date: '2026-11-21', minutes: 200 },
+            ],
+            unlocks: [],
+        })
+        assert.equal(heatmapRangeLabel(map), 'nov 2025 – nov 2026')
+        assert.equal(longestDay(map)?.date, '2026-11-21')
+        assert.equal(longestDay(buildHeatmap({ today: '2026-11-29', playtime: [], unlocks: [] })), null)
     })
 })

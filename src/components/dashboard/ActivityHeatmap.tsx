@@ -1,14 +1,8 @@
 'use client'
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { dayLabel, heatmapSummary, type HeatDay, type Heatmap } from '@/lib/activity-heatmap'
+import { dayLabel, heatmapRangeLabel, heatmapSummary, type HeatDay, type Heatmap } from '@/lib/activity-heatmap'
 
-const RANGE = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-
-function rangeLabel(from: string, to: string) {
-    const f = (d: string) => RANGE.format(new Date(`${d}T00:00:00Z`)).replace('.', '')
-    return `${f(from)} – ${f(to)}`
-}
 
 interface Props {
     map: Heatmap
@@ -277,7 +271,7 @@ export default function ActivityHeatmap({
                         más
                     </span>
                 )}
-                {range && <span>{rangeLabel(map.from, map.to)}</span>}
+                {range && <span>{heatmapRangeLabel(map)}</span>}
                 {footer}
             </div>
 

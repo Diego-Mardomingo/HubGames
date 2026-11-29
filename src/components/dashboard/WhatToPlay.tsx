@@ -3,16 +3,14 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Dices, ExternalLink, Hourglass, Infinity as InfinityIcon, Play, RefreshCw, ShoppingCart, ThumbsUp } from 'lucide-react'
+import { Dices, ExternalLink, Heart, Hourglass, Infinity as InfinityIcon, Play, RefreshCw, ShoppingCart, ThumbsUp } from 'lucide-react'
 import { MOOD_LABELS, SESSION_LABELS, recommend, type Mood, type SessionLength } from '@/lib/recommend'
 import { steamRunUrl } from '@/lib/dashboard'
 import { gameDuration } from '@/lib/library'
 import { formatHours } from '@/lib/format'
 import { metacriticScore, steamReviewScore } from '@/lib/scores'
-import type { LibraryGame } from '@/lib/tracker'
-import { Button } from '@/components/ui/button'
+import { STATUS_LABELS, type LibraryGame } from '@/lib/tracker'
 import GameCover from '@/components/tracker/GameCover'
-import { MarkFlags, StatusChip } from '@/components/tracker/status'
 import { PriceTag } from '@/components/wishlist/PriceInfo'
 
 const SHOWN = 3
@@ -21,28 +19,30 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 /** Cómo cambian las propuestas: barajar (se recogen en un mazo y se reparten), fundido (filtros) u «Otra» (una fila). */
 type Change = { kind: 'deal' } | { kind: 'fade' } | { kind: 'one'; slot: number }
 
+/** Barajar: cada ficha va al centro de la lista, algo girada, como un mazo (en fila o en columna, da igual). */
+function stacked(ul: HTMLElement, li: HTMLElement, i: number, n: number): string {
+    const u = ul.getBoundingClientRect()
+    const r = li.getBoundingClientRect()
+    const x = u.left + u.width / 2 - (r.left + r.width / 2)
+    const y = u.top + u.height / 2 - (r.top + r.height / 2)
+    return `translate(${x}px, ${y}px) rotate(${(i - (n - 1) / 2) * 4}deg) scale(0.92)`
+}
+
 function reducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Control segmentado con el fondo activo que se desliza (`layoutId`). */
+/** Control segmentado del Inicio: píldora con el fondo activo que se desliza (`layoutId`). */
 function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Record<T, string>; onChange: (v: T) => void }) {
     const id = useId()
     return (
-        <div className="wtp-choice" role="radiogroup" aria-label={label}>
-            <span className="wtp-choice__label">{label}</span>
-            <div className="hg-seg hg-seg--slide">
+        <div className="home-wtp__filter">
+            <span id={`${id}-label`}>{label}</span>
+            <div className="home-seg" role="radiogroup" aria-labelledby={`${id}-label`}>
                 {(Object.keys(options) as T[]).map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        role="radio"
-                        aria-checked={value === key}
-                        className={`hg-seg__opt ${value === key ? 'is-active' : ''}`}
-                        onClick={() => onChange(key)}
-                    >
-                        {value === key && <motion.span layoutId={`${id}-thumb`} className="hg-seg__thumb" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />}
-                        <span className="hg-seg__text">{options[key]}</span>
+                    <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)}>
+                        {value === key && <motion.span layoutId={`${id}-thumb`} className="home-seg__thumb" transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} />}
+                        <span className="home-seg__text">{options[key]}</span>
                     </button>
                 ))}
             </div>
@@ -55,16 +55,16 @@ function Facts({ game }: { game: LibraryGame }) {
     const mc = game.metacritic_score !== null ? metacriticScore(game.metacritic_score) : null
     const rev = game.steamspy_userscore ? steamReviewScore(game.steamspy_userscore) : null
     return (
-        <span className="hg-row__meta lib-row__meta">
+        <span className="home-pick__facts">
             {game.endless ? (
-                <span className="lib-meta dash-endless">
+                <span className="home-pick__fact">
                     <InfinityIcon aria-hidden /> Sin final
                 </span>
             ) : (
                 // Un rejugable no tiene historia que acabar: su duración no dice nada.
                 main !== null &&
                 game.status !== 'rejugable' && (
-                    <span className="lib-meta" title="Duración de la historia">
+                    <span className="home-pick__fact" title="Duración de la historia">
                         <Hourglass aria-hidden /> {formatHours(main)}
                     </span>
                 )
@@ -79,6 +79,23 @@ function Facts({ game }: { game: LibraryGame }) {
                     <ThumbsUp aria-hidden /> {Math.round(game.steamspy_userscore!)} %<span className="sr-only"> ({rev.label})</span>
                 </span>
             )}
+        </span>
+    )
+}
+
+/** Cuánto llevas de la historia (solo con «Terminar algo»): «9,2 de 11 h» y una barra. */
+function StoryProgress({ game }: { game: LibraryGame }) {
+    const main = gameDuration(game).main
+    if (game.endless || game.status === 'rejugable' || !main || !game.playtime_forever) return null
+    const played = Math.min(game.playtime_forever, main)
+    return (
+        <span className="home-pick__prog">
+            <span>
+                {formatHours(played).replace(/\s*h$/, '')} de {formatHours(main)}
+            </span>
+            <span className="home-pick__bar" aria-hidden>
+                <span style={{ width: `${Math.round((played / main) * 100)}%` }} />
+            </span>
         </span>
     )
 }
@@ -98,6 +115,8 @@ export default function WhatToPlay({ games, unowned = [], now, initialSeed }: { 
     const listRef = useRef<HTMLUListElement>(null)
     const change = useRef<Change | null>(null)
     const busy = useRef(false)
+    // El dado gira cada vez que barajas.
+    const [rolling, setRolling] = useState(0)
 
     const pool = useMemo(() => (unowned.length ? [...games, ...unowned] : games), [games, unowned])
     const list = useMemo(() => recommend(pool, session, mood, now, seed), [pool, session, mood, now, seed])
@@ -114,15 +133,13 @@ export default function WhatToPlay({ games, unowned = [], now, initialSeed }: { 
         }
         busy.current = true
         const rows = [...ul.children] as HTMLElement[]
-        const mid = (rows.length - 1) / 2
-        const step = rows[0] ? rows[0].offsetHeight + 6 : 0
         try {
             if (next.kind === 'deal') {
                 await Promise.all(
                     rows.map(
                         (li, i) =>
-                            li.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${(mid - i) * step}px) rotate(${(i - mid) * 2}deg) scale(0.96)`, opacity: 0.4 }], {
-                                duration: 180,
+                            li.animate([{ transform: 'none', opacity: 1 }, { transform: stacked(ul, li, i, rows.length), opacity: 0.6 }], {
+                                duration: 200,
                                 easing: 'ease-in',
                                 fill: 'forwards',
                             }).finished,
@@ -151,13 +168,11 @@ export default function WhatToPlay({ games, unowned = [], now, initialSeed }: { 
         ul.getAnimations().forEach((a) => a.cancel())
         const rows = [...ul.children] as HTMLElement[]
         rows.forEach((li) => li.getAnimations().forEach((a) => a.cancel()))
-        const mid = (rows.length - 1) / 2
-        const step = rows[0] ? rows[0].offsetHeight + 6 : 0
         if (next.kind === 'deal') {
             rows.forEach((li, i) =>
-                li.animate([{ transform: `translateY(${(mid - i) * step}px) rotate(${(i - mid) * 2}deg) scale(0.96)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
-                    duration: 280,
-                    delay: i * 30,
+                li.animate([{ transform: stacked(ul, li, i, rows.length), opacity: 0.6 }, { transform: 'none', opacity: 1 }], {
+                    duration: 340,
+                    delay: i * 50,
                     easing: EASE,
                     fill: 'backwards',
                 }),
@@ -191,29 +206,34 @@ export default function WhatToPlay({ games, unowned = [], now, initialSeed }: { 
     }
 
     return (
-        <section className="dash-panel wtp" id="dash-wtp" aria-labelledby="dash-wtp-title">
-            <header className="dash-sec__head">
-                <span className="dash-sec__icon hg-tint st-todos" aria-hidden>
-                    <Dices />
-                </span>
-                <h2 id="dash-wtp-title" className="dash-sec__title">
+        <section className="home-panel home-wtp" id="dash-wtp" aria-labelledby="dash-wtp-title">
+            <div className="home-head">
+                <h2 id="dash-wtp-title" className="home-head__title">
                     ¿Qué juego hoy?
                 </h2>
-                <span className="dash-sec__count wtp__from">{session === 'corta' ? 'De tus Jugando, Pendientes y Rejugables' : 'De tus Jugando y Pendientes'}</span>
+                <span className="home-head__count">{session === 'corta' ? 'De tus Jugando, Pendientes y Rejugables' : 'De tus Jugando y Pendientes'}</span>
                 {list.length > SHOWN && (
-                    <span className="dash-sec__end">
-                        <Button type="button" variant="ghost" size="sm" onClick={() => choose(() => setSeed((s) => s + 1), 'deal')} title="Otras propuestas">
-                            <Dices aria-hidden className="wtp__dice" /> Barajar
-                        </Button>
+                    <span className="home-head__end">
+                        <button
+                            type="button"
+                            className={`home-btn home-btn--ghost${rolling ? ' is-rolling' : ''}`}
+                            onClick={() => {
+                                setRolling((r) => r + 1)
+                                choose(() => setSeed((s) => s + 1), 'deal')
+                            }}
+                            title="Otras propuestas"
+                        >
+                            <Dices aria-hidden key={rolling} className="home-wtp__dice" /> Barajar
+                        </button>
                     </span>
                 )}
-            </header>
-            <div className="wtp-choices">
+            </div>
+            <div className="home-wtp__filters">
                 <Segmented label="Tiempo" value={session} options={SESSION_LABELS} onChange={(v) => choose(() => setSession(v))} />
                 <Segmented label="Ganas" value={mood} options={MOOD_LABELS} onChange={(v) => choose(() => setMood(v), v === 'sorpresa' ? 'deal' : 'fade')} />
             </div>
             {visible.length === 0 ? (
-                <p className="dash-note">
+                <p className="home-empty">
                     {mood === 'nuevo'
                         ? 'No hay pendientes sin empezar. Pasa juegos a Pendientes desde la bandeja o la biblioteca.'
                         : mood === 'logros'
@@ -221,57 +241,64 @@ export default function WhatToPlay({ games, unowned = [], now, initialSeed }: { 
                           : 'No hay juegos en Jugando ni en Pendientes que encajen.'}
                 </p>
             ) : (
-                <ul className="hg-rows" ref={listRef}>
+                <ul className="home-picks" ref={listRef}>
                     {visible.map((index, slot) => {
                         const { game, reasons } = list[index]
                         const name = game.name ?? `App ${game.appid}`
                         const [why, ...more] = reasons.length ? reasons : ['Una buena opción para hoy']
                         return (
-                            <li key={`${slot}-${game.appid}`} data-slot={slot} className={`hg-row lib-row dash-row--wtp st-${game.status}${game.owned ? '' : ' is-unowned'}`}>
-                                <span className="hg-row__cover lib-cover">
-                                    <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="112px" />
-                                </span>
-                                <span className="hg-row__main">
-                                    <span className="lib-row__name">
-                                        <Link href={`/juego/${game.appid}`} className="hg-row__link">
-                                            {name}
-                                        </Link>
-                                        <MarkFlags favorite={game.favorite} endless={game.endless} />
-                                        {!game.owned && (
-                                            <span className="lib-own lib-own--no">
+                            <li key={`${slot}-${game.appid}`} data-slot={slot} className={`home-pick st-${game.status}${game.owned ? '' : ' is-unowned'}`}>
+                                <span className="home-pick__art">
+                                    <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="(max-width: 640px) 112px, 400px" />
+                                    <span className="home-pick__st">
+                                        {game.owned ? (
+                                            STATUS_LABELS[game.status]
+                                        ) : (
+                                            <>
                                                 <ShoppingCart aria-hidden /> Sin comprar
-                                            </span>
+                                            </>
                                         )}
                                     </span>
-                                    <span className="hg-row__meta wtp__why">
-                                        <span className="wtp__main-reason">{why}</span>
-                                        {more.slice(0, 2).map((r) => (
-                                            <span key={r}>{r}</span>
-                                        ))}
+                                    {game.favorite && (
+                                        <span className="home-pick__fav" title="Favorito">
+                                            <Heart aria-hidden />
+                                            <span className="sr-only">Favorito</span>
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="home-pick__body">
+                                    <Link href={`/juego/${game.appid}`} className="home-pick__name">
+                                        {name}
+                                    </Link>
+                                    <span className="home-pick__why">
+                                        <b>{why}</b>
+                                        {more.slice(0, 2).join(' · ')}
                                     </span>
+                                    {mood === 'terminar' && <StoryProgress game={game} />}
                                     <Facts game={game} />
                                     {!game.owned && <PriceTag game={game} />}
-                                </span>
-                                <span className="wtp-actions">
-                                    <StatusChip status={game.status} />
-                                    {game.owned ? (
-                                        <Button asChild size="sm">
-                                            <a href={steamRunUrl(game.appid)} aria-label={`Jugar a ${name}`}>
-                                                <Play aria-hidden /> Jugar
+                                    <span className="home-pick__acts">
+                                        {game.owned ? (
+                                            <a href={steamRunUrl(game.appid)} className="home-btn home-btn--inv" aria-label={`Jugar a ${name}`}>
+                                                <Play aria-hidden className="home-btn__play" /> Jugar
                                             </a>
-                                        </Button>
-                                    ) : (
-                                        <Button asChild size="sm">
-                                            <a href={`https://store.steampowered.com/app/${game.appid}/`} target="_blank" rel="noreferrer" aria-label={`${name} en la tienda de Steam`}>
+                                        ) : (
+                                            <a
+                                                href={`https://store.steampowered.com/app/${game.appid}/`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="home-btn home-btn--inv"
+                                                aria-label={`${name} en la tienda de Steam`}
+                                            >
                                                 <ExternalLink aria-hidden /> Ver en Steam
                                             </a>
-                                        </Button>
-                                    )}
-                                    {list.length > visible.length && (
-                                        <Button type="button" size="sm" variant="secondary" onClick={() => another(slot)}>
-                                            <RefreshCw aria-hidden /> Otra
-                                        </Button>
-                                    )}
+                                        )}
+                                        {list.length > visible.length && (
+                                            <button type="button" className="home-btn home-pick__other" onClick={() => another(slot)} aria-label="Otra propuesta" title="Otra">
+                                                <RefreshCw aria-hidden />
+                                            </button>
+                                        )}
+                                    </span>
                                 </span>
                             </li>
                         )

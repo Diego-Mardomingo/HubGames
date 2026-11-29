@@ -28,10 +28,16 @@ export default function HomeSkeleton() {
                         </ol>
                     </div>
                     <div className="home-lib">
-                        <ul className="home-lib__bar">
+                        <div className="home-lib__bar">
                             {[2, 11, 4, 8, 17].map((n, i) => (
-                                <li key={i} style={{ '--n': n } as React.CSSProperties}>
-                                    <Skeleton className="home-lib__seg" />
+                                <Skeleton key={i} className="home-lib__seg" style={{ '--n': n } as React.CSSProperties} />
+                            ))}
+                        </div>
+                        <ul className="home-lib__keys" aria-hidden>
+                            {[0, 1, 2, 3, 4].map((i) => (
+                                <li key={i} className="home-lib__key">
+                                    <Skeleton shape="text" w="3ch" />
+                                    <Skeleton shape="text" w="8ch" />
                                 </li>
                             ))}
                         </ul>

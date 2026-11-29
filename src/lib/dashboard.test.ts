@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isMissingRpc, judiStreak, judiWeek, listCounts, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
+import { isMissingRpc, judiBestStreak, judiStreak, judiWeek, listCounts, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
 import { libraryGame as game } from './test-utils'
 
 const names = (list: { name: string | null }[]) => list.map((g) => g.name)
@@ -84,6 +84,13 @@ describe('dashboard', () => {
         assert.equal(judiStreak([d('25-10-2026', false, true), d('24-10-2026')], '25-10-2026'), 0)
         // El orden de entrada da igual (fechas DD-MM-YYYY).
         assert.equal(judiStreak([d('30-09-2026'), d('01-10-2026', false), d('02-10-2026')], '02-10-2026'), 1)
+    })
+
+    it('mejor racha de JUDI: la serie más larga de acertados seguidos', () => {
+        const d = (fecha: string, completado = true) => ({ fecha, completado, perdido: !completado })
+        assert.equal(judiBestStreak([]), 0)
+        assert.equal(judiBestStreak([d('05-10-2026'), d('01-10-2026'), d('02-10-2026'), d('03-10-2026', false), d('04-10-2026')]), 2)
+        assert.equal(judiBestStreak([d('01-10-2026', false), d('02-10-2026'), d('03-10-2026'), d('04-10-2026')]), 3)
     })
 
     it('función RPC inexistente: PGRST202, 42883 o el mensaje de PostgREST', () => {
