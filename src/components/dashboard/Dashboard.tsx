@@ -21,13 +21,14 @@ import {
     yearSummary,
     type Activity,
     type JudiTodayState,
+    type ListCountKey,
 } from '@/lib/dashboard'
 import type { DashboardData, HomeWishlistGame } from '@/lib/dashboard-db'
 import { buildHeatmap, heatmapRangeLabel, longestDay, madridDate } from '@/lib/activity-heatmap'
 import { RARITY_TIER_LABELS, rarityColor, rarityTier } from '@/lib/rarity'
 import { formatPercent } from '@/lib/achievements'
 import { countsByMonth, monthElapsed, monthName, progressFor, suggestTargets } from '@/lib/goals'
-import { achievementPercent, gameDuration } from '@/lib/library'
+import { achievementPercent, gameDuration, inTab, sortGames, sortsFor } from '@/lib/library'
 import { formatHours } from '@/lib/format'
 import { metacriticScore, ratingTier } from '@/lib/scores'
 import { formatPrice, isAtAllStoresLow, isAtHistoricalLow } from '@/lib/wishlist'
@@ -42,6 +43,7 @@ import ActivityHeatmap from './ActivityHeatmap'
 import SyncButton from './SyncButton'
 import WhatToPlay from './WhatToPlay'
 import ListShortcuts from './ListShortcuts'
+import type { ListTileCover } from '@/components/tracker/ListTiles'
 import MonthlyGoals from './MonthlyGoals'
 import OpenSearchButton from './OpenSearchButton'
 import Carousel from './Carousel'
@@ -591,6 +593,22 @@ function ConnectCard() {
 }
 
 
+/** Las tres primeras portadas de cada lista (en su orden de la biblioteca), para el abanico de su ficha. */
+function listCovers(games: LibraryGame[]): Record<ListCountKey, ListTileCover[]> {
+    const keys: ListCountKey[] = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'ya_jugado', 'otros', 'bandeja']
+    return Object.fromEntries(
+        keys.map((k) => [
+            k,
+            sortGames(
+                games.filter((g) => inTab(g, k)),
+                sortsFor(k)[0],
+            )
+                .slice(0, 3)
+                .map((g) => ({ appid: g.appid, name: g.name, headerImage: g.header_image })),
+        ]),
+    ) as Record<ListCountKey, ListTileCover[]>
+}
+
 /**
  * Inicio con sesión: tu semana y tus listas arriba; lo que juegas, tus pendientes (lo más usado), los mínimos de la
  * wishlist y lo aparcado en carruseles; logros y lanzamientos; tu año y JUDI; y «¿Qué juego hoy?» al final.
@@ -604,6 +622,7 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
     const monthProgress = progressFor(goalCounts, data.goals.month)
     const heatmap = buildHeatmap({ today: data.activity.today, playtime: data.activity.playtime, unlocks: data.activity.unlockTimes })
     const counts = listCounts(data.games, data.unowned)
+    const covers = listCovers([...data.games, ...data.unowned])
     const month = monthName(data.goals.month)
     const [y, m, d] = data.activity.today.split('-').map(Number)
     const monthDay = { day: d, days: new Date(Date.UTC(y, m, 0)).getUTCDate() }
@@ -651,7 +670,7 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
                     </div>
                 )}
             </div>
-            {linked && <ListShortcuts counts={counts} limit={data.playingLimit} style={enter(1)} />}
+            {linked && <ListShortcuts counts={counts} limit={data.playingLimit} covers={covers} style={enter(1)} />}
         </header>
     )
 

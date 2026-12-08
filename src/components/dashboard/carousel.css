@@ -1,0 +1,152 @@
+/* ── Carrusel (Inicio y Biblioteca): cabecera de sección, flechas y fila que se arrastra ── */
+
+/* ── Cabecera de sección ── */
+.home-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.home-head__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.home-head__count {
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-head__more,
+.home-head__end {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.home-head__more:hover {
+  color: var(--foreground);
+}
+
+/* ── Carruseles ── */
+.home-car {
+  display: flex;
+  gap: 6px;
+  margin-left: 8px;
+  align-self: center;
+}
+
+.home-car button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.home-car button:hover {
+  background: var(--surface-3);
+}
+
+.home-car button:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: var(--surface-2);
+}
+
+.home-car svg {
+  width: 15px;
+  height: 15px;
+}
+
+.home-car .home-car__start {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.35s var(--ease-out), background 0.15s;
+}
+
+.home-car .home-car__start.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.home-car .home-car__start:hover {
+  color: var(--foreground);
+}
+
+.home-rail {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.home-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.home-rail > * {
+  scroll-snap-align: start;
+  transform: translateX(var(--pull, 0px));
+}
+
+/* Con ratón el imán lo pone el script (inercia y ajuste suave); con el dedo, el del navegador */
+@media (pointer: fine) {
+  .home-rail {
+    scroll-snap-type: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .home-rail img {
+    -webkit-user-drag: none;
+  }
+
+  .home-rail.is-grabbing {
+    cursor: grabbing;
+  }
+
+  .home-rail.is-grabbing > * {
+    pointer-events: none;
+  }
+
+  .home-rail button {
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-car {
+    display: none;
+  }
+}

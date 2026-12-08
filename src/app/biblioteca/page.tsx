@@ -1,6 +1,17 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+    Suspense,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type CSSProperties,
+    type DragEvent as ReactDragEvent,
+    type PointerEvent as ReactPointerEvent,
+    type ReactNode,
+} from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -37,8 +48,10 @@ import {
     Minus,
     Pin,
     Plus,
+    Rows2,
     Search,
     ShoppingCart,
+    SlidersHorizontal,
     Star,
     Undo2,
     Users,
@@ -51,6 +64,7 @@ import EmptyState from '@/components/EmptyState'
 import SteamEmpty from '@/components/SteamEmpty'
 import {
     DEFAULT_PLAYING_LIMIT,
+    STATUS_LABELS,
     completeGames,
     formatHours,
     getLibraryHome,
@@ -75,6 +89,7 @@ import {
     ACHIEVEMENT_FILTER_LABELS,
     DURATION_FILTER_LABELS,
     LIBRARY_TABS,
+    LIBRARY_VIEWS,
     MARK_FILTER_LABELS,
     NO_FILTERS,
     OWN_FILTER_LABELS,
@@ -117,17 +132,22 @@ import { openGameSearch } from '@/components/tracker/GameSearch'
 import SearchShortcut from '@/components/tracker/SearchShortcut'
 import { BacklogBadge, LIST_ICONS, MarkFlags, StatusChip, listClass } from '@/components/tracker/status'
 import { PriceTag } from '@/components/wishlist/PriceInfo'
+import { formatPrice, isAtHistoricalLow } from '@/lib/wishlist'
+import ListTiles, { type ListTileCover } from '@/components/tracker/ListTiles'
+import Carousel from '@/components/dashboard/Carousel'
 import '@/components/wishlist/wishlist.css'
 import './biblioteca.css'
 
 const PAGE = 60
 const VIEW_KEY = 'hubgames:biblioteca-vista'
+/** «Todos»: por listas (un carrusel por lista) o todo junto. */
+const TODOS_KEY = 'hubgames:biblioteca-todos'
 const ALL = 'all'
 /** Tinte de la fila antes de salir, aviso de Deshacer, vuelo al raíl y lo que dura la salida (deslizar + plegar). */
 const TINT_MS = 200
 const TOAST_MS = 5000
 const FLY_MS = 440
-const LEAVE_MS = { lista: 460, cuadricula: 200 } as const
+const LEAVE_MS = { lista: 460, cuadricula: 200, compacta: 200 } as const
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 /** Donde se escribe o hay un diálogo abierto, Ctrl + Z es de ese sitio. */
@@ -205,30 +225,82 @@ const TAB_HINTS: Record<LibraryTab, string> = {
     bandeja: 'Sin clasificar: decide a qué lista va cada uno',
 }
 
-/** Grupos del raíl de listas. La bandeja va aparte, al final. */
-const RAIL: { title: string | null; tabs: LibraryTab[] }[] = [
-    { title: null, tabs: ['todos'] },
-    { title: 'Estados', tabs: ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'abandonado', 'ya_jugado', 'descartado', 'otros'] },
-    { title: 'Marcas', tabs: ['favorito', 'sin_final'] },
-]
+/** Las fichas de listas, en el orden de la rejilla (6 × 2). La bandeja va aparte, en la cabecera. */
+const TILES: LibraryTab[] = ['todos', 'jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'abandonado', 'ya_jugado', 'descartado', 'otros', 'favorito', 'sin_final']
 
-const VIEWS: readonly LibraryView[] = ['lista', 'cuadricula']
-const VIEW_LABELS: Record<LibraryView, string> = { lista: 'Lista', cuadricula: 'Rejilla' }
-const VIEW_ICONS: Record<LibraryView, ReactNode> = { lista: <List aria-hidden />, cuadricula: <LayoutGrid aria-hidden /> }
+/** «Todos» por listas: un carrusel por cada una, en este orden (las vacías no salen). */
+const SHELVES: LibraryTab[] = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'favorito', 'abandonado', 'ya_jugado']
+/** Juegos por carrusel; el resto, en «Ver todos». */
+const SHELF_MAX = 30
+
+const VIEW_LABELS: Record<LibraryView, string> = { cuadricula: 'Portadas', compacta: 'Compacta', lista: 'Lista' }
+const VIEW_ICONS: Record<LibraryView, ReactNode> = { cuadricula: <LayoutGrid aria-hidden />, compacta: <Rows2 aria-hidden />, lista: <List aria-hidden /> }
+const TODOS_MODES = ['listas', 'junto'] as const
+type TodosMode = (typeof TODOS_MODES)[number]
+const TODOS_LABELS: Record<TodosMode, string> = { listas: 'Por listas', junto: 'Todo junto' }
 const OWN_FILTERS = Object.keys(OWN_FILTER_LABELS) as OwnFilter[]
-const OWN_ICONS: Partial<Record<OwnFilter, ReactNode>> = { comprados: <Check aria-hidden />, grupo: <Users aria-hidden />, sin_comprar: <ShoppingCart aria-hidden /> }
 
 function parseTab(value: string | null): LibraryTab | null {
     return LIBRARY_TABS.includes(value as LibraryTab) ? (value as LibraryTab) : null
 }
 
-function TabIcon({ tab }: { tab: LibraryTab }) {
-    const Icon = tab === 'todos' ? Library : LIST_ICONS[tab]
-    return (
-        <span className={`lib-rail__icon hg-tint ${listClass(tab)}`}>
-            <Icon aria-hidden />
-        </span>
-    )
+function storedView(): LibraryView {
+    const v = typeof window !== 'undefined' ? localStorage.getItem(VIEW_KEY) : null
+    return LIBRARY_VIEWS.includes(v as LibraryView) ? (v as LibraryView) : 'cuadricula'
+}
+
+/** «hoy», «ayer», «hace 3 días», «hace 2 meses»… */
+function lastPlayed(iso: string | null, now: number = Date.now()): string {
+    if (!iso) return 'Sin jugar'
+    const days = Math.max(0, Math.floor((now - Date.parse(iso)) / 86_400_000))
+    if (days === 0) return 'Hoy'
+    if (days === 1) return 'Ayer'
+    if (days < 30) return `Hace ${days} días`
+    const months = Math.round(days / 30)
+    if (months < 12) return `Hace ${months} ${months === 1 ? 'mes' : 'meses'}`
+    const years = Math.round(days / 365)
+    return `Hace ${years} ${years === 1 ? 'año' : 'años'}`
+}
+
+/** Lo que cuenta cada carrusel de «Todos» junto a su nombre. */
+function shelfNote(tab: LibraryTab, list: LibraryGame[], limit: number): string | null {
+    const sum = (f: (g: LibraryGame) => number | null) => list.reduce((a, g) => a + (f(g) ?? 0), 0)
+    switch (tab) {
+        case 'jugando':
+            return `${list.length} de ${limit} a la vez`
+        case 'pendiente': {
+            const minutes = sum((g) => (g.endless ? null : estimatedMinutes(g)))
+            return minutes > 0 ? `en tu orden · ${formatHours(minutes)} de historia por delante` : 'en tu orden'
+        }
+        case 'pausado': {
+            const oldest = list.reduce<string | null>((a, g) => (g.rtime_last_played && (!a || g.rtime_last_played < a) ? g.rtime_last_played : a), null)
+            return oldest ? `el más olvidado, ${lastPlayed(oldest).toLowerCase()}` : null
+        }
+        case 'rejugable':
+            return `${formatHours(sum((g) => g.playtime_forever))} entre todos`
+        case 'completado': {
+            const year = String(new Date().getFullYear())
+            const n = list.filter((g) => g.completed_at?.startsWith(year)).length
+            return n > 0 ? `${n} este año` : null
+        }
+        case 'favorito':
+            return 'estén en la lista que estén'
+        default:
+            return null
+    }
+}
+
+/** Un filtro puesto, como ficha que se quita con un clic. */
+function activeFilters(f: LibraryFilters): { key: keyof LibraryFilters; label: string }[] {
+    const out: { key: keyof LibraryFilters; label: string }[] = []
+    if (f.own !== 'todos') out.push({ key: 'own', label: OWN_FILTER_LABELS[f.own] })
+    if (f.genre) out.push({ key: 'genre', label: f.genre })
+    if (f.completedYear !== null) out.push({ key: 'completedYear', label: `Completados en ${f.completedYear}` })
+    if (f.minRating !== null) out.push({ key: 'minRating', label: `Nota ${f.minRating} o más` })
+    if (f.achievements !== 'todos') out.push({ key: 'achievements', label: ACHIEVEMENT_FILTER_LABELS[f.achievements] })
+    if (f.duration !== 'todas') out.push({ key: 'duration', label: DURATION_FILTER_LABELS[f.duration] })
+    if (f.marks !== 'todas') out.push({ key: 'marks', label: MARK_FILTER_LABELS[f.marks] })
+    return out
 }
 
 /**
@@ -236,7 +308,6 @@ function TabIcon({ tab }: { tab: LibraryTab }) {
  * (de verdad si viene en la URL), filtros y filas. Lo usan el `Suspense` de `useSearchParams` y la carga de datos.
  */
 function LibrarySkeleton({ tab }: { tab?: LibraryTab | null }) {
-    const HeadIcon = tab ? (tab === 'todos' ? Library : LIST_ICONS[tab]) : null
     return (
         <SkeletonZone label="Cargando la biblioteca">
             <div className="biblioteca">
@@ -252,54 +323,31 @@ function LibrarySkeleton({ tab }: { tab?: LibraryTab | null }) {
                         <Skeleton w={118} h={40} style={{ borderRadius: 'var(--radius-sm)' }} />
                     </div>
                 </header>
-                <div className="lib-layout">
-                    <nav className="lib-rail" aria-hidden>
-                        {RAIL.map((group) => (
-                            <div key={group.title ?? 'todos'} className="lib-rail__group">
-                                {group.title && <p className="lib-rail__title">{group.title}</p>}
-                                {group.tabs.map((t) => (
-                                    <span key={t} className={`lib-rail__item ${listClass(t)}`}>
-                                        <TabIcon tab={t} />
-                                        <span className="lib-rail__label">{TAB_LABELS[t]}</span>
-                                        <span className="lib-rail__count">
-                                            <Skeleton shape="text" w="2ch" />
-                                        </span>
-                                    </span>
-                                ))}
-                            </div>
+                <div className="list-tiles lib-tiles" aria-hidden>
+                    <ul className="list-tiles__grid">
+                        {TILES.map((t) => (
+                            <li key={t}>
+                                <Skeleton className="lib-tiles__skeleton" />
+                            </li>
                         ))}
-                        <div className="lib-rail__group lib-rail__group--tray">
-                            <span className={`lib-rail__item ${listClass('bandeja')} lib-rail__item--tray`}>
-                                <TabIcon tab="bandeja" />
-                                <span className="lib-rail__label">{TAB_LABELS.bandeja}</span>
-                                <span className="lib-rail__count">
-                                    <Skeleton shape="text" w="2ch" />
-                                </span>
-                            </span>
-                        </div>
-                    </nav>
+                    </ul>
+                </div>
+                <div className="lib-layout">
                     <section className={`lib-main${tab ? ` ${listClass(tab)}` : ''}`}>
                         <div className="lib-listhead">
-                            {HeadIcon && tab ? (
-                                <span className="lib-listhead__icon hg-tint">
-                                    <HeadIcon aria-hidden />
-                                </span>
-                            ) : (
-                                <Skeleton className="lib-listhead__icon" />
-                            )}
                             <div className="lib-listhead__text">
-                                <h2>{tab ? TAB_LABELS[tab] : <Skeleton shape="text" w="9ch" />}</h2>
+                                <h2>
+                                    <span className="lib-listhead__dot" aria-hidden />
+                                    {tab ? TAB_LABELS[tab] : <Skeleton shape="text" w="9ch" />}
+                                </h2>
                                 <p>{tab ? TAB_HINTS[tab] : <Skeleton shape="text" w="30ch" />}</p>
                             </div>
-                            <div className="lib-listhead__actions">
-                                <Skeleton w={76} h={36} style={{ borderRadius: 'var(--radius-sm)' }} />
-                                <Skeleton w={140} h={32} style={{ borderRadius: 'var(--radius-sm)' }} />
-                            </div>
                         </div>
-                        <div className="lib-filters" aria-hidden>
-                            {[150, 150, 150, 150, 150].map((w, i) => (
-                                <Skeleton key={i} w={w} h={36} style={{ borderRadius: 'var(--radius-sm)' }} />
-                            ))}
+                        <div className="lib-tools" aria-hidden>
+                            <Skeleton w={96} h={34} style={{ borderRadius: 999 }} />
+                            <span className="lib-tools__sp" />
+                            <Skeleton w={150} h={34} style={{ borderRadius: 999 }} />
+                            <Skeleton w={260} h={34} style={{ borderRadius: 999 }} />
                         </div>
                         <ul className="hg-rows lib-list">
                             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
@@ -332,9 +380,12 @@ function Biblioteca() {
     const [home, setHome] = useState<LibraryHome | null | undefined>(undefined)
     const [limit, setLimit] = useState(DEFAULT_PLAYING_LIMIT)
     // Solo se pinta en el cliente (antes sale el esqueleto), así que se puede leer localStorage al iniciar.
-    const [view, setView] = useState<LibraryView>(() =>
-        typeof window !== 'undefined' && localStorage.getItem(VIEW_KEY) === 'cuadricula' ? 'cuadricula' : 'lista',
+    const [view, setView] = useState<LibraryView>(storedView)
+    // «Todos»: por listas (un carrusel por lista, por defecto) o todo junto, con filtros y orden.
+    const [todosMode, setTodosMode] = useState<TodosMode>(() =>
+        typeof window !== 'undefined' && localStorage.getItem(TODOS_KEY) === 'junto' ? 'junto' : 'listas',
     )
+    const [filtersOpen, setFiltersOpen] = useState(false)
     const [appliedTab, setAppliedTab] = useState<LibraryTab | null>(null)
     const [sort, setSort] = useState<SortKey>('nombre')
     const [filters, setFilters] = useState<LibraryFilters>(NO_FILTERS)
@@ -359,7 +410,9 @@ function Biblioteca() {
     const [switched, setSwitched] = useState(false)
     const lastAction = useRef<LibAction | null>(null)
     const seq = useRef(0)
-    const railRef = useRef<HTMLElement>(null)
+    const railRef = useRef<HTMLDivElement>(null)
+    // Tras arrastrar un pendiente, el clic que llega al soltar no abre su ficha.
+    const dragged = useRef(false)
 
     useEffect(() => {
         safeGetSession().then(({ data: { session } }) => {
@@ -406,7 +459,11 @@ function Biblioteca() {
         if (home && home.tab === tab) {
             setSort(home.sort)
             setFilters(home.filters)
-            setView(home.view)
+            if (home.view === 'listas') setTodosMode('listas')
+            else {
+                setView(home.view)
+                if (tab === 'todos') setTodosMode('junto')
+            }
         } else {
             setSort(sortsFor(tab)[0])
             setFilters(NO_FILTERS)
@@ -433,7 +490,23 @@ function Biblioteca() {
     // En Pendientes, el chip distingue los añadidos con su estado (#140) de los que están en estado Pendiente.
     const showStatus = tab === 'todos' || tab === 'favorito' || tab === 'sin_final' || (tab === 'pendiente' && inList.some((g) => g.status !== 'pendiente'))
 
-    const current: LibraryHome = { tab, sort, filters, view }
+    // «Todos» por listas: carruseles en vez de la lista, sin filtros ni orden.
+    const overview = tab === 'todos' && todosMode === 'listas'
+    const current: LibraryHome = { tab, sort, filters, view: overview ? 'listas' : view }
+
+    // Las tres primeras portadas de cada lista (en su orden por defecto) para el abanico de su ficha.
+    const covers = useMemo(() => {
+        const out = {} as Record<LibraryTab, ListTileCover[]>
+        for (const t of TILES) {
+            out[t] = sortGames(
+                (games ?? []).filter((g) => inTab(g, t)),
+                sortsFor(t)[0],
+            )
+                .slice(0, 3)
+                .map((g) => ({ appid: g.appid, name: g.name, headerImage: g.header_image }))
+        }
+        return out
+    }, [games])
     const isHomeTab = home?.tab === tab
     const homeChanged = isHomeTab && home ? !sameHome(home, current) : false
 
@@ -450,6 +523,18 @@ function Biblioteca() {
         if (next !== view) setSwitched(true)
         setView(next)
         localStorage.setItem(VIEW_KEY, next)
+    }
+
+    function changeTodosMode(next: TodosMode) {
+        if (next !== todosMode) setSwitched(true)
+        setTodosMode(next)
+        localStorage.setItem(TODOS_KEY, next)
+    }
+
+    /** Desde un carrusel de «Todos»: abre esa lista y sube a su cabecera. */
+    function openShelf(next: LibraryTab) {
+        changeTab(next)
+        railRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     }
 
     async function saveHome() {
@@ -505,14 +590,17 @@ function Biblioteca() {
         })
     }
 
-    /** Ficha con el icono de la lista que vuela de la fila a su sitio en el raíl. En la tira de móvil, solo si se ve. */
+    /** Ficha con el icono de la lista que vuela de la fila a su ficha de lista (o a la bandeja). En móvil, solo si se ve. */
     function launchFlight(row: Element, dest: GameStatus): boolean {
-        const rail = railRef.current
-        const target = rail?.querySelector(`[data-rail="${dest}"] .lib-rail__count`)
+        const rail = railRef.current?.querySelector('.list-tiles__grid')
+        const target =
+            dest === 'bandeja'
+                ? document.querySelector('.lib-tray[data-list="bandeja"] b')
+                : rail?.querySelector(`[data-list="${dest}"] .list-tile__n`)
         if (reduce || !rail || !target) return false
         const a = row.getBoundingClientRect()
         const b = target.getBoundingClientRect()
-        const r = rail.getBoundingClientRect()
+        const r = dest === 'bandeja' ? b : rail.getBoundingClientRect()
         const seen = b.width > 0 && b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= 0 && b.bottom <= window.innerHeight
         if (!seen) return false
         const flight: TrayFlight = {
@@ -700,22 +788,25 @@ function Biblioteca() {
         setFocusIndex(null)
     }, [focusIndex, games])
 
-    // En la tira del raíl (móvil y pantallas estrechas), la lista activa siempre a la vista.
+    // En la tira de fichas del móvil (se desliza en horizontal), la lista abierta siempre a la vista.
     const ready = games !== null
     useEffect(() => {
-        const rail = railRef.current
+        const rail = railRef.current?.querySelector<HTMLElement>('.list-tiles__grid')
         if (!rail || rail.scrollWidth <= rail.clientWidth + 1) return
-        const item = rail.querySelector<HTMLElement>('[aria-current="page"]')
+        const item = rail.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement
         if (!item) return
-        const left = item.offsetLeft
+        const left = item.offsetLeft - rail.offsetLeft
         const right = left + item.offsetWidth
         if (left < rail.scrollLeft || right > rail.scrollLeft + rail.clientWidth) {
-            rail.scrollTo({ left: Math.max(0, left - 24), behavior: reduce ? 'auto' : 'smooth' })
+            rail.scrollTo({ left: Math.max(0, left - 16), behavior: reduce ? 'auto' : 'smooth' })
         }
     }, [tab, reduce, ready])
 
     /** Guarda el orden completo de pendientes; si falla, vuelve al anterior. */
     async function onDragEnd({ active, over }: DragEndEvent) {
+        setTimeout(() => {
+            dragged.current = false
+        }, 0)
         if (!games || !over || active.id === over.id) return
         const order = moveInOrder(list.map((g) => g.appid), Number(active.id), Number(over.id))
         const position = new Map(order.map((appid, i) => [appid, i + 1]))
@@ -746,7 +837,12 @@ function Biblioteca() {
     if (!games || home === undefined) return <SkeletonSwap skeleton={skeleton} />
 
     const overLimit = counts.jugando > limit
-    const HeadIcon = tab === 'todos' ? Library : LIST_ICONS[tab]
+    const chips = activeFilters(filters)
+    const clearFilter = (key: keyof LibraryFilters) => setFilters((f) => ({ ...f, [key]: NO_FILTERS[key] }))
+    const MarkIcon = (t: 'favorito' | 'sin_final') => {
+        const Icon = LIST_ICONS[t]
+        return <Icon aria-hidden />
+    }
 
     return (
         <SkeletonSwap skeleton={skeleton}>
@@ -771,12 +867,24 @@ function Biblioteca() {
                         </p>
                     </div>
                     <div className="lib-head-actions">
-                        <Button variant="secondary" onClick={openGameSearch} aria-keyshortcuts="Control+K">
-                            <Search aria-hidden /> Buscar juego <SearchShortcut className="hg-kbd lib-kbd" />
+                        <Button variant="secondary" className="lib-search" onClick={openGameSearch} aria-keyshortcuts="Control+K">
+                            <Search aria-hidden /> <span className="lib-search__label">Buscar juego</span> <SearchShortcut className="hg-kbd lib-kbd" />
                         </Button>
+                        {counts.bandeja > 0 && (
+                            <Link href="/biblioteca/bandeja" className="lib-tray" data-list="bandeja">
+                                <Inbox aria-hidden />
+                                <span>
+                                    <b>
+                                        <AnimatedCount value={held.bandeja ?? counts.bandeja} />
+                                    </b>{' '}
+                                    en la bandeja
+                                </span>
+                                <span className="lib-tray__go">Clasificar</span>
+                            </Link>
+                        )}
                         <Button variant="secondary" asChild>
-                            <Link href="/wishlist">
-                                <Heart aria-hidden /> Wishlist
+                            <Link href="/wishlist" aria-label="Wishlist">
+                                <Heart aria-hidden /> <span className="lib-wish__label">Wishlist</span>
                             </Link>
                         </Button>
                     </div>
@@ -788,60 +896,62 @@ function Biblioteca() {
                     </p>
                 )}
 
-                <div className="lib-layout">
-                    <nav className="lib-rail" aria-label="Listas" ref={railRef}>
-                        {RAIL.map((group) => (
-                            <div key={group.title ?? 'todos'} className="lib-rail__group">
-                                {group.title && <p className="lib-rail__title">{group.title}</p>}
-                                {group.tabs.map((t) => (
-                                    <RailItem
-                                        key={t}
-                                        tab={t}
-                                        count={held[t] ?? counts[t]}
-                                        current={tab === t}
-                                        pinned={home?.tab === t}
-                                        reduce={!!reduce}
-                                        onSelect={changeTab}
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                        <div className="lib-rail__group lib-rail__group--tray">
-                            <Link href="/biblioteca/bandeja" className={`lib-rail__item ${listClass('bandeja')} lib-rail__item--tray`} data-rail="bandeja">
-                                <TabIcon tab="bandeja" />
-                                <span className="lib-rail__label">{TAB_LABELS.bandeja}</span>
-                                <AnimatedCount value={held.bandeja ?? counts.bandeja} className="lib-rail__count" />
-                            </Link>
-                        </div>
-                    </nav>
+                <div ref={railRef} className="lib-lists">
+                    <ListTiles
+                        label="Listas"
+                        className="lib-tiles"
+                        items={TILES.map((t) => ({
+                            key: t,
+                            label: TAB_LABELS[t],
+                            count: <AnimatedCount value={held[t] ?? counts[t]} />,
+                            suffix: t === 'jugando' ? `/${limit}` : undefined,
+                            icon: t === 'favorito' || t === 'sin_final' ? MarkIcon(t) : undefined,
+                            covers: covers[t],
+                            current: tab === t,
+                            pinned: home?.tab === t,
+                            over: t === 'jugando' && overLimit,
+                            onSelect: () => changeTab(t),
+                        }))}
+                    />
+                </div>
 
+                <div className="lib-layout">
                     <section className={`lib-main ${listClass(tab)}`} aria-labelledby="lib-list-title">
                         <div className="lib-listhead">
-                            <span key={tab} className={`lib-listhead__icon hg-tint${switched ? ' is-in' : ''}`}>
-                                <HeadIcon aria-hidden />
-                            </span>
                             <div key={`t-${tab}`} className={`lib-listhead__text${switched ? ' hg-swap-in' : ''}`}>
-                                <h2 id="lib-list-title">{TAB_LABELS[tab]}</h2>
-                                <p>{TAB_HINTS[tab]}</p>
+                                <h2 id="lib-list-title">
+                                    {tab === 'favorito' || tab === 'sin_final' ? (
+                                        <span className="lib-listhead__mark">{MarkIcon(tab)}</span>
+                                    ) : (
+                                        <span className="lib-listhead__dot" aria-hidden />
+                                    )}
+                                    {TAB_LABELS[tab]}
+                                    <AnimatedCount value={counts[tab]} className="lib-listhead__count" />
+                                </h2>
+                                <p>
+                                    {overview
+                                        ? 'Toda tu biblioteca, lista a lista. Entra en una para ver todos sus juegos, filtrarlos y ordenarlos.'
+                                        : TAB_HINTS[tab]}
+                                </p>
                             </div>
                             <div className="lib-listhead__actions">
-                                <Segmented
-                                    aria-label="Vista"
-                                    value={view}
-                                    options={VIEWS}
-                                    labels={VIEW_LABELS}
-                                    icons={VIEW_ICONS}
-                                    iconOnly
-                                    onChange={changeView}
-                                />
+                                {tab === 'todos' && (
+                                    <Segmented
+                                        aria-label="Cómo ver todos tus juegos"
+                                        value={todosMode}
+                                        options={TODOS_MODES}
+                                        labels={TODOS_LABELS}
+                                        onChange={changeTodosMode}
+                                    />
+                                )}
                                 <Button
                                     size="sm"
-                                    variant="secondary"
+                                    variant="ghost"
                                     className={`lib-pin${isHomeTab ? ' is-pinned' : ''}`}
                                     onClick={saveHome}
                                     loading={savingHome}
                                     disabled={isHomeTab && !homeChanged}
-                                    title="La biblioteca se abrirá en esta lista, con este orden, filtros y vista"
+                                    title="La biblioteca se abrirá aquí, con este orden, filtros y vista"
                                 >
                                     <Pin aria-hidden />
                                     {isHomeTab ? (homeChanged ? 'Guardar en la de inicio' : 'Lista de inicio') : 'Fijar como inicio'}
@@ -873,135 +983,127 @@ function Biblioteca() {
                             </div>
                         )}
 
-                        <div className="lib-filters">
-                            {(mixedOwnership || filters.own !== 'todos') && (
-                                <Segmented
-                                    aria-label="Comprados o sin comprar"
-                                    value={filters.own}
-                                    options={OWN_FILTERS}
-                                    labels={OWN_FILTER_LABELS}
-                                    icons={OWN_ICONS}
-                                    onChange={(k) => setFilters((f) => ({ ...f, own: k }))}
-                                />
-                            )}
-                            <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                                <SelectTrigger className="lib-select" aria-label="Ordenar">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {sortsFor(tab).map((s) => (
-                                        <SelectItem key={s} value={s}>
-                                            {SORT_LABELS[s]}
-                                        </SelectItem>
+                        {!overview && (
+                            <>
+                                <div className="lib-tools">
+                                    <button
+                                        type="button"
+                                        className={`lib-chip${filtersOpen ? ' is-on' : ''}`}
+                                        aria-expanded={filtersOpen}
+                                        aria-controls="lib-filters"
+                                        onClick={() => setFiltersOpen((o) => !o)}
+                                    >
+                                        <SlidersHorizontal aria-hidden /> Filtros
+                                        {chips.length > 0 && <span className="lib-chip__n">{chips.length}</span>}
+                                    </button>
+                                    {chips.map((c) => (
+                                        <button
+                                            key={c.key}
+                                            type="button"
+                                            className="lib-chip lib-chip--set"
+                                            onClick={() => clearFilter(c.key)}
+                                            aria-label={`Quitar el filtro ${c.label}`}
+                                        >
+                                            {c.label}
+                                            <X aria-hidden />
+                                        </button>
                                     ))}
-                                </SelectContent>
-                            </Select>
-                            {options.genres.length > 0 && (
-                                <Select
-                                    value={filters.genre ?? ALL}
-                                    onValueChange={(v) => setFilters((f) => ({ ...f, genre: v === ALL ? null : v }))}
-                                >
-                                    <SelectTrigger className={`lib-select${filters.genre ? ' is-set' : ''}`} aria-label="Género">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={ALL}>Todos los géneros</SelectItem>
-                                        {options.genres.map((g) => (
-                                            <SelectItem key={g} value={g}>
-                                                {g}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                            {options.years.length > 0 && (
-                                <Select
-                                    value={filters.completedYear === null ? ALL : String(filters.completedYear)}
-                                    onValueChange={(v) => setFilters((f) => ({ ...f, completedYear: v === ALL ? null : Number(v) }))}
-                                >
-                                    <SelectTrigger className={`lib-select${filters.completedYear !== null ? ' is-set' : ''}`} aria-label="Año de completado">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={ALL}>Cualquier año</SelectItem>
-                                        {options.years.map((y) => (
-                                            <SelectItem key={y} value={String(y)}>
-                                                Completados en {y}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                            {(tab === 'completado' || tab === 'todos' || tab === 'abandonado' || tab === 'ya_jugado' || tab === 'favorito' || tab === 'sin_final') && (
-                                <Select
-                                    value={filters.minRating === null ? ALL : String(filters.minRating)}
-                                    onValueChange={(v) => setFilters((f) => ({ ...f, minRating: v === ALL ? null : Number(v) }))}
-                                >
-                                    <SelectTrigger className={`lib-select${filters.minRating !== null ? ' is-set' : ''}`} aria-label="Nota mínima">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={ALL}>Cualquier nota</SelectItem>
-                                        {[9, 8, 7, 5].map((n) => (
-                                            <SelectItem key={n} value={String(n)}>
-                                                Nota {n} o más
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                            <Select
-                                value={filters.achievements}
-                                onValueChange={(v) => setFilters((f) => ({ ...f, achievements: v as AchievementFilter }))}
-                            >
-                                <SelectTrigger className={`lib-select${filters.achievements !== 'todos' ? ' is-set' : ''}`} aria-label="Logros">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {(Object.keys(ACHIEVEMENT_FILTER_LABELS) as AchievementFilter[]).map((k) => (
-                                        <SelectItem key={k} value={k}>
-                                            {ACHIEVEMENT_FILTER_LABELS[k]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <Select
-                                value={filters.duration}
-                                onValueChange={(v) => setFilters((f) => ({ ...f, duration: v as DurationFilter }))}
-                            >
-                                <SelectTrigger
-                                    className={`lib-select${filters.duration !== 'todas' ? ' is-set' : ''}`}
-                                    aria-label="Duración"
-                                    title="Duración de la historia según HowLongToBeat (o la mediana de SteamSpy si no hay dato)"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {(Object.keys(DURATION_FILTER_LABELS) as DurationFilter[]).map((k) => (
-                                        <SelectItem key={k} value={k}>
-                                            {DURATION_FILTER_LABELS[k]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <Select value={filters.marks} onValueChange={(v) => setFilters((f) => ({ ...f, marks: v as MarkFilter }))}>
-                                <SelectTrigger className={`lib-select${filters.marks !== 'todas' ? ' is-set' : ''}`} aria-label="Marcas">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {(Object.keys(MARK_FILTER_LABELS) as MarkFilter[]).map((k) => (
-                                        <SelectItem key={k} value={k}>
-                                            {MARK_FILTER_LABELS[k]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            {hasFilters(filters) && (
-                                <Button type="button" size="sm" variant="ghost" onClick={() => setFilters(NO_FILTERS)}>
-                                    <X aria-hidden /> Quitar filtros
-                                </Button>
-                            )}
-                        </div>
+                                    <span className="lib-tools__sp" />
+                                    <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+                                        <SelectTrigger className="lib-select" aria-label="Ordenar">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {sortsFor(tab).map((s) => (
+                                                <SelectItem key={s} value={s}>
+                                                    {SORT_LABELS[s]}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Segmented
+                                        aria-label="Vista"
+                                        className="lib-views"
+                                        value={view}
+                                        options={LIBRARY_VIEWS}
+                                        labels={VIEW_LABELS}
+                                        icons={VIEW_ICONS}
+                                        onChange={changeView}
+                                    />
+                                </div>
+
+                                <div id="lib-filters" className={`lib-filters${filtersOpen ? ' is-open' : ''}`} inert={!filtersOpen}>
+                                    <div>
+                                        <div className="lib-filters__in">
+                                            {(mixedOwnership || filters.own !== 'todos') && (
+                                                <FilterGroup
+                                                    title="Compra"
+                                                    value={filters.own}
+                                                    options={OWN_FILTERS.map((k) => [k, OWN_FILTER_LABELS[k]])}
+                                                    onChange={(own) => setFilters((f) => ({ ...f, own }))}
+                                                />
+                                            )}
+                                            {options.genres.length > 0 && (
+                                                <FilterGroup
+                                                    title="Género"
+                                                    value={filters.genre ?? ALL}
+                                                    options={[[ALL, 'Todos'], ...options.genres.map((g): [string, string] => [g, g])]}
+                                                    onChange={(v) => setFilters((f) => ({ ...f, genre: v === ALL ? null : v }))}
+                                                />
+                                            )}
+                                            {options.years.length > 0 && (
+                                                <FilterGroup
+                                                    title="Completados en"
+                                                    value={filters.completedYear === null ? ALL : String(filters.completedYear)}
+                                                    options={[[ALL, 'Cualquier año'], ...options.years.map((y): [string, string] => [String(y), String(y)])]}
+                                                    onChange={(v) => setFilters((f) => ({ ...f, completedYear: v === ALL ? null : Number(v) }))}
+                                                />
+                                            )}
+                                            {(tab === 'completado' || tab === 'todos' || tab === 'abandonado' || tab === 'ya_jugado' || tab === 'favorito' || tab === 'sin_final') && (
+                                                <FilterGroup
+                                                    title="Tu nota"
+                                                    value={filters.minRating === null ? ALL : String(filters.minRating)}
+                                                    options={[[ALL, 'Cualquiera'], ...[9, 8, 7, 5].map((n): [string, string] => [String(n), `${n} o más`])]}
+                                                    onChange={(v) => setFilters((f) => ({ ...f, minRating: v === ALL ? null : Number(v) }))}
+                                                />
+                                            )}
+                                            <FilterGroup
+                                                title="Duración"
+                                                value={filters.duration}
+                                                options={(Object.keys(DURATION_FILTER_LABELS) as DurationFilter[]).map((k) => [k, k === 'todas' ? 'Cualquiera' : DURATION_FILTER_LABELS[k]])}
+                                                onChange={(duration) => setFilters((f) => ({ ...f, duration }))}
+                                                hint="Duración de la historia según HowLongToBeat (o la mediana de SteamSpy si no hay dato)"
+                                            />
+                                            <FilterGroup
+                                                title="Logros"
+                                                value={filters.achievements}
+                                                options={(Object.keys(ACHIEVEMENT_FILTER_LABELS) as AchievementFilter[]).map((k) => [
+                                                    k,
+                                                    k === 'todos' ? 'Cualquier %' : ACHIEVEMENT_FILTER_LABELS[k],
+                                                ])}
+                                                onChange={(achievements) => setFilters((f) => ({ ...f, achievements }))}
+                                            />
+                                            <FilterGroup
+                                                title="Marcas"
+                                                value={filters.marks}
+                                                options={(Object.keys(MARK_FILTER_LABELS) as MarkFilter[]).map((k) => [k, k === 'todas' ? 'Todas' : MARK_FILTER_LABELS[k]])}
+                                                onChange={(marks) => setFilters((f) => ({ ...f, marks }))}
+                                            />
+                                            <div className="lib-filters__foot">
+                                                <span>
+                                                    {list.length} de {inList.length} {inList.length === 1 ? 'juego' : 'juegos'}
+                                                </span>
+                                                {hasFilters(filters) && (
+                                                    <Button type="button" size="sm" variant="ghost" onClick={() => setFilters(NO_FILTERS)}>
+                                                        <X aria-hidden /> Quitar filtros
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        )}
 
                         {isHomeTab && (
                             <p className="lib-home-note">
@@ -1012,12 +1114,12 @@ function Biblioteca() {
                             </p>
                         )}
 
-                        {list.length > 0 && (
+                        {!overview && list.length > 0 && (
                             <p className="lib-note">
                                 {tab === 'pendiente' && list.length > 1 && (
                                     <span>
                                         {canDrag
-                                            ? 'Arrastra desde el asa para ordenar tus pendientes: el primero es el siguiente al que jugarás.'
+                                            ? 'Arrastra un juego para ordenar tus pendientes (en el móvil, desde su número): el primero es el siguiente al que jugarás.'
                                             : 'Para ordenar arrastrando, elige "Mi orden" y quita los filtros.'}
                                     </span>
                                 )}
@@ -1027,7 +1129,39 @@ function Biblioteca() {
                             </p>
                         )}
 
-                        <div key={`${tab}-${view}`} className={`lib-swap${switched ? ' hg-swap-in' : ''}`}>
+                        {overview ? (
+                            <div key="listas" className={`lib-swap${switched ? ' hg-swap-in' : ''}`}>
+                                {counts.todos === 0 ? (
+                                    <LibraryEmptyView
+                                        empty={libraryEmpty('todos', counts, false)}
+                                        linked={steamLinked}
+                                        onTab={changeTab}
+                                        onClear={() => setFilters(NO_FILTERS)}
+                                        onSynced={reload}
+                                    />
+                                ) : (
+                                    <LibraryShelves
+                                        games={games}
+                                        limit={limit}
+                                        tint={tint}
+                                        fresh={fresh}
+                                        onTab={openShelf}
+                                        onAct={act}
+                                        onChange={(game, patch) => (patch === null ? applyChange(game, null) : patchGame(game.appid, patch))}
+                                        onError={setError}
+                                    />
+                                )}
+                            </div>
+                        ) : (
+                        <div
+                            key={`${tab}-${view}`}
+                            className={`lib-swap${switched ? ' hg-swap-in' : ''}`}
+                            onClickCapture={(e) => {
+                                if (!dragged.current) return
+                                e.preventDefault()
+                                e.stopPropagation()
+                            }}
+                        >
                         {list.length === 0 && ghosts.length === 0 ? (
                             <LibraryEmptyView
                                 key={`${tab}-${hasFilters(filters) ? 'f' : ''}`}
@@ -1038,14 +1172,32 @@ function Biblioteca() {
                                 onSynced={reload}
                             />
                         ) : (
-                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                            <DndContext
+                                sensors={sensors}
+                                collisionDetection={closestCenter}
+                                onDragStart={() => {
+                                    dragged.current = true
+                                }}
+                                onDragEnd={onDragEnd}
+                                onDragCancel={() => {
+                                    setTimeout(() => {
+                                        dragged.current = false
+                                    }, 0)
+                                }}
+                            >
                                 <SortableContext
                                     items={shown.map((g) => g.appid)}
-                                    strategy={view === 'cuadricula' ? rectSortingStrategy : verticalListSortingStrategy}
+                                    strategy={view === 'lista' ? verticalListSortingStrategy : rectSortingStrategy}
                                     disabled={!canDrag}
                                 >
                                     <KeyboardList
-                                        className={view === 'cuadricula' ? 'hg-cards lib-grid lib-list' : `hg-rows lib-list${showStatus ? ' has-status' : ''}`}
+                                        className={
+                                            (view === 'cuadricula'
+                                                ? 'lib-list lib-posters'
+                                                : view === 'compacta'
+                                                  ? 'lib-list lib-compact'
+                                                  : `hg-rows lib-list lib-rows${showStatus ? ' has-status' : ''}`) + (canDrag ? ' can-drag' : '')
+                                        }
                                         label={`Juegos: ${TAB_LABELS[tab]}`}
                                     >
                                         {withGhosts(shown, ghosts).map((item, i) =>
@@ -1054,6 +1206,7 @@ function Biblioteca() {
                                                     key={`ghost-${item.ghost.key}`}
                                                     game={item.ghost.game}
                                                     view={view}
+                                                    metaTab={tab}
                                                     showStatus={showStatus}
                                                     showOwnership={tab === 'pendiente' || !item.ghost.game.owned}
                                                     backlogTab={tab === 'pendiente'}
@@ -1064,6 +1217,7 @@ function Biblioteca() {
                                                     key={item.game.appid}
                                                     game={item.game}
                                                     view={view}
+                                                    metaTab={tab}
                                                     draggable={canDrag}
                                                     position={canDrag ? item.index + 1 : null}
                                                     showStatus={showStatus}
@@ -1085,8 +1239,9 @@ function Biblioteca() {
                         )}
 
                         </div>
+                        )}
 
-                        {list.length > visible && (
+                        {!overview && list.length > visible && (
                             <div className="lib-more">
                                 <Button variant="secondary" onClick={() => setVisible((v) => v + PAGE)}>
                                     Mostrar más ({list.length - visible})
@@ -1233,46 +1388,113 @@ function LibraryEmptyView({
     )
 }
 
-/** Muelle del indicador activo, el mismo que el de la barra lateral (`nav-pill`). */
-const RAIL_SPRING = { type: 'spring', stiffness: 500, damping: 40 } as const
-
-function RailItem({
-    tab,
-    count,
-    current,
-    pinned,
-    reduce,
-    onSelect,
+/** Un grupo del panel de filtros: su nombre y una ficha por opción (la elegida, invertida). */
+function FilterGroup<T extends string>({
+    title,
+    value,
+    options,
+    onChange,
+    hint,
 }: {
-    tab: LibraryTab
-    count: number
-    current: boolean
-    pinned: boolean
-    reduce: boolean
-    onSelect: (tab: LibraryTab) => void
+    title: string
+    value: T
+    options: [T, string][]
+    onChange: (v: T) => void
+    hint?: string
 }) {
     return (
-        <button
-            type="button"
-            className={`lib-rail__item ${listClass(tab)}`}
-            aria-current={current ? 'page' : undefined}
-            data-rail={tab}
-            onClick={() => onSelect(tab)}
-        >
-            {current && <motion.span layoutId="lib-rail-pill" className="lib-rail__pill" transition={reduce ? { duration: 0 } : RAIL_SPRING} />}
-            <TabIcon tab={tab} />
-            <span className="lib-rail__label">
-                {TAB_LABELS[tab]}
-                {pinned && <Pin className="lib-rail__pin" aria-label="Lista de inicio" />}
-            </span>
-            <AnimatedCount value={count} className="lib-rail__count" />
-        </button>
+        <div className="lib-fgroup" role="group" aria-label={title} title={hint}>
+            <span className="lib-fgroup__title">{title}</span>
+            <div className="lib-fgroup__opts">
+                {options.map(([v, label]) => (
+                    <button key={v} type="button" className="lib-chip" aria-pressed={v === value} onClick={() => onChange(v)}>
+                        {label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+/**
+ * «Todos» por listas: un carrusel por lista (el del Inicio: se agarra, sigue con inercia y se posa en una portada),
+ * con su nombre, su número y un dato. El nombre o «Ver todos» abren la lista con sus filtros, orden y vistas.
+ */
+function LibraryShelves({
+    games,
+    limit,
+    tint,
+    fresh,
+    onTab,
+    onAct,
+    onChange,
+    onError,
+}: {
+    games: LibraryGame[]
+    limit: number
+    tint: Record<number, GameStatus>
+    fresh: Record<number, Fresh>
+    onTab: (tab: LibraryTab) => void
+    onAct: (game: LibraryGame, act: GameMenuAct) => void
+    onChange: (game: LibraryGame, patch: Partial<LibraryGame> | null) => void
+    onError: (message: string) => void
+}) {
+    const shelves = SHELVES.map((tab) => ({ tab, list: sortGames(games.filter((g) => inTab(g, tab)), sortsFor(tab)[0]) })).filter((s) => s.list.length > 0)
+    return (
+        <div className="lib-shelves">
+            {shelves.map(({ tab, list }) => {
+                const note = shelfNote(tab, list, limit)
+                const Mark = tab === 'favorito' || tab === 'sin_final' ? LIST_ICONS[tab] : null
+                return (
+                    <section key={tab} className={`lib-shelf ${listClass(tab)}`} aria-labelledby={`lib-shelf-${tab}`}>
+                        <Carousel
+                            label={`Juegos: ${TAB_LABELS[tab]}`}
+                            className="lib-shelf__rail"
+                            head={
+                                <>
+                                    <h3 id={`lib-shelf-${tab}`} className="lib-shelf__title">
+                                        <button type="button" onClick={() => onTab(tab)}>
+                                            {Mark ? <Mark className="lib-shelf__mark" aria-hidden /> : <span className="lib-shelf__dot" aria-hidden />}
+                                            {TAB_LABELS[tab]}
+                                            <ArrowRight className="lib-shelf__go" aria-hidden />
+                                        </button>
+                                    </h3>
+                                    <span className="home-head__count">
+                                        {tab === 'jugando' ? note : note ? `${list.length} · ${note}` : list.length}
+                                    </span>
+                                    <button type="button" className="home-head__more lib-shelf__more" onClick={() => onTab(tab)}>
+                                        Ver todos
+                                    </button>
+                                </>
+                            }
+                        >
+                            {list.slice(0, SHELF_MAX).map((g, i) => (
+                                <LibraryItemView
+                                    key={g.appid}
+                                    tag="div"
+                                    game={g}
+                                    view="cuadricula"
+                                    metaTab={tab}
+                                    showStatus={tab === 'favorito' || tab === 'sin_final'}
+                                    showOwnership={false}
+                                    position={tab === 'pendiente' ? i + 1 : null}
+                                    tone={tint[g.appid] ?? null}
+                                    fresh={fresh[g.appid]}
+                                    menu={<GameMenu game={g} onAct={(a) => onAct(g, a)} onChange={(patch) => onChange(g, patch)} onError={onError} />}
+                                />
+                            ))}
+                        </Carousel>
+                    </section>
+                )
+            })}
+        </div>
     )
 }
 
 function LibraryItem({
     game,
     view,
+    metaTab,
     draggable,
     position,
     showStatus,
@@ -1288,6 +1510,7 @@ function LibraryItem({
 }: {
     game: LibraryGame
     view: LibraryView
+    metaTab: LibraryTab
     draggable: boolean
     position: number | null
     showStatus: boolean
@@ -1307,31 +1530,23 @@ function LibraryItem({
         id: game.appid,
         disabled: !draggable,
     })
-    const name = game.name ?? `App ${game.appid}`
     const style: CSSProperties = { transform: CSS.Translate.toString(transform) ?? '', transition: transition ?? '' }
-
-    const drag =
-        draggable || position !== null ? (
-            <span className="lib-drag">
-                {draggable && (
-                    <button type="button" ref={setActivatorNodeRef} className="lib-handle" aria-label={`Mover ${name}`} {...attributes} {...listeners}>
-                        <GripVertical size={16} aria-hidden />
-                    </button>
-                )}
-                {position !== null && <span className="lib-position">{position}</span>}
-            </span>
-        ) : null
 
     return (
         <LibraryItemView
             game={game}
             view={view}
+            metaTab={metaTab}
             showStatus={showStatus}
             showOwnership={showOwnership}
             priority={priority}
             nodeRef={setNodeRef}
             style={style}
-            drag={drag}
+            position={position}
+            // Con ratón se agarra el juego entero; con el dedo, desde su número (el asa, sin desplazar la página).
+            // El teclado (Espacio y flechas) va al asa: así Enter en el nombre sigue abriendo la ficha.
+            onPointerDown={draggable ? (listeners?.onPointerDown as ((e: ReactPointerEvent<HTMLElement>) => void) | undefined) : undefined}
+            handle={draggable ? { ref: setActivatorNodeRef, ...attributes, onKeyDown: listeners?.onKeyDown } : null}
             dragging={isDragging}
             tone={tone}
             fresh={fresh}
@@ -1342,19 +1557,76 @@ function LibraryItem({
     )
 }
 
+type HandleProps = Record<string, unknown> & { ref: (el: HTMLElement | null) => void }
+
+/** Lo que dice una portada bajo el nombre: depende de la lista (horas, cuándo jugaste, la historia, el año en que lo acabaste). */
+function posterMeta(game: LibraryGame, tab: LibraryTab, showStatus: boolean): ReactNode {
+    if (statusShown(game, tab, showStatus)) return <span className={`lib-st ${listClass(game.status)}`}>{STATUS_LABELS[game.status]}</span>
+    const minutes = estimatedMinutes(game)
+    if (!game.owned && !game.family_gone_at) return minutes !== null && !game.endless ? `${formatHours(minutes)} de historia` : 'Sin comprar'
+    if (tab === 'jugando' || tab === 'pausado') return lastPlayed(game.rtime_last_played)
+    if (tab === 'completado' && game.completed_at) return `En ${game.completed_at.slice(0, 4)}`
+    if (tab === 'pendiente' && minutes !== null && !game.endless) return `${formatHours(minutes)} de historia`
+    return game.playtime_forever ? `${formatHours(game.playtime_forever)} jugadas` : 'Sin jugar'
+}
+
+/** En Pendientes, el estado solo se ve en los añadidos con otro estado (#140); en el resto de listas con estado, siempre. */
+function statusShown(game: LibraryGame, tab: LibraryTab, showStatus: boolean): boolean {
+    return showStatus && !(tab === 'pendiente' && game.status === 'pendiente')
+}
+
+/** Tu nota o, si no hay, la de Metacritic. */
+function Score({ game }: { game: LibraryGame }) {
+    if (game.rating !== null)
+        return (
+            <span className={`hg-score hg-tint sc-${ratingTier(game.rating)}`} title="Tu nota">
+                <Star aria-hidden /> {String(game.rating).replace('.', ',')}
+            </span>
+        )
+    if (game.metacritic_score !== null) {
+        const mc = metacriticScore(game.metacritic_score)
+        return (
+            <span className={`lib-mc sc-${mc.tier}`} title={`Metacritic: ${mc.label}`}>
+                {game.metacritic_score}
+            </span>
+        )
+    }
+    return null
+}
+
+/** Precio sobre la portada de un pendiente sin comprar: con descuento, en amarillo (y el mínimo histórico debajo). */
+function PosterPrice({ game }: { game: LibraryGame }) {
+    if (game.price_final === null) return <span className="lib-poster__price">{game.is_free ? 'Gratis' : game.coming_soon ? 'Próximamente' : 'Sin comprar'}</span>
+    if ((game.discount_percent ?? 0) > 0)
+        return (
+            <span className="lib-deal">
+                <span className="lib-deal__top">
+                    <span>-{game.discount_percent} %</span>
+                    <b>{formatPrice(game.price_final)}</b>
+                </span>
+                {isAtHistoricalLow(game) && <span className="lib-deal__low">Mínimo histórico</span>}
+            </span>
+        )
+    return <span className="lib-poster__price">{formatPrice(game.price_final)}</span>
+}
+
 /**
- * Una fila (o tarjeta) de la lista, sin arrastre: la usa `LibraryItem` y las filas que están saliendo (`ghostHeight`,
- * que salen, se apagan y se pliegan desde esa altura; en la rejilla, solo se funden).
+ * Un juego de la lista en cualquiera de sus vistas (portadas, compacta, lista), sin arrastre: la usan `LibraryItem`,
+ * los carruseles de «Todos» y los que están saliendo (`ghostHeight`: en la lista salen, se apagan y se pliegan desde
+ * esa altura; en portadas y compacta, solo se funden).
  */
 function LibraryItemView({
     game,
     view,
+    metaTab,
     showStatus,
     showOwnership,
     priority = false,
     nodeRef,
     style,
-    drag = null,
+    position = null,
+    handle = null,
+    onPointerDown,
     dragging = false,
     tone = null,
     fresh,
@@ -1362,9 +1634,12 @@ function LibraryItemView({
     menu,
     ghostHeight,
     backlogTab = false,
+    tag = 'li',
 }: {
     game: LibraryGame
     view: LibraryView
+    /** La lista en la que se ve (cambia lo que dice bajo el nombre). */
+    metaTab: LibraryTab
     showStatus: boolean
     showOwnership: boolean
     /** En la lista Pendientes: el chip de estado ya distingue a los añadidos con su estado (#140). */
@@ -1372,13 +1647,19 @@ function LibraryItemView({
     priority?: boolean
     nodeRef?: (el: HTMLElement | null) => void
     style?: CSSProperties
-    drag?: ReactNode
+    /** Puesto en tus pendientes (con «Mi orden»). */
+    position?: number | null
+    /** El asa de arrastre (el número del puesto): teclado y dedo. */
+    handle?: HandleProps | null
+    onPointerDown?: (e: ReactPointerEvent<HTMLElement>) => void
     dragging?: boolean
     tone?: GameStatus | null
     fresh?: Fresh
     shifted?: boolean
     menu?: ReactNode
     ghostHeight?: number
+    /** `div` dentro de un carrusel (que ya es la lista). */
+    tag?: 'li' | 'div'
 }) {
     const pct = achievementPercent(game)
     const name = game.name ?? `App ${game.appid}`
@@ -1387,10 +1668,14 @@ function LibraryItemView({
     const ghost = ghostHeight !== undefined
     // Prestado por el grupo familiar que ya no está: se ve como uno tuyo pero en gris (#86).
     const gone = !!game.family_gone_at
-    // El color de la franja sale de la clase st-<estado> (lists.css); mientras se tiñe antes de salir, el del destino.
+    const unowned = !game.owned && !gone
+    // El color sale de la clase st-<estado> (lists.css); mientras se tiñe antes de salir, el del destino.
     const status = tone ?? game.status
-    const motionClass = [tone && 'is-going', fresh?.back && 'is-back', shifted && 'is-shift', ghost && 'lib-ghost'].filter(Boolean).join(' ')
-    const liStyle: CSSProperties = ghost ? ({ '--h': `${ghostHeight}px` } as CSSProperties) : (style ?? {})
+    const motionClass = [tone && 'is-going', fresh?.back && 'is-back', shifted && 'is-shift', ghost && 'lib-ghost', dragging && 'is-dragging', handle && 'has-drag']
+        .filter(Boolean)
+        .join(' ')
+    const ownClass = game.owned ? '' : gone ? ' is-gone' : ' is-unowned'
+    const itemStyle: CSSProperties = ghost ? ({ '--h': `${ghostHeight}px` } as CSSProperties) : (style ?? {})
     const chip = showStatus ? <StatusChip status={status} changed={!!fresh?.status || !!tone} /> : null
     // Añadido a Pendientes con su estado (#140): distintivo junto a las marcas, salvo en la propia lista Pendientes.
     const backlogFlag = game.in_backlog && game.status !== 'pendiente' && !backlogTab
@@ -1401,6 +1686,114 @@ function LibraryItemView({
         </>
     )
     const menuNode = ghost ? <span className="hg-icon-btn" aria-hidden /> : menu
+    const Tag = tag
+    const common = {
+        ref: nodeRef,
+        style: itemStyle,
+        'data-appid': ghost ? undefined : game.appid,
+        'aria-hidden': ghost || undefined,
+        role: tag === 'div' ? 'listitem' : undefined,
+        onPointerDown,
+        // Sin el arrastre nativo de enlaces e imágenes, que cortaría el de la lista.
+        onDragStart: onPointerDown ? (e: ReactDragEvent) => e.preventDefault() : undefined,
+    }
+
+    // El puesto en tus pendientes: en las portadas, una píldora sobre la imagen («Siguiente» el primero); en las demás, el número.
+    const badge =
+        position === null ? null : handle ? (
+            <button type="button" className={`lib-pos${position === 1 ? ' is-next' : ''}`} aria-label={`Mover ${name} (puesto ${position})`} {...handle}>
+                {view === 'cuadricula' && position === 1 ? 'Siguiente' : position}
+            </button>
+        ) : (
+            <span className={`lib-pos${position === 1 ? ' is-next' : ''}`}>{view === 'cuadricula' && position === 1 ? 'Siguiente' : position}</span>
+        )
+
+    const link = (cls: string) =>
+        ghost ? (
+            <span className={cls}>{name}</span>
+        ) : (
+            <Link href={`/juego/${game.appid}`} className={cls} title={view === 'lista' ? undefined : name} data-row-link draggable={false}>
+                {name}
+            </Link>
+        )
+
+    if (view === 'cuadricula') {
+        return (
+            <Tag {...common} className={`lib-card lib-poster st-${status}${ownClass}${motionClass ? ` ${motionClass}` : ''}`}>
+                <span className="lib-poster__art lib-cover">
+                    <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="vertical" sizes="(max-width: 640px) 32vw, 180px" priority={priority} />
+                    {badge}
+                    {unowned ? (
+                        <PosterPrice game={game} />
+                    ) : game.steam_source === 'family' ? (
+                        <span className="lib-poster__tag" title={gone ? 'Ya no está en tu grupo familiar' : 'Te lo presta tu grupo familiar de Steam'}>
+                            <Users aria-hidden /> {gone ? 'Fuera del grupo' : 'Del grupo'}
+                        </span>
+                    ) : null}
+                    {!unowned && pct !== null && pct > 0 && (
+                        <span className={`lib-poster__bar${perfect ? ' is-done' : ''}`} title={`${game.achievements_unlocked ?? 0} de ${game.achievements_total} logros`}>
+                            <span style={{ width: `${pct}%` }} />
+                        </span>
+                    )}
+                </span>
+                <span className="lib-poster__menu">{menuNode}</span>
+                <span className="lib-poster__name lib-row__name">
+                    {link('lib-poster__link')}
+                    {flags}
+                </span>
+                <span className="lib-poster__meta">
+                    <span>{posterMeta(game, metaTab, showStatus)}</span>
+                    <Score game={game} />
+                </span>
+            </Tag>
+        )
+    }
+
+    if (view === 'compacta') {
+        const parts: ReactNode[] = unowned
+            ? [
+                  game.price_final !== null ? (
+                      <span key="p" className="lib-compact__price">
+                          {(game.discount_percent ?? 0) > 0 && <span className="lib-compact__off">-{game.discount_percent} %</span>} <b>{formatPrice(game.price_final)}</b>
+                      </span>
+                  ) : (
+                      'Sin comprar'
+                  ),
+                  minutes !== null && !game.endless ? `${formatHours(minutes)} de historia` : null,
+              ]
+            : [
+                  game.steam_source === 'family' ? (gone ? 'Fuera del grupo' : 'Del grupo') : null,
+                  game.playtime_forever ? <b key="h">{formatHours(game.playtime_forever)}</b> : 'Sin jugar',
+                  pct ? `${pct} % logros` : null,
+                  metaTab === 'pendiente' && minutes !== null && !game.endless ? `${formatHours(minutes)} de historia` : game.playtime_forever ? lastPlayed(game.rtime_last_played) : null,
+              ]
+        const shownParts = parts.filter((x) => x !== null)
+        return (
+            <Tag {...common} className={`lib-card lib-compact-item st-${status}${ownClass}${motionClass ? ` ${motionClass}` : ''}`}>
+                {position !== null && <span className="lib-compact__lead">{badge}</span>}
+                <span className="lib-compact__cover lib-cover">
+                    <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="96px" priority={priority} />
+                </span>
+                <span className="lib-compact__main">
+                    <span className="lib-compact__name lib-row__name">
+                        {link('lib-compact__link')}
+                        {flags}
+                    </span>
+                    <span className="lib-compact__meta">
+                        {shownParts.map((part, i) => (
+                            <span key={i}>
+                                {i > 0 && ' · '}
+                                {part}
+                            </span>
+                        ))}
+                    </span>
+                </span>
+                <span className="lib-compact__end">{statusShown(game, metaTab, showStatus) ? <span className={`lib-st ${listClass(status)}`}>{STATUS_LABELS[status]}</span> : <Score game={game} />}</span>
+                {menuNode}
+                {!unowned && pct !== null && pct > 0 && <span className={`lib-compact__bar${perfect ? ' is-done' : ''}`} style={{ width: `${pct}%` }} aria-hidden />}
+            </Tag>
+        )
+    }
 
     const meta = (
         <>
@@ -1441,7 +1834,7 @@ function LibraryItemView({
         </>
     )
 
-    const progress = !game.owned && !gone ? (
+    const progress = unowned ? (
         <PriceTag game={game} />
     ) : pct !== null ? (
         <span className="hg-row__prog" title={`${game.achievements_unlocked ?? 0} de ${game.achievements_total} logros`}>
@@ -1459,84 +1852,35 @@ function LibraryItemView({
         <span className="hg-row__prog hg-row__prog--none">Sin logros</span>
     )
 
-    const cover = (
-        <>
-            <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes={view === 'lista' ? '112px' : '(max-width: 640px) 45vw, 200px'} priority={priority} />
-            {!game.owned && !gone && (
-                <span className="lib-cover-tag">
-                    <ShoppingCart aria-hidden /> Sin comprar
+    return (
+        <Tag {...common} className={`hg-row lib-row st-${status}${position !== null ? ' has-pos' : ''}${ownClass}${motionClass ? ` ${motionClass}` : ''}`}>
+            {position !== null && (
+                <span className="lib-drag">
+                    {handle && <GripVertical className="lib-drag__grip" aria-hidden />}
+                    {badge}
                 </span>
             )}
-        </>
-    )
-
-    const link = (cls: string) =>
-        ghost ? (
-            <span className={cls}>{name}</span>
-        ) : (
-            <Link href={`/juego/${game.appid}`} className={cls} title={view === 'lista' ? undefined : name} data-row-link>
-                {name}
-            </Link>
-        )
-
-    if (view === 'lista') {
-        return (
-            <li
-                ref={nodeRef}
-                style={liStyle}
-                data-appid={ghost ? undefined : game.appid}
-                aria-hidden={ghost || undefined}
-                className={`hg-row lib-row st-${status}${drag ? ' has-drag' : ''}${dragging ? ' is-dragging' : ''}${game.owned ? '' : gone ? ' is-gone' : ' is-unowned'}${motionClass ? ` ${motionClass}` : ''}`}
-            >
-                {drag}
-                <span className="hg-row__cover lib-cover">{cover}</span>
-                <span className="hg-row__main">
-                    <span className="lib-row__name">
-                        {link('hg-row__link')}
-                        {flags}
+            <span className="hg-row__cover lib-cover">
+                <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="112px" priority={priority} />
+                {unowned && (
+                    <span className="lib-cover-tag">
+                        <ShoppingCart aria-hidden /> Sin comprar
                     </span>
-                    <span className="hg-row__meta lib-row__meta">{meta}</span>
-                </span>
-                {progress}
-                <span className="lib-row__end">
-                    {chip}
-                    {menuNode}
-                </span>
-            </li>
-        )
-    }
-
-    return (
-        <li
-            ref={nodeRef}
-            style={liStyle}
-            data-appid={ghost ? undefined : game.appid}
-            aria-hidden={ghost || undefined}
-            className={`hg-card lib-card st-${status}${dragging ? ' is-dragging' : ''}${game.owned ? '' : gone ? ' is-gone' : ' is-unowned'}${motionClass ? ` ${motionClass}` : ''}`}
-        >
-            <span className="hg-card__cover lib-cover">{cover}</span>
-            <span className="hg-card__body">
+                )}
+            </span>
+            <span className="hg-row__main">
                 <span className="lib-row__name">
-                    {link('hg-card__link')}
+                    {link('hg-row__link')}
                     {flags}
                 </span>
-                <span className="hg-card__meta lib-row__meta">{meta}</span>
-                {game.owned || gone ? (
-                    pct !== null && (
-                        <span className={`hg-bar lib-card__bar${perfect ? ' is-done' : ''}`} aria-hidden>
-                            <span style={{ width: `${pct}%` }} />
-                        </span>
-                    )
-                ) : (
-                    <PriceTag game={game} />
-                )}
-                <span className="lib-card__foot">
-                    {chip ?? <span />}
-                    {menuNode}
-                </span>
+                <span className="hg-row__meta lib-row__meta">{meta}</span>
             </span>
-            {drag && <span className="lib-card__drag">{drag}</span>}
-        </li>
+            {progress}
+            <span className="lib-row__end">
+                {chip}
+                {menuNode}
+            </span>
+        </Tag>
     )
 }
 

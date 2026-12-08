@@ -46,127 +46,61 @@
   text-align: center;
 }
 
-/* ── Raíl de listas + lista activa ── */
-.lib-layout {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  align-items: start;
-  gap: 1.5rem;
-}
-
-.lib-rail {
-  position: sticky;
-  top: 1.25rem;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.lib-rail__group {
-  display: grid;
-  gap: 2px;
-}
-
-.lib-rail__title {
-  margin: 0;
-  padding: 0 0.6rem 0.25rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.lib-rail__item {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+/* ── Cabecera: buscar, la bandeja y la wishlist ── */
+.lib-tray {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 40px;
-  padding: 0 0.6rem 0 0.4rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-align: left;
+  gap: 8px;
+  height: 40px;
+  padding: 0 5px 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s;
 }
 
-.lib-rail__item:hover {
+.lib-tray:hover {
   background: var(--surface-2);
 }
 
-.lib-rail__item:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.lib-rail__item[aria-current='page'] {
-  font-weight: 600;
-}
-
-.lib-rail__item[aria-current='page']:hover {
-  background: transparent;
-}
-
-/* Indicador activo que se desliza entre listas (motion.span con layoutId, el muelle de la barra lateral) */
-button.lib-rail__item {
-  position: relative;
-}
-
-.lib-rail__item > *:not(.lib-rail__pill) {
-  position: relative;
-  z-index: 1;
-}
-
-.lib-rail__pill {
-  position: absolute;
-  inset: -1px;
-  z-index: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.lib-rail__item--tray {
-  border: 1px dashed var(--border-hover);
-  text-decoration: none;
-}
-
-.lib-rail__icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-}
-
-.lib-rail__icon svg {
+.lib-tray > svg {
   width: 15px;
   height: 15px;
 }
 
-.lib-rail__label {
+.lib-tray b {
+  color: var(--foreground);
+}
+
+.lib-tray__go {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
-  white-space: nowrap;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
 }
 
-.lib-rail__pin {
-  width: 12px;
-  height: 12px;
-  color: var(--primary);
+/* ── Fichas de listas (list-tiles.css) y lista abierta ── */
+.lib-lists {
+  scroll-margin-top: 1rem;
 }
 
-.lib-rail__count {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  transition: color 0.15s;
+.lib-tiles__skeleton {
+  flex: 1;
+  height: 66px;
+  border-radius: var(--radius-lg);
 }
 
-.lib-rail__item[aria-current='page'] .lib-rail__count {
-  color: var(--c);
-  font-weight: 700;
+.lib-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.75rem;
 }
 
 .lib-main {
@@ -179,40 +113,58 @@ button.lib-rail__item {
 .lib-listhead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.lib-listhead__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-}
-
-.lib-listhead__icon svg {
-  width: 20px;
-  height: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
 }
 
 .lib-listhead__text {
-  flex: 1 1 200px;
+  flex: 1 1 280px;
   min-width: 0;
 }
 
 .lib-listhead__text h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+
+.lib-listhead__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.lib-listhead__mark {
+  display: inline-flex;
+  color: var(--c);
+}
+
+.lib-listhead__mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.st-favorito .lib-listhead__mark svg {
+  fill: currentColor;
+}
+
+.lib-listhead__count {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .lib-listhead__text p {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .lib-listhead__actions {
@@ -223,9 +175,11 @@ button.lib-rail__item {
 }
 
 .lib-pin.is-pinned {
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-  background: var(--primary-glow);
-  color: var(--primary);
+  color: var(--foreground);
+}
+
+.lib-pin.is-pinned svg {
+  fill: currentColor;
 }
 
 .lib-pin.is-pinned:disabled {
@@ -243,7 +197,7 @@ button.lib-rail__item {
 
 .lib-home-note svg {
   flex: none;
-  color: var(--primary);
+  color: var(--muted);
 }
 
 /* Límite de juegos a la vez en "Jugando" */
@@ -254,8 +208,7 @@ button.lib-rail__item {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.35rem 0.5rem 0.35rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--muted);
   font-size: 0.875rem;
@@ -285,25 +238,155 @@ button.lib-rail__item {
   font-weight: 600;
 }
 
-/* Filtros */
-.lib-filters {
+/* ── Barra de herramientas: filtros a la izquierda; orden y vista a la derecha ── */
+.lib-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
+}
+
+.lib-tools__sp {
+  flex: 1;
+}
+
+.lib-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.lib-chip:hover {
+  background: var(--surface-3);
+  color: var(--foreground);
+}
+
+.lib-chip:active {
+  transform: scale(0.96);
+}
+
+.lib-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lib-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lib-chip.is-on,
+.lib-chip[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.lib-chip__n {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.lib-chip--set {
+  padding-right: 9px;
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  color: var(--foreground);
+}
+
+.lib-chip--set:hover {
+  background: color-mix(in srgb, var(--primary) 26%, var(--surface));
+}
+
+.lib-chip--set svg {
+  color: var(--muted);
 }
 
 .lib-select {
   width: auto;
-  min-width: 150px;
-  height: 36px;
+  min-width: 170px;
+  height: 34px;
   gap: 0.5rem;
+  border-radius: 999px;
   font-size: 0.8125rem;
 }
 
-.lib-select.is-set {
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-  color: var(--primary);
+/* Panel de filtros: se despliega bajo la barra, en grupos de fichas */
+.lib-filters {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -0.875rem;
+  transition: grid-template-rows 0.35s var(--ease-out), margin-top 0.35s var(--ease-out);
+}
+
+.lib-filters.is-open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+}
+
+.lib-filters > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lib-filters__in {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.lib-fgroup {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.lib-fgroup__title {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.lib-fgroup__opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lib-fgroup .lib-chip {
+  height: 30px;
+  padding: 0 12px;
+}
+
+.lib-filters__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .lib-note {
@@ -321,19 +404,473 @@ button.lib-rail__item {
   justify-content: center;
 }
 
-/* ── Lista: franja con el color del estado, cápsula, datos, logros o precio, estado y menú ── */
-.hg-row.lib-row {
-  grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 200px) auto;
-  padding-left: 14px;
+.lib-swap {
+  min-width: 0;
 }
 
-.hg-row.lib-row.has-drag {
+/* Sin la franja de color de las filas compartidas: aquí el color va en el punto y en el chip */
+.biblioteca .lib-card::before {
+  display: none;
+}
+
+/* ── Portadas: la carátula vertical, con el progreso de logros en su borde inferior ── */
+.lib-posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.lib-poster__art {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: box-shadow 0.2s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.lib-poster__art img {
+  transition: opacity 0.2s var(--ease-out), transform 0.45s var(--ease-out) !important;
+}
+
+.lib-poster:hover .lib-poster__art img {
+  transform: scale(1.045);
+}
+
+/* Cursor de selección: ratón o teclado */
+.lib-poster:has(:focus-visible) .lib-poster__art {
+  box-shadow: 0 0 0 3px var(--cursor);
+}
+
+.lib-poster__bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 4px;
+  background: rgb(10 11 14 / 0.55);
+}
+
+.lib-poster__bar span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.lib-poster__bar.is-done span {
+  background: var(--success);
+}
+
+.lib-poster__tag,
+.lib-poster__price {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgb(10 11 14 / 0.8);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.lib-poster__tag {
+  left: 8px;
+  bottom: 10px;
+}
+
+.lib-poster__tag svg {
+  width: 12px;
+  height: 12px;
+}
+
+.lib-poster__price {
+  right: 8px;
+  bottom: 8px;
+  font-weight: 700;
+}
+
+/* Oferta: en amarillo, en dos líneas (descuento y precio; debajo, el mínimo histórico) */
+.lib-deal {
+  position: absolute;
+  inset: auto 8px 8px;
+  z-index: 1;
+  padding: 5px 8px 6px;
+  border-radius: 8px;
+  background: var(--deal);
+  color: var(--deal-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lib-deal__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lib-deal__top b {
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.lib-deal__low {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* El puesto en tus pendientes: píldora sobre la portada; es también el asa (en el móvil, por ahí se arrastra) */
+.lib-pos {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(10 11 14 / 0.78);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lib-pos.is-next {
+  background: #fff;
+  color: #0f1115;
+}
+
+button.lib-pos {
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.15s var(--ease-out);
+}
+
+button.lib-pos:hover {
+  transform: scale(1.08);
+}
+
+button.lib-pos:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lib-poster__art .lib-pos {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+}
+
+/* Menú: aparece al pasar por encima (en táctil, siempre) */
+.lib-poster__menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s, transform 0.18s;
+}
+
+.lib-poster:hover .lib-poster__menu,
+.lib-poster:focus-within .lib-poster__menu,
+.lib-poster__menu:has([aria-expanded='true']) {
+  opacity: 1;
+  transform: none;
+}
+
+.lib-poster__menu .hg-icon-btn {
+  border-radius: 50%;
+  background: rgb(10 11 14 / 0.72);
+  color: #fff;
+}
+
+.lib-poster__menu .hg-icon-btn:hover {
+  background: rgb(10 11 14 / 0.92);
+}
+
+.lib-poster__name {
+  align-items: flex-start;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.lib-poster__link {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--foreground);
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Toda la portada abre la ficha */
+.lib-poster__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.lib-poster__link:focus-visible {
+  outline: none;
+}
+
+.lib-poster__name .hg-flag,
+.lib-poster__name .hg-backlog {
+  margin-top: 2px;
+}
+
+.lib-poster__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: -5px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.lib-poster__meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-poster__meta .hg-score {
+  padding: 0;
+  background: none;
+}
+
+.lib-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c);
+  font-weight: 600;
+}
+
+.lib-st::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.lib-mc {
+  color: var(--c);
+  font-weight: 700;
+}
+
+.lib-poster.is-unowned .lib-poster__art img {
+  filter: saturate(0.6);
+}
+
+.lib-poster.is-gone .lib-poster__art img {
+  filter: grayscale(1) brightness(0.75);
+}
+
+/* ── Compacta: una ficha baja por juego, en varias columnas ── */
+.lib-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-compact-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 6px 0 8px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: background-color 0.15s;
+}
+
+.lib-compact-item.has-drag,
+.lib-compact-item:has(.lib-compact__lead) {
+  grid-template-columns: 24px 88px minmax(0, 1fr) auto auto;
+}
+
+.lib-compact-item:hover {
+  background: var(--surface-2);
+}
+
+.lib-compact-item:has(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--cursor);
+}
+
+.lib-compact__lead {
+  display: grid;
+  place-items: center;
+}
+
+.lib-compact__lead .lib-pos {
+  min-width: 24px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.lib-compact__lead .lib-pos.is-next {
+  color: var(--foreground);
+}
+
+.lib-compact__cover {
+  position: relative;
+  width: 88px;
+  height: 41px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.lib-compact__main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lib-compact__name {
+  font-size: 0.84375rem;
+  font-weight: 650;
+}
+
+.lib-compact__link {
+  overflow: hidden;
+  color: var(--foreground);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-compact__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.lib-compact__link:focus-visible {
+  outline: none;
+}
+
+.lib-compact__meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-compact__meta b {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.lib-compact__off {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--deal);
+  color: var(--deal-foreground);
+  font-weight: 750;
+}
+
+.lib-compact__end {
+  font-size: 0.8125rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lib-compact__end .lib-st {
+  font-size: 0.75rem;
+}
+
+.lib-compact__end .hg-score {
+  padding: 0;
+  background: none;
+}
+
+.lib-compact__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--primary);
+}
+
+.lib-compact__bar.is-done {
+  background: var(--success);
+}
+
+.lib-compact-item.is-unowned .lib-compact__cover img {
+  filter: saturate(0.5);
+}
+
+.lib-compact-item.is-gone .lib-compact__cover img {
+  filter: grayscale(1) brightness(0.8);
+}
+
+/* ── Lista: filas planas, sin borde; la fila se ilumina al pasar ── */
+.lib-rows {
+  gap: 4px;
+}
+
+.biblioteca .hg-row.lib-row {
+  grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 200px) auto;
+  padding-left: 10px;
+  border-color: transparent;
+  background: var(--surface);
+}
+
+.biblioteca .hg-row.lib-row::before {
+  display: none;
+}
+
+.biblioteca .lib-list .hg-row.lib-row.has-pos {
   grid-template-columns: auto 112px minmax(0, 1fr) minmax(150px, 200px) auto;
 }
 
 /* Con chip de estado, la última columna es fija para que las barras de logros queden alineadas */
-.lib-list.has-status .hg-row.lib-row {
+.biblioteca .lib-list.has-status .hg-row.lib-row {
   grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 200px) 168px;
+}
+
+.biblioteca .lib-list.has-status .hg-row.lib-row.has-pos {
+  grid-template-columns: auto 112px minmax(0, 1fr) minmax(150px, 200px) 168px;
 }
 
 .lib-row__end {
@@ -343,53 +880,90 @@ button.lib-rail__item {
   gap: 6px;
 }
 
-.lib-card__foot {
-  display: flex;
+/* ── Orden manual de pendientes: el juego entero se agarra (ratón); el número es el asa (dedo y teclado) ── */
+.lib-drag {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 2px;
+  color: var(--muted);
 }
 
-.lib-card__foot .hg-icon-btn {
-  margin: -4px -4px -4px 0;
+.lib-drag__grip {
+  width: 15px;
+  height: 15px;
+  opacity: 0.5;
 }
 
-.hg-row.lib-row.is-dragging,
-.lib-card.is-dragging {
+.lib-row:hover .lib-drag__grip {
+  opacity: 1;
+}
+
+.lib-drag .lib-pos {
+  min-width: 26px;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.lib-drag .lib-pos.is-next {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+@media (pointer: fine) {
+  .lib-list.can-drag > li {
+    cursor: grab;
+  }
+}
+
+.lib-list.can-drag > li,
+.lib-list.can-drag a {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* El que arrastras: levantado, con sombra; los demás se apartan (dnd-kit) */
+.lib-list > li.is-dragging {
   z-index: 10;
-  box-shadow: 0 0 0 3px var(--cursor), var(--shadow-lg);
+  cursor: grabbing;
+}
+
+.biblioteca .hg-row.lib-row.is-dragging,
+.lib-compact-item.is-dragging {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--cursor), 0 22px 50px rgb(0 0 0 / 0.3);
+}
+
+.lib-poster.is-dragging .lib-poster__art {
+  box-shadow: 0 0 0 3px var(--cursor), 0 22px 50px rgb(0 0 0 / 0.45);
+  transform: scale(1.04) rotate(-1.5deg);
 }
 
 /* ── Movimiento de la lista ──
-   Cambiar de lista o de vista: el contenido entra con un fundido (.hg-swap-in). Una fila que sale de la lista se tiñe
-   de su destino (200 ms), sale hacia el raíl y se apaga (200 ms) y su hueco se pliega (240 ms); en la rejilla, la tarjeta
-   se funde y las que ocupan otro hueco se funden también. Una fila que vuelve (Deshacer o error) entra con el cursor
-   encendido un instante. */
-.lib-swap {
-  min-width: 0;
-}
-
-.lib-listhead__icon.is-in svg {
-  animation: hg-pop-in 0.26s var(--ease-out);
-}
-
+   Cambiar de lista o de vista: el contenido entra con un fundido (.hg-swap-in). Un juego que sale de la lista se tiñe
+   de su destino (200 ms), sale hacia su ficha de lista y se apaga (200 ms) y su hueco se pliega (240 ms); en portadas
+   y compacta se funde y los que ocupan otro hueco se funden también. Uno que vuelve (Deshacer o error) entra con el
+   cursor encendido un instante. */
 .hg-row.lib-row,
 .lib-card {
   transition: box-shadow 0.15s ease, border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
 
-.lib-row::before,
-.lib-card::before {
-  transition: background-color 0.2s var(--ease-out);
-}
-
 .hg-row.lib-row.is-going,
-.lib-card.is-going {
+.lib-compact-item.is-going {
   border-color: color-mix(in srgb, var(--c) 45%, var(--border));
   background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
   box-shadow: none;
   pointer-events: none;
+}
+
+.lib-poster.is-going {
+  pointer-events: none;
+}
+
+.lib-poster.is-going .lib-poster__art {
+  box-shadow: 0 0 0 3px var(--c);
 }
 
 .hg-row.lib-row.lib-ghost {
@@ -418,77 +992,105 @@ button.lib-rail__item {
 }
 
 .hg-row.lib-row.is-back,
-.lib-card.is-back {
+.lib-compact-item.is-back {
   animation: hg-enter 0.32s var(--ease-out) backwards, tray-back 1.2s var(--ease-out);
+}
+
+.lib-poster.is-back .lib-poster__art {
+  animation: tray-back 1.2s var(--ease-out);
 }
 
 .lib-card.is-shift {
   animation: hg-fade-in 0.16s var(--ease-out);
 }
 
-/* Orden manual de pendientes: asa de arrastre + posición */
-.lib-drag {
+/* ── «Todos» por listas: un carrusel por lista ── */
+.lib-shelves {
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+  margin-top: 0.5rem;
+}
+
+.lib-shelf {
+  min-width: 0;
+}
+
+.lib-shelf .home-head {
+  align-items: center;
+}
+
+.lib-shelf__title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.lib-shelf__title button {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-}
-
-.lib-handle {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 36px;
+  gap: 9px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
-  cursor: grab;
-  touch-action: none;
-}
-
-.lib-handle:hover,
-.lib-handle:focus-visible {
+  background: none;
   color: var(--foreground);
-  background: var(--surface-2);
+  font: inherit;
+  cursor: pointer;
 }
 
-.lib-handle:focus-visible {
-  outline: 2px solid var(--ring);
+.lib-shelf__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
 }
 
-.lib-handle:active {
-  cursor: grabbing;
+.lib-shelf__mark {
+  width: 16px;
+  height: 16px;
+  color: var(--c);
 }
 
-.lib-position {
-  min-width: 22px;
+.st-favorito .lib-shelf__mark {
+  fill: currentColor;
+}
+
+.lib-shelf__go {
+  width: 16px;
+  height: 16px;
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-align: center;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.15s, transform 0.2s var(--ease-out);
 }
 
-/* ── Rejilla: tarjetas pequeñas ── */
-.lib-card__bar {
-  height: 4px;
-  margin-top: 2px;
+.lib-shelf__title button:hover .lib-shelf__go,
+.lib-shelf__title button:focus-visible .lib-shelf__go {
+  opacity: 1;
+  transform: none;
 }
 
-.lib-card__drag {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 1;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+.lib-shelf__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.lib-card__drag .lib-handle {
-  height: 28px;
+.lib-shelf__rail {
+  grid-auto-columns: calc((100% - 6 * 16px) / 7.4);
+  gap: 16px;
+}
+
+/* El arrastre del carrusel no mueve la portada ni abre el menú */
+.lib-shelf__rail .lib-poster {
+  scroll-snap-align: start;
+}
+
+.lib-shelf__rail.is-grabbing .lib-poster__art img {
+  transform: scale(0.985);
 }
 
 @media (max-width: 1100px) {
@@ -496,89 +1098,149 @@ button.lib-rail__item {
     display: none;
   }
 
-  .lib-list.has-status .hg-row.lib-row {
+  .biblioteca .lib-list.has-status .hg-row.lib-row {
     grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 200px) auto;
+  }
+
+  .biblioteca .lib-list.has-status .hg-row.lib-row.has-pos {
+    grid-template-columns: auto 112px minmax(0, 1fr) minmax(150px, 200px) auto;
+  }
+
+  .lib-shelf__rail {
+    grid-auto-columns: 150px;
   }
 }
 
 @media (max-width: 900px) {
-  /* El raíl pasa a ser una tira horizontal desplazable */
-  .lib-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-
-  .lib-rail {
-    position: static;
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .lib-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .lib-rail__group {
-    display: contents;
-  }
-
-  .lib-rail__title {
-    display: none;
-  }
-
-  .lib-rail {
-    position: relative;
-  }
-
-  .lib-rail__item {
-    flex: none;
-    grid-template-columns: auto auto auto;
-    gap: 0.4rem;
-    border-color: var(--border);
-    background: var(--surface);
-  }
-
-  /* La activa deja ver el indicador, que lleva el tinte de su lista (como el chip) */
-  .lib-rail__item[aria-current='page'] {
-    border-color: transparent;
-    background: transparent;
-  }
-
-  .lib-rail__pill {
-    border-color: color-mix(in srgb, var(--c) 45%, var(--border));
-    background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
-  }
-
-  .lib-rail__icon {
-    width: 24px;
-    height: 24px;
-  }
-
   .lib-select {
     min-width: 0;
-    flex: 1 1 140px;
   }
 
-  .hg-row.lib-row,
-  .lib-list.has-status .hg-row.lib-row {
+  .biblioteca .hg-row.lib-row,
+  .biblioteca .lib-list.has-status .hg-row.lib-row {
     grid-template-columns: 112px minmax(0, 1fr) minmax(120px, 160px) auto;
   }
 
-  .hg-row.lib-row.has-drag {
+  .biblioteca .lib-list .hg-row.lib-row.has-pos,
+  .biblioteca .lib-list.has-status .hg-row.lib-row.has-pos {
     grid-template-columns: auto 112px minmax(0, 1fr) minmax(120px, 160px) auto;
+  }
+
+  .lib-compact {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .hg-row.lib-row,
-  .lib-list.has-status .hg-row.lib-row {
+  .lib-head-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .lib-search {
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  .lib-tray > span:not(.lib-tray__go) {
+    display: none;
+  }
+
+  .lib-tray {
+    padding-left: 10px;
+  }
+
+  .lib-wish__label {
+    display: none;
+  }
+
+  .lib-tools {
+    gap: 6px;
+  }
+
+  .lib-tools__sp {
+    display: none;
+  }
+
+  .lib-select {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+  }
+
+  .lib-views .hg-seg__text:not(.hg-seg__icon) {
+    display: none;
+  }
+
+  .lib-fgroup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .lib-filters__in {
+    padding: 14px;
+  }
+
+  .lib-posters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+
+  .lib-poster__name {
+    font-size: 0.8125rem;
+  }
+
+  .lib-poster__meta {
+    font-size: 0.75rem;
+  }
+
+  .lib-poster__menu {
+    top: 4px;
+    right: 4px;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Más pequeño que el resto de botones táctiles: tapa menos la portada (el toque cuenta un poco más allá) */
+  .lib-poster__menu .hg-icon-btn {
+    position: relative;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+  }
+
+  .lib-poster__menu .hg-icon-btn::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  .lib-deal {
+    inset: auto 6px 6px;
+    padding: 4px 6px 5px;
+    font-size: 0.6875rem;
+  }
+
+  .lib-deal__low {
+    font-size: 0.625rem;
+  }
+
+  .lib-compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lib-compact__end .lib-st {
+    display: none;
+  }
+
+  .biblioteca .hg-row.lib-row,
+  .biblioteca .lib-list.has-status .hg-row.lib-row {
     grid-template-columns: 96px minmax(0, 1fr) auto;
   }
 
-  .hg-row.lib-row.has-drag {
+  .biblioteca .lib-list .hg-row.lib-row.has-pos,
+  .biblioteca .lib-list.has-status .hg-row.lib-row.has-pos {
     grid-template-columns: auto 96px minmax(0, 1fr) auto;
   }
 
@@ -588,26 +1250,37 @@ button.lib-rail__item {
     grid-row: 2;
   }
 
-  .lib-rail__item {
-    min-height: 44px;
+  .lib-drag__grip {
+    display: none;
   }
 
-  .lib-handle {
-    width: 36px;
+  .lib-drag .lib-pos {
+    min-width: 36px;
     height: 44px;
   }
 
-}
+  .lib-shelves {
+    gap: 2rem;
+  }
 
-@media (max-width: 640px) {
-  .lib-select {
-    height: 44px;
+  .lib-shelf__rail {
+    grid-auto-columns: 124px;
+    gap: 12px;
+  }
+
+  .lib-shelf__title {
+    font-size: 1.0625rem;
   }
 }
 
 @media (max-width: 640px), (hover: none) {
-  .lib-kbd {
+  .lib-search kbd.lib-kbd {
     display: none;
+  }
+
+  .lib-poster__menu {
+    opacity: 1;
+    transform: none;
   }
 }
 
