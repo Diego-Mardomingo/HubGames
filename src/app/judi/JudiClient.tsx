@@ -556,9 +556,8 @@ export default function JudiClient() {
     /** Contador para el destello rojo de la captura al fallar. */
     const [flashKey, setFlashKey] = useState(0)
     const fxCounter = useRef(0)
-    /** Dirección de la transición entre capturas (1 = siguiente, -1 = anterior). */
-    const phaseDirRef = useRef(1)
-    const lastPhaseRef = useRef(activeViewedPhase)
+    /** Dirección de la transición entre capturas (1 = siguiente, -1 = anterior) y la fase de la que viene. */
+    const [phaseNav, setPhaseNav] = useState({ last: activeViewedPhase, dir: 1 })
     /** Cada `startJuego` se numera; solo aplica su resultado la última (cambiar de día rápido, o volver mientras carga). */
     const loadSeqRef = useRef(0)
     /** Día al que se está saltando con «Día anterior / siguiente» (#139): su título sale ya y el cuerpo, en esqueleto. */
@@ -589,10 +588,6 @@ export default function JudiClient() {
             writeAccordionSession({ openYears: [], openMonths: next, userModified: true })
             return next
         })
-    }, [])
-
-    useEffect(() => {
-        void loadUserAndGames()
     }, [])
 
     useEffect(() => {
@@ -664,6 +659,12 @@ export default function JudiClient() {
         if (authUser) void loadRank(authUser.id).then(setRank)
         else setRank(null)
     }
+
+    useEffect(() => {
+        void loadUserAndGames()
+        // Solo al montar: carga el usuario y sus juegos.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     /** Abre un día. Devuelve false si mientras cargaba se abrió otro (o se volvió al historial) y esta carga se descarta. */
     const startJuego = async (game: GameRecord): Promise<boolean> => {
@@ -1086,10 +1087,9 @@ export default function JudiClient() {
         />
     )
 
-    if (lastPhaseRef.current !== activeViewedPhase) {
-        phaseDirRef.current = activeViewedPhase > lastPhaseRef.current ? 1 : -1
-        lastPhaseRef.current = activeViewedPhase
-    }
+    // Al cambiar de fase, la captura entra desde el lado hacia el que vas (estado ajustado durante el render).
+    const phaseDir = phaseNav.last === activeViewedPhase ? phaseNav.dir : activeViewedPhase > phaseNav.last ? 1 : -1
+    if (phaseNav.last !== activeViewedPhase) setPhaseNav({ last: activeViewedPhase, dir: phaseDir })
 
     const viewedHint = selectedGame && activeViewedPhase <= highestUnlockedPhase ? hintFor(selectedGame.hints, activeViewedPhase) : null
 
@@ -1264,7 +1264,7 @@ export default function JudiClient() {
                                             onTouchStart={onCaptureTouchStart}
                                             onTouchEnd={onCaptureTouchEnd}
                                         >
-                                            <AnimatePresence initial={false} custom={phaseDirRef.current}>
+                                            <AnimatePresence initial={false} custom={phaseDir}>
                                                 {currentCapture && brokenCapture !== activeViewedPhase && (
                                                     <motion.img
                                                         key={`${activeViewedPhase}-${currentCapture}`}
@@ -1272,7 +1272,7 @@ export default function JudiClient() {
                                                         alt=""
                                                         draggable={false}
                                                         className="jd-stage__img"
-                                                        custom={phaseDirRef.current}
+                                                        custom={phaseDir}
                                                         variants={phaseImageVariants}
                                                         initial="enter"
                                                         animate="center"
