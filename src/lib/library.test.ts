@@ -185,6 +185,11 @@ describe('lista de inicio', () => {
         // Rejugables: por defecto, el jugado más recientemente; la nota no tiene sentido (se pone al completar).
         assert.deepEqual(parseLibraryHome({ tab: 'rejugable' }), { tab: 'rejugable', sort: 'reciente', view: 'lista', filters: NO_FILTERS })
         assert.equal(parseLibraryHome({ tab: 'rejugable', sort: 'nota' })?.sort, 'reciente')
+        // La vista compacta se guarda; «por listas» solo existe en Todos (en otra lista, portadas).
+        assert.equal(parseLibraryHome({ tab: 'pausado', view: 'compacta' })?.view, 'compacta')
+        assert.equal(parseLibraryHome({ tab: 'todos', view: 'listas' })?.view, 'listas')
+        assert.equal(parseLibraryHome({ tab: 'pendiente', view: 'listas' })?.view, 'cuadricula')
+        assert.equal(parseLibraryHome({ tab: 'pendiente', view: 'mosaico' })?.view, 'lista')
         assert.equal(parseLibraryHome(null), null)
     })
 })

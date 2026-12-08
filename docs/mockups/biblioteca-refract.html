@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca | HubGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* avoid-ai-design-ignore-file: SD2 ( — los verdes son de la marca y con significado (completado, nota alta), no un acento decorativo) */
+/*
+  Mockup de la Biblioteca (docs/mockups), en la línea del nuevo Inicio (inicio-refract.html):
+  elevación solo por luminosidad, sin bordes ni sombras en tarjetas, el cobalto solo sobre datos,
+  el primario como píldora invertida, frases sin mayúsculas. Cada lista lleva su color de estado.
+*/
+:root {
+  --ground: #eef0f3; --surface: #ffffff; --raised: #e4e7ec; --active: #dfe3ea;
+  --rule: #e6e8ec;
+  --text: #1b1f27; --muted: #555c69; --faint: #5d6472;
+  --data: #2453ff; --data-track: #dde3f3;
+  --inv-bg: #1b1f27; --inv-ink: #ffffff;
+  --gold: #96660a;
+  --st-todos: #555c69; --st-bandeja: #5d6472; --st-pendiente: #0b7285; --st-jugando: #2453ff; --st-pausado: #8e5e18; --st-rejugable: #9c3c08;
+  --st-completado: #1a7743; --st-abandonado: #c7243b; --st-descartado: #6b7280; --st-yajugado: #5c5b06; --st-otros: #931f8f;
+  --st-favorito: #c2255c; --st-sinfinal: #6741d9;
+  --sc-top: #1a7743; --sc-good: #4d7c0f; --sc-mid: #8e5e18; --sc-bad: #c7243b;
+  --deal: #f5c400; --deal-ink: #2b2100;
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --r-card: 18px; --r-media: 10px; --r-pill: 999px;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --ground: #121418; --surface: #1b1e25; --raised: #262a33; --active: #2c313b;
+  --rule: #23272f;
+  --text: #eceef2; --muted: #b0b6c1; --faint: #969dab;
+  --data: #7b9bff; --data-track: #2b3140;
+  --inv-bg: #ffffff; --inv-ink: #0f1115;
+  --gold: #f2b53a;
+  --st-todos: #b0b6c1; --st-bandeja: #9aa1ae; --st-pendiente: #3bc9db; --st-jugando: #7b9bff; --st-pausado: #f2b53a; --st-rejugable: #ff9a5c;
+  --st-completado: #4cc97e; --st-abandonado: #f26b7e; --st-descartado: #8a919e; --st-yajugado: #d2cf5c; --st-otros: #eb84f8;
+  --st-favorito: #f783ac; --st-sinfinal: #b197fc;
+  --sc-top: #4cc97e; --sc-good: #a9d15b; --sc-mid: #f2b53a; --sc-bad: #f26b7e;
+  --deal: #ffd43b; --deal-ink: #221a00;
+  color-scheme: dark;
+}
+.st-todos { --c: var(--st-todos); } .st-jugando { --c: var(--st-jugando); } .st-pendiente { --c: var(--st-pendiente); }
+.st-pausado { --c: var(--st-pausado); } .st-rejugable { --c: var(--st-rejugable); } .st-completado { --c: var(--st-completado); }
+.st-abandonado { --c: var(--st-abandonado); } .st-ya_jugado { --c: var(--st-yajugado); } .st-descartado { --c: var(--st-descartado); }
+.st-otros { --c: var(--st-otros); } .st-favorito { --c: var(--st-favorito); } .st-sin_final { --c: var(--st-sinfinal); } .st-bandeja { --c: var(--st-bandeja); }
+.sc-top { --c: var(--sc-top); } .sc-good { --c: var(--sc-good); } .sc-mid { --c: var(--sc-mid); } .sc-bad { --c: var(--sc-bad); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--text); overflow-x: clip; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, select { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+img { display: block; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; border-radius: 6px; }
+kbd { font: inherit; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--active); color: var(--muted); }
+
+/* ── Armazón (igual que el Inicio) ── */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.side { position: sticky; top: 0; align-self: start; min-height: 100vh; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 750; font-size: 16px; letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; }
+.nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-weight: 500; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current] { background: var(--active); color: var(--text); font-weight: 600; }
+.nav .n { margin-left: auto; font-size: 12px; color: var(--faint); }
+.side__foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--muted); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--text); }
+.tabbar { display: none; }
+.canvas { padding: 28px 32px 80px; max-width: 1260px; width: 100%; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: var(--r-pill); font-weight: 600; font-size: 13px; background: var(--raised); color: var(--text); white-space: nowrap; transition: background .15s, transform .15s; }
+.btn:hover { background: var(--active); }
+.btn:active { transform: scale(.97); }
+.btn--inv { background: var(--inv-bg); color: var(--inv-ink); }
+.btn--inv:hover { background: var(--inv-bg); opacity: .9; }
+.btn--ghost { background: transparent; color: var(--muted); }
+.btn--ghost:hover { background: var(--raised); color: var(--text); }
+.btn svg { width: 14px; height: 14px; }
+.btn--sm { height: 32px; padding: 0 12px; }
+
+/* ── Cabecera ── */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.head__sub { margin: 6px 0 0; color: var(--muted); }
+.head__sub b { color: var(--text); font-weight: 700; }
+.head__acts { display: flex; align-items: center; gap: 8px; }
+.search { display: inline-flex; align-items: center; gap: 10px; height: 36px; width: 280px; padding: 0 8px 0 14px; border-radius: var(--r-pill); background: var(--surface); color: var(--faint); font-size: 13px; transition: background .15s; }
+.search:hover { background: var(--raised); }
+.search span { flex: 1; text-align: left; }
+.tray { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 14px; border-radius: var(--r-pill); background: var(--surface); font-size: 13px; color: var(--muted); }
+.tray b { color: var(--text); }
+.tray .btn { height: 28px; padding: 0 12px; }
+
+/* ── Las listas: la franja del Inicio, ahora con todas. Cada tramo es tan ancho como su lista ── */
+/* ── Las listas: fichas iguales, con las tres primeras portadas en abanico ── */
+.lists { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lists li { display: flex; min-width: 0; }
+.lt { flex: 1; min-width: 0; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 12px 0 10px; border-radius: 14px; background: var(--surface); transition: background .25s, transform .15s; }
+/* El color de cada lista: un resplandor suave que sale de la esquina inferior derecha y un velo apenas visible arriba a la izquierda */
+.lt::before, .lt::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .35s ease, transform .6s cubic-bezier(.22,1,.36,1); }
+.lt::before {
+  background:
+    radial-gradient(95% 150% at 100% 100%, color-mix(in srgb, var(--c) var(--glow, 30%), transparent) 0%, transparent 68%),
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--c) 9%, transparent) 0%, transparent 70%);
+  opacity: .8; transform-origin: 100% 100%;
+}
+/* La lista abierta: el mismo color, más presente, y un brillo de arriba abajo */
+.lt::after { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--c) 22%, transparent) 100%); opacity: 0; }
+.lt:hover::before { opacity: 1; transform: scale(1.12); }
+.lt:active { transform: scale(.98); }
+.lt[aria-current] { background: var(--raised); }
+.lt[aria-current]::before { opacity: 1; transform: scale(1.2); }
+.lt[aria-current]::after { opacity: 1; }
+:root:not([data-theme='dark']) .lt { --glow: 20%; }
+.lt__fan { position: relative; flex: none; width: 50px; height: 46px; }
+.lt__fan > * { position: absolute; top: 3px; width: 27px; height: 40px; border-radius: 4px; object-fit: cover; background: var(--raised); box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.lt__fan > :nth-child(1) { left: 1px; transform: rotate(-9deg); }
+.lt__fan > :nth-child(2) { left: 12px; z-index: 2; }
+.lt__fan > :nth-child(3) { left: 23px; transform: rotate(9deg); }
+.lt:hover .lt__fan > :nth-child(1) { transform: translateX(-3px) rotate(-15deg); }
+.lt:hover .lt__fan > :nth-child(2) { transform: translateY(-3px); }
+.lt:hover .lt__fan > :nth-child(3) { transform: translateX(3px) rotate(15deg); }
+.lt__fan i { box-shadow: none; background: transparent; outline: 1.5px dashed var(--active); outline-offset: -1.5px; }
+.lt__txt { min-width: 0; display: flex; flex-direction: column; }
+.lt__l { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt__l::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.st-favorito .lt__l::before, .st-sin_final .lt__l::before { display: none; }
+.lt__l svg { width: 12px; height: 12px; flex: none; }
+.lt__l .mk { color: var(--c); }
+.st-favorito .lt__l .mk svg { fill: currentColor; }
+.lt__l .pin { color: var(--faint); }
+.lt[aria-current] .lt__l { color: var(--text); font-weight: 600; }
+.lt b { font-size: 18px; font-weight: 750; letter-spacing: -0.01em; line-height: 1.2; }
+.lt b small { color: var(--faint); font-size: 13px; font-weight: 600; }
+.lt.is-over b { color: var(--st-pausado); }
+
+/* ── Todos, por listas: un carrusel por lista, como en el Inicio ── */
+.shelves { display: flex; flex-direction: column; gap: 36px; margin-top: 22px; }
+.sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.sec-head h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.sec-head h3 a { display: inline-flex; align-items: center; gap: 9px; }
+.sec-head h3 i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.sec-head h3 .mk { color: var(--c); display: inline-flex; }
+.sec-head h3 .mk svg { width: 15px; height: 15px; }
+.st-favorito .sec-head h3 .mk svg { fill: currentColor; }
+.sec-head h3 .go { width: 15px; height: 15px; color: var(--muted); opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .2s; }
+.sec-head h3 a:hover .go, .sec-head h3 a:focus-visible .go { opacity: 1; transform: none; }
+.sec-head .count { color: var(--faint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-head .count b { color: var(--muted); font-weight: 600; }
+.sec-head .sec-more { margin-left: auto; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.sec-head .sec-more:hover { color: var(--text); }
+.car { display: flex; gap: 6px; margin-left: 8px; }
+.car.is-off { display: none; }
+.car button { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; transition: background .15s, opacity .15s; }
+.car button:hover { background: var(--active); }
+.car button:disabled { opacity: .3; cursor: default; background: var(--raised); }
+.car svg { width: 14px; height: 14px; }
+.car .car__start { width: auto; padding: 0 12px 0 9px; gap: 4px; display: inline-flex; align-items: center; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; color: var(--muted);
+  opacity: 0; transform: translateX(8px); pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1), background .15s; }
+.car .car__start.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.car .car__start:hover { color: var(--text); }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 6 * 16px) / 7.4); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; transform: translateX(var(--pull, 0px)); animation-name: fadein; }
+@keyframes fadein { from { opacity: 0; } }
+@media (pointer: fine) {
+  .rail { scroll-snap-type: none; scroll-behavior: auto; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .rail img { pointer-events: none; }
+  .rail.is-grabbing { cursor: grabbing; }
+  .rail.is-grabbing > * { pointer-events: none; transition: none; }
+  .rail button { cursor: pointer; }
+}
+.rail.is-grabbing .poster__art img { transform: scale(.985); }
+.shelf__empty { margin: 0; padding: 22px; border-radius: var(--r-card); outline: 1.5px dashed var(--active); outline-offset: -1.5px; color: var(--faint); }
+.shelf--small .rail { grid-auto-columns: calc((100% - 8 * 16px) / 9.4); }
+
+/* ── Cabecera de la lista ── */
+.listhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
+.listhead h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+.listhead h2 i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.listhead h2 .count { color: var(--faint); font-weight: 600; font-size: 15px; }
+.listhead p { margin: 4px 0 0; color: var(--muted); max-width: 640px; }
+.listhead__acts { display: flex; align-items: center; gap: 8px; }
+.limit { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 4px 0 14px; border-radius: var(--r-pill); background: var(--surface); color: var(--muted); font-size: 13px; }
+.limit b { color: var(--text); }
+.limit.is-over { color: var(--st-pausado); }
+.limit button { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.limit button:hover { background: var(--raised); color: var(--text); }
+.limit button:disabled { opacity: .35; cursor: default; background: none; }
+.limit svg { width: 14px; height: 14px; }
+.pinbtn.is-pinned { color: var(--text); }
+.pinbtn.is-pinned svg { fill: currentColor; }
+
+/* ── Barra de herramientas: filtros a la izquierda, orden y vista a la derecha ── */
+.tools { display: flex; align-items: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.tools__sp { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--raised); font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s, transform .15s; }
+.chip:hover { background: var(--active); color: var(--text); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed='true'] { background: var(--inv-bg); color: var(--inv-ink); }
+.chip svg { width: 13px; height: 13px; }
+.chip .n { min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; display: grid; place-items: center; background: var(--data); color: #fff; font-size: 11px; font-weight: 700; }
+.chip--on { background: color-mix(in srgb, var(--data) 16%, var(--surface)); color: var(--text); padding-right: 6px; }
+.chip--on:hover { background: color-mix(in srgb, var(--data) 24%, var(--surface)); }
+.chip--on span.x { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.chip--on:hover span.x { color: var(--text); }
+.sort { position: relative; display: inline-flex; align-items: center; }
+.sort select { appearance: none; height: 32px; padding: 0 32px 0 12px; border-radius: var(--r-pill); background: var(--raised); font-size: 13px; font-weight: 600; color: var(--text); }
+.sort select:hover { background: var(--active); }
+.sort svg { position: absolute; right: 11px; width: 13px; height: 13px; pointer-events: none; color: var(--muted); }
+.seg { display: inline-flex; background: var(--raised); border-radius: var(--r-pill); padding: 3px; }
+.seg button { height: 26px; padding: 0 10px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.seg svg { width: 14px; height: 14px; }
+
+/* Panel de filtros: se despliega bajo la barra, en grupos de fichas */
+.filters { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.22,1,.36,1); }
+.filters.is-open { grid-template-rows: 1fr; }
+.filters > div { overflow: hidden; }
+.filters__in { margin-top: 12px; padding: 16px 18px; background: var(--surface); border-radius: var(--r-card); display: grid; gap: 12px; }
+.fgroup { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 12px; }
+.fgroup > span { color: var(--faint); font-size: 13px; }
+.fgroup > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.fgroup .chip { height: 30px; }
+.filters__foot { display: flex; justify-content: space-between; align-items: center; color: var(--faint); font-size: 13px; padding-top: 4px; border-top: 1px solid var(--rule); }
+
+.note { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 16px 0 14px; color: var(--faint); font-size: 13px; }
+.note .touch { display: none; }
+@media (pointer: coarse) { .note .touch { display: inline; } .note .hint { display: none; } }
+.note svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+
+/* ── Vista portadas ── */
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 24px 16px; }
+.poster { position: relative; display: flex; flex-direction: column; gap: 9px; border-radius: 12px; animation: rise .45s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--i), 18) * 22ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.poster__art { position: relative; aspect-ratio: 2 / 3; border-radius: var(--r-media); overflow: hidden; background: var(--raised); }
+.poster__art img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s cubic-bezier(.22,1,.36,1), filter .3s; }
+.poster:hover .poster__art img { transform: scale(1.045); }
+.poster.is-gone .poster__art img { filter: grayscale(1) brightness(.7); }
+/* El progreso de logros, como una línea en el borde inferior de la portada */
+.poster__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(10, 11, 14, .55); }
+.poster__bar span { display: block; height: 100%; background: var(--data); }
+.poster__bar.is-done span { background: var(--gold); }
+.pos { position: absolute; top: 8px; left: 8px; height: 24px; min-width: 24px; padding: 0 8px; border-radius: var(--r-pill); display: grid; place-items: center; background: rgba(10,11,14,.78); color: #fff; font-size: 12px; font-weight: 700; }
+.pos--next { background: #fff; color: #0f1115; }
+.tag { position: absolute; left: 8px; bottom: 10px; height: 24px; padding: 0 9px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 5px; background: rgba(10,11,14,.78); color: #fff; font-size: 12px; font-weight: 650; backdrop-filter: blur(6px); }
+.tag svg { width: 12px; height: 12px; }
+.deal { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 5px 8px 6px; border-radius: 8px; background: var(--deal); color: var(--deal-ink); font-size: 12px; font-weight: 700; line-height: 1.25; }
+.deal__top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; }
+.deal__top b { font-size: 13px; font-weight: 800; }
+.deal__low { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; opacity: .72; white-space: nowrap; }
+.price { position: absolute; right: 8px; bottom: 8px; height: 24px; padding: 0 9px; border-radius: var(--r-pill); display: grid; place-items: center; background: rgba(10,11,14,.78); color: #fff; font-size: 12px; font-weight: 700; }
+.more { position: absolute; top: 6px; right: 6px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,11,14,.72); color: #fff; opacity: 0; transform: scale(.85); transition: opacity .18s, transform .18s; }
+.poster:hover .more, .poster:focus-within .more, .more[aria-expanded='true'] { opacity: 1; transform: none; }
+.more:hover { background: rgba(10,11,14,.92); }
+.more svg { width: 16px; height: 16px; }
+.poster__name { display: flex; align-items: flex-start; gap: 5px; font-weight: 650; line-height: 1.3; }
+.poster__name a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.poster__name a::after { content: ''; position: absolute; inset: 0; } /* toda la ficha abre el juego */
+.poster__meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: -5px; color: var(--faint); font-size: 13px; white-space: nowrap; }
+.poster__meta > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.marks { display: inline-flex; gap: 3px; margin-top: 3px; flex: none; }
+.marks svg { width: 13px; height: 13px; }
+.mk-fav { color: var(--st-favorito); }
+.mk-fav svg { fill: currentColor; }
+.mk-end { color: var(--st-sinfinal); }
+.stat { display: inline-flex; align-items: center; gap: 6px; color: var(--c); font-weight: 600; }
+.stat::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.score { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--c); }
+.score svg { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+.mc { font-weight: 700; color: var(--c); }
+.dim { color: var(--faint); }
+
+/* ── Vista lista: filas planas, la cabecera del juego a la izquierda ── */
+.rows { list-style: none; margin: 0 -12px; padding: 0; }
+.row { position: relative; display: grid; grid-template-columns: var(--lead, 0px) 112px minmax(0, 1fr) 200px 70px 64px 128px 34px; align-items: center; gap: 16px; min-height: 76px; padding: 0 12px; border-radius: 14px; animation: rise .4s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--i), 14) * 18ms); transition: background .15s; }
+.rows.has-lead .row { --lead: 34px; }
+.row + .row::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--rule); }
+.row:hover, .row.is-sel { background: var(--surface); }
+.row:hover::before, .row.is-sel::before, .row:hover + .row::before, .row.is-sel + .row::before { opacity: 0; }
+.row__lead { display: flex; align-items: center; gap: 2px; color: var(--faint); font-weight: 700; font-size: 13px; }
+.row__lead svg { width: 14px; height: 14px; cursor: grab; opacity: .5; }
+.row:hover .row__lead svg { opacity: 1; }
+.row__lead .next { color: var(--text); }
+.row__art { position: relative; width: 112px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--raised); }
+.row__art img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.row:hover .row__art img { transform: scale(1.05); }
+.row.is-gone .row__art img { filter: grayscale(1) brightness(.7); }
+.row__main { min-width: 0; }
+.row__name { display: flex; align-items: center; gap: 6px; font-weight: 650; }
+.row__name a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__name a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.row__name .marks { margin-top: 0; }
+.row__sub { color: var(--faint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.row__sub svg { width: 12px; height: 12px; }
+.prog__label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.prog__label b { color: var(--text); font-weight: 600; }
+.prog__label .done { color: var(--gold); font-weight: 700; }
+.bar { display: block; height: 4px; border-radius: 99px; background: var(--data-track); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--data); }
+.bar.is-done span { background: var(--gold); }
+.row__prog > span { display: block; }
+.row__prog > .row__price { display: flex; }
+.row__none { color: var(--faint); font-size: 13px; }
+.row__price { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.row__price .off { height: 22px; padding: 0 8px; border-radius: var(--r-pill); display: grid; place-items: center; background: var(--deal); color: var(--deal-ink); font-weight: 750; font-size: 12px; }
+.row__price b { font-size: 15px; font-weight: 750; }
+.row__price s { color: var(--faint); }
+.row__num { text-align: right; color: var(--muted); font-size: 13px; }
+.row__num b { color: var(--text); font-weight: 650; font-size: 14px; }
+.row__score { text-align: right; }
+.pill-st { justify-self: end; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.pill-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.row .more { position: relative; top: auto; right: auto; background: transparent; color: var(--muted); opacity: 1; transform: none; }
+.row .more:hover, .row .more[aria-expanded='true'] { background: var(--raised); color: var(--text); }
+.row .more { opacity: .55; }
+.row:hover .more, .row.is-sel .more, .row .more[aria-expanded='true'] { opacity: 1; }
+
+/* ── Vista compacta: lo mismo en una ficha baja, en varias columnas ── */
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px 12px; }
+.tile { position: relative; display: grid; grid-template-columns: var(--lead, 0px) 88px minmax(0, 1fr) auto 30px; align-items: center; gap: 12px; height: 62px; padding: 0 6px 0 8px; background: var(--surface); border-radius: 12px; overflow: hidden; animation: rise .4s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--i), 20) * 14ms); transition: background .15s; }
+.tiles.has-lead .tile { --lead: 22px; }
+.tiles:not(.has-lead) .tile { gap: 0 12px; grid-template-columns: 88px minmax(0, 1fr) auto 30px; }
+.tiles:not(.has-lead) .tile__lead { display: none; }
+.tile:hover { background: var(--raised); }
+.tile__lead { display: grid; place-items: center; height: 100%; color: var(--faint); font-weight: 700; font-size: 13px; }
+.tile__lead .next { color: var(--text); }
+.tile__art { width: 88px; height: 41px; border-radius: 7px; overflow: hidden; background: var(--raised); }
+.tile__art img { width: 100%; height: 100%; object-fit: cover; }
+.tile__main { min-width: 0; }
+.tile__name { display: flex; align-items: center; gap: 5px; font-weight: 650; font-size: 13.5px; }
+.tile__name a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile__name a::after { content: ''; position: absolute; inset: 0; }
+.tile__name .marks { margin-top: 0; }
+.tile__name .marks svg { width: 12px; height: 12px; }
+.tile__meta { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile__meta b { color: var(--muted); font-weight: 650; }
+.tile__meta .off { color: var(--deal-ink); background: var(--deal); border-radius: 4px; padding: 0 4px; font-weight: 750; }
+.tile__end { font-size: 13px; text-align: right; white-space: nowrap; }
+.tile__end .stat { font-size: 12px; }
+.tile__bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--data); border-radius: 0 2px 2px 0; }
+.tile__bar.is-done { background: var(--gold); }
+.tile .more { position: relative; top: auto; right: auto; width: 28px; height: 28px; background: transparent; color: var(--muted); opacity: .55; transform: none; z-index: 2; }
+.tile:hover .more, .tile.is-sel .more, .tile .more[aria-expanded='true'] { opacity: 1; }
+.tile .more:hover, .tile .more[aria-expanded='true'] { background: var(--active); color: var(--text); }
+
+/* ── Reordenar pendientes: se agarra el juego entero (con el dedo, desde su número) ── */
+.grid, .tiles, .rows { position: relative; }
+#items img { -webkit-user-drag: none; user-select: none; }
+@media (pointer: fine) { .can-drag > [data-id] { cursor: grab; } }
+.can-drag [data-grip] { touch-action: none; cursor: grab; }
+.pos[data-grip] { z-index: 2; transition: transform .15s, background .15s; }
+.pos[data-grip]:hover { transform: scale(1.08); }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.no-rise > * { animation: none !important; }
+.drag-ghost { position: fixed !important; left: 0; top: 0; margin: 0; z-index: 60; pointer-events: none; animation: none !important; will-change: transform; list-style: none; }
+.drag-ghost.tile, .drag-ghost.row { background: var(--surface); box-shadow: 0 22px 50px rgba(0,0,0,.38), 0 0 0 1px var(--rule); }
+.drag-ghost.row::before { display: none; }
+.drag-ghost.poster .poster__art { box-shadow: 0 22px 50px rgba(0,0,0,.5); }
+.drag-ghost .more { opacity: 0 !important; }
+.is-placeholder { animation: none !important; border-radius: 14px; background: color-mix(in srgb, var(--st-pendiente) 9%, transparent) !important; outline: 1.5px dashed color-mix(in srgb, var(--st-pendiente) 70%, transparent); outline-offset: -1.5px; box-shadow: none !important; }
+.is-placeholder > * { visibility: hidden; }
+.is-placeholder::before, .is-placeholder + .row::before { opacity: 0; }
+.poster.is-placeholder { border-radius: var(--r-media); }
+
+/* El cursor de selección (teclado), firma de la dirección A */
+.tile.is-sel { outline: 3px solid var(--data); outline-offset: 2px; }
+.poster.is-sel .poster__art { outline: 3px solid var(--data); outline-offset: 3px; }
+.row.is-sel { box-shadow: inset 0 0 0 2px var(--data); }
+
+/* Un juego que se va de la lista: se encoge y se desvanece */
+.poster.is-leaving, .row.is-leaving, .tile.is-leaving { animation: leave .3s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes leave { to { opacity: 0; transform: scale(.92); filter: blur(2px); } }
+.is-flash .poster__art, .row.is-flash, .tile.is-flash { animation: flash 1.1s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--c); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
+.empty { padding: 56px 20px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+.empty .btn { margin-top: 16px; }
+
+/* ── Menú de un juego ── */
+.menu { position: fixed; z-index: 20; width: 288px; padding: 6px; border-radius: 14px; background: var(--surface); box-shadow: 0 12px 40px rgba(0,0,0,.28), 0 0 0 1px var(--rule); transform-origin: top right; animation: pop .16s cubic-bezier(.22,1,.36,1); }
+@keyframes pop { from { opacity: 0; transform: scale(.95) translateY(-4px); } }
+.menu h4 { margin: 6px 10px 4px; font-size: 12px; font-weight: 600; color: var(--faint); }
+.menu button { width: 100%; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13px; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--raised); outline: 0; }
+.menu button .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin: 0 4px; }
+.menu button svg { width: 15px; height: 15px; color: var(--muted); }
+.menu button .ok { margin-left: auto; color: var(--text); }
+.menu button[aria-checked='true'] { font-weight: 650; }
+.menu hr { border: 0; height: 1px; background: var(--rule); margin: 6px 4px; }
+.menu__cols { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* ── Aviso con deshacer ── */
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: var(--r-pill); background: var(--inv-bg); color: var(--inv-ink); font-size: 13px; transform: translate(-50%, 140%); visibility: hidden; transition: transform .4s cubic-bezier(.22,1,.36,1), visibility 0s .4s; }
+.toast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.toast b { font-weight: 700; }
+.toast .to { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--c); }
+:root[data-theme='dark'] .toast .to { filter: brightness(.6) saturate(1.4); }
+.toast button { height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--inv-ink) 12%, transparent); font-weight: 650; display: inline-flex; align-items: center; gap: 6px; }
+.toast button svg { width: 14px; height: 14px; }
+.toast kbd { background: color-mix(in srgb, var(--inv-ink) 14%, transparent); color: inherit; opacity: .8; }
+
+/* Controles del mockup (no son diseño) */
+.mock { position: fixed; right: 12px; bottom: 12px; z-index: 9; display: flex; gap: 6px; }
+.mock > button { height: 30px; padding: 0 12px; border-radius: 99px; background: var(--inv-bg); color: var(--inv-ink); font-size: 12px; font-weight: 600; }
+
+/* ── Tableta ── */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; height: 64px; background: var(--surface); justify-content: space-around; align-items: center; }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+  .tabbar a[aria-current] { color: var(--text); font-weight: 600; }
+  .canvas { padding: 24px 24px 110px; }
+  .lists { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rail { grid-auto-columns: 150px; }
+  .shelf--small .rail { grid-auto-columns: 120px; }
+  .row { grid-template-columns: var(--lead, 0px) 96px minmax(0, 1fr) 160px 64px 110px 34px; }
+  .row__art { width: 96px; height: 45px; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .row__score { display: none; }
+  .mock, .toast { bottom: 80px; }
+}
+/* ── Móvil ── */
+@media (max-width: 640px) {
+  .canvas { padding: 20px 16px 110px; }
+  h1 { font-size: 24px; }
+  .head__acts { width: 100%; }
+  .search { flex: 1; width: auto; }
+  .search kbd, .head__acts .btn--wish span { display: none; }
+  .tray { display: none; }
+  .lists { grid-template-columns: none; grid-template-rows: repeat(2, 60px); grid-auto-flow: column; grid-auto-columns: 156px; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 18px -16px 0; padding: 0 16px; scroll-padding: 0 16px; }
+  .lists::-webkit-scrollbar { display: none; }
+  .lists li { scroll-snap-align: start; }
+  .lt { height: 60px; gap: 8px; padding: 0 10px 0 8px; }
+  .lt__fan { width: 40px; height: 40px; }
+  .lt__fan > * { width: 22px; height: 33px; }
+  .lt__fan > :nth-child(2) { left: 9px; }
+  .lt__fan > :nth-child(3) { left: 17px; }
+  .lt__l { gap: 5px; }
+  .rail { grid-auto-columns: 124px; gap: 12px; }
+  .shelf--small .rail { grid-auto-columns: 104px; }
+  .car { display: none; }
+  .sec-head h3 { font-size: 17px; }
+  .listhead { margin-top: 24px; }
+  .listhead__acts { width: 100%; }
+  .tools .seg .lbl { display: none; }
+  .fgroup { grid-template-columns: 1fr; gap: 6px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
+  .poster__name { font-size: 13px; }
+  .poster__meta { font-size: 12px; }
+  .more { opacity: 1; transform: none; width: 26px; height: 26px; }
+  .deal { left: 6px; right: 6px; bottom: 6px; padding: 4px 6px 5px; font-size: 11px; }
+  .deal__top b { font-size: 12px; }
+  .deal__low { font-size: 10px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile__end .stat { display: none; }
+  .rows { margin: 0 -8px; }
+  .row { grid-template-columns: var(--lead, 0px) 80px minmax(0, 1fr) 34px; gap: 12px; padding: 10px 8px; }
+  .rows.has-lead .row { --lead: 22px; }
+  .row__lead svg { display: none; }
+  .row__art { width: 80px; height: 37px; }
+  .row__prog, .row__num, .row .pill-st { display: none; }
+  .note .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></symbol>
+  <symbol id="i-compact" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="4" rx="1"/><rect x="3" y="15" width="5" height="4" rx="1"/><path d="M11 7h10M11 17h10"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 3 1-6.2L3 9.7l6.2-.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-inf" viewBox="0 0 24 24"><path d="M6.5 8.5C3 8.5 3 15.5 6.5 15.5S11 12 12 12s2 3.5 5.5 3.5S21 8.5 17.5 8.5 13 12 12 12 10 8.5 6.5 8.5z"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2" fill="currentColor"/><circle cx="15" cy="6" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="15" cy="18" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-top" viewBox="0 0 24 24"><path d="M6 5h12M8 14l4-4 4 4M12 10v10"/></symbol>
+  <symbol id="i-bottom" viewBox="0 0 24 24"><path d="M6 19h12M8 10l4 4 4-4M12 14V4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M6 6v12M18 6l-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" aria-label="Navegación">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="var(--data)"/><path d="M8 7v12M18 7v12M8 13h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>HubGames</a>
+    <nav class="nav">
+      <a href="inicio-refract.html"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</a>
+      <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Bandeja<span class="n">4 por clasificar</span></a>
+      <a href="#"><svg class="i"><use href="#i-trophy"/></svg>Logros</a>
+      <a href="#"><svg class="i"><use href="#i-heart"/></svg>Wishlist</a>
+      <a href="#"><svg class="i"><use href="#i-chart"/></svg>Estadísticas</a>
+      <a href="#"><svg class="i"><use href="#i-pad"/></svg>JUDI</a>
+      <a href="#"><svg class="i"><use href="#i-rank"/></svg>Ranking</a>
+    </nav>
+    <div class="side__foot"><span class="avatar">D</span>Diego</div>
+  </aside>
+
+  <main class="canvas">
+    <header class="head">
+      <div>
+        <h1>Biblioteca</h1>
+        <p class="head__sub" id="sub"></p>
+      </div>
+      <div class="head__acts">
+        <button class="search" type="button"><svg class="i"><use href="#i-search"/></svg><span>Buscar juego</span><kbd>Ctrl K</kbd></button>
+        <span class="tray"><span><b>4</b> en la bandeja</span><a class="btn btn--inv" href="#">Clasificar</a></span>
+        <a class="btn btn--wish" href="#" aria-label="Wishlist"><svg class="i"><use href="#i-heart"/></svg><span>Wishlist</span></a>
+      </div>
+    </header>
+
+    <nav aria-label="Listas"><ul class="lists" id="bar"></ul></nav>
+
+    <section aria-labelledby="list-title">
+      <div class="listhead" id="listhead"></div>
+      <div class="tools" id="tools"></div>
+      <div class="filters" id="filters"><div><div class="filters__in" id="filters-in"></div></div></div>
+      <p class="note" id="note"></p>
+      <div id="items"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación">
+    <a href="inicio-refract.html"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+    <a href="#" aria-current="page"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</a>
+    <a href="#"><svg class="i"><use href="#i-trophy"/></svg>Logros</a>
+    <a href="#"><svg class="i"><use href="#i-heart"/></svg>Wishlist</a>
+    <a href="#"><svg class="i"><use href="#i-pad"/></svg>JUDI</a>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mock"><button type="button" id="theme">Tema claro</button></div>
+
+<script>
+/* ── Datos de ejemplo (todo lo que se pinta sale de aquí) ── */
+const img = (id, k) => `https://cdn.akamai.steamstatic.com/steam/apps/${id}/${k}.jpg`;
+// st: estado · h: horas jugadas · a: logros [hechos, total] · r: tu nota · mc: Metacritic · dur: duración de la historia (h)
+// d: días desde la última partida · fav / end: marcas · own: false si no lo tienes (con precio) · fam: prestado por el grupo familiar
+const G = [
+  { id: 1145360, name: 'Hades', st: 'jugando', h: 38, a: [31, 49], mc: 93, g: 'Roguelike', d: 1, fav: true },
+  { id: 1086940, name: "Baldur's Gate 3", st: 'jugando', h: 96, a: [22, 54], mc: 96, g: 'RPG', d: 3 },
+
+  { id: 367520, name: 'Hollow Knight', st: 'pendiente', h: 2, a: [3, 63], mc: 87, dur: 27, g: 'Metroidvania', d: 400 },
+  { id: 753640, name: 'Outer Wilds', st: 'pendiente', h: 0, a: [0, 31], mc: 85, dur: 18, g: 'Aventura', d: null },
+  { id: 632470, name: 'Disco Elysium', st: 'pendiente', h: 1, a: [1, 45], mc: 91, dur: 22, g: 'RPG', d: 210 },
+  { id: 553420, name: 'Tunic', st: 'pendiente', own: false, mc: 85, dur: 12, g: 'Aventura', price: { now: '8,49 €', was: '28,99 €', off: 71, low: true } },
+  { id: 814380, name: 'Sekiro: Shadows Die Twice', st: 'pendiente', h: 0, a: [0, 34], mc: 88, dur: 30, g: 'Acción', d: null },
+  { id: 1145350, name: 'Hades II', st: 'pendiente', own: false, mc: 94, dur: 25, g: 'Roguelike', price: { now: '28,99 €' } },
+  { id: 1150690, name: 'OMORI', st: 'pendiente', h: 0, a: [0, 37], mc: 87, dur: 20, g: 'RPG', d: null },
+  { id: 1868140, name: 'Dave the Diver', st: 'pendiente', own: false, mc: 90, dur: 21, g: 'Aventura', price: { now: '13,99 €', was: '19,99 €', off: 30 } },
+  { id: 1313140, name: 'Cult of the Lamb', st: 'pendiente', h: 3, a: [4, 50], mc: 82, dur: 13, g: 'Roguelike', d: 95 },
+  { id: 1817070, name: "Marvel's Spider-Man Remastered", st: 'pendiente', fam: 'laura_g', h: 0, a: [0, 72], mc: 87, dur: 17, g: 'Acción', d: null },
+  { id: 1817190, name: "Marvel's Spider-Man: Miles Morales", st: 'pendiente', fam: 'laura_g', h: 0, a: [0, 50], mc: 85, dur: 8, g: 'Acción', d: null },
+  { id: 2420110, name: 'Horizon Forbidden West', st: 'pendiente', h: 0, a: [0, 64], mc: 88, dur: 30, g: 'Acción', d: null },
+  { id: 774361, name: 'Blasphemous', st: 'pendiente', h: 1, a: [2, 44], mc: 82, dur: 13, g: 'Metroidvania', d: 330 },
+  { id: 1328670, name: 'Mass Effect Legendary Edition', st: 'pendiente', own: false, mc: 86, dur: 70, g: 'RPG', price: { now: '5,99 €', was: '59,99 €', off: 90, low: true } },
+  { id: 427520, name: 'Factorio', st: 'pendiente', h: 0, a: [0, 39], mc: 90, dur: null, g: 'Estrategia', d: null, end: true },
+
+  { id: 504230, name: 'Celeste', st: 'completado', h: 14, a: [32, 32], r: 9.5, mc: 92, g: 'Plataformas', d: 120, y: 2026, fav: true },
+  { id: 620, name: 'Portal 2', st: 'completado', h: 11, a: [51, 51], r: 10, mc: 95, g: 'Puzles', d: 600, y: 2024, fav: true },
+  { id: 400, name: 'Portal', st: 'completado', h: 3, a: [15, 15], r: 8.5, mc: 90, g: 'Puzles', d: 640, y: 2024 },
+  { id: 220, name: 'Half-Life 2', st: 'completado', h: 13, a: [25, 33], r: 9, mc: 96, g: 'Shooter', d: 500, y: 2025 },
+  { id: 391540, name: 'Undertale', st: 'completado', h: 9, a: null, r: 9.5, mc: 92, g: 'RPG', d: 700, y: 2024, fav: true },
+  { id: 292030, name: 'The Witcher 3: Wild Hunt', st: 'completado', h: 142, a: [61, 78], r: 10, mc: 92, g: 'RPG', d: 260, y: 2025, fav: true },
+  { id: 268910, name: 'Cuphead', st: 'completado', h: 22, a: [18, 28], r: 8, mc: 86, g: 'Plataformas', d: 300, y: 2025 },
+  { id: 1057090, name: 'Ori and the Will of the Wisps', st: 'completado', h: 14, a: [40, 40], r: 9, mc: 90, g: 'Metroidvania', d: 180, y: 2026 },
+  { id: 2050650, name: 'Resident Evil 4', st: 'completado', h: 18, a: [30, 48], r: 9, mc: 93, g: 'Acción', d: 60, y: 2026 },
+  { id: 374320, name: 'Dark Souls III', st: 'completado', h: 64, a: [26, 43], r: 8.5, mc: 89, g: 'Acción', d: 420, y: 2025 },
+  { id: 1426210, name: 'It Takes Two', st: 'completado', h: 15, a: [19, 20], r: 9, mc: 89, g: 'Aventura', d: 150, y: 2026 },
+  { id: 1593500, name: 'God of War', st: 'completado', h: 33, a: [30, 37], r: 9.5, mc: 93, g: 'Acción', d: 90, y: 2026 },
+  { id: 1092790, name: 'Inscryption', st: 'completado', h: 12, a: [14, 23], r: 8.5, mc: 85, g: 'Roguelike', d: 240, y: 2025 },
+  { id: 782330, name: 'DOOM Eternal', st: 'completado', h: 20, a: [28, 56], r: 8, mc: 88, g: 'Shooter', d: 350, y: 2025 },
+
+  { id: 1245620, name: 'Elden Ring', st: 'pausado', h: 48, a: [19, 42], mc: 96, g: 'Acción', d: 128 },
+  { id: 1091500, name: 'Cyberpunk 2077', st: 'pausado', h: 31, a: [14, 57], mc: 86, g: 'RPG', d: 76 },
+  { id: 412020, name: 'Metro Exodus', st: 'pausado', h: 9, a: [8, 59], mc: 82, g: 'Shooter', d: 54 },
+  { id: 990080, name: 'Hogwarts Legacy', st: 'pausado', h: 12, a: [9, 46], mc: 84, g: 'RPG', d: 41 },
+  { id: 239140, name: 'Dying Light', st: 'pausado', h: 6, a: [5, 78], mc: 75, g: 'Acción', d: 220 },
+
+  { id: 413150, name: 'Stardew Valley', st: 'rejugable', h: 210, a: [36, 40], mc: 89, g: 'Simulación', d: 4, end: true, fav: true },
+  { id: 646570, name: 'Slay the Spire', st: 'rejugable', h: 134, a: [37, 46], mc: 89, g: 'Roguelike', d: 9, end: true },
+  { id: 2379780, name: 'Balatro', st: 'rejugable', h: 61, a: [25, 37], mc: 90, g: 'Roguelike', d: 2, end: true },
+  { id: 588650, name: 'Dead Cells', st: 'rejugable', h: 88, a: [65, 122], mc: 89, g: 'Roguelike', d: 35, end: true },
+  { id: 252950, name: 'Rocket League', st: 'rejugable', h: 40, a: [60, 88], mc: 86, g: 'Deportes', d: 14, end: true },
+  { id: 1794680, name: 'Vampire Survivors', st: 'rejugable', h: 25, a: [162, 226], mc: 86, g: 'Roguelike', d: 20, end: true },
+
+  { id: 1716740, name: 'Starfield', st: 'abandonado', h: 8, a: [6, 50], r: 5, mc: 83, g: 'RPG', d: 380 },
+  { id: 262060, name: 'Darkest Dungeon', st: 'abandonado', h: 11, a: [9, 42], r: 6.5, mc: 84, g: 'Roguelike', d: 900 },
+
+  { id: 440, name: 'Team Fortress 2', st: 'ya_jugado', h: 120, a: [150, 520], r: 8, mc: 92, g: 'Shooter', d: 2000 },
+  { id: 4000, name: "Garry's Mod", st: 'ya_jugado', h: 45, a: [12, 29], mc: null, g: 'Simulación', d: 1500 },
+  { id: 945360, name: 'Among Us', st: 'ya_jugado', h: 6, a: [4, 27], mc: 85, g: 'Social', d: 1100 },
+  { id: 1966720, name: 'Lethal Company', st: 'ya_jugado', h: 14, a: null, mc: null, g: 'Terror', d: 600 },
+
+  { id: 730, name: 'Counter-Strike 2', st: 'descartado', h: 2, a: [1, 1], mc: 82, g: 'Shooter', d: 800 },
+  { id: 1172470, name: 'Apex Legends', st: 'descartado', h: 1, a: null, mc: 88, g: 'Shooter', d: 1300 },
+
+  { id: 431960, name: 'Wallpaper Engine', st: 'otros', h: 300, a: null, mc: null, g: 'Software', d: 0 },
+];
+G.forEach((g, i) => { g.own = g.own !== false; g.order = i; if (g.h === undefined) g.h = 0; if (g.a === undefined) g.a = null; g.fav = !!g.fav; g.end = !!g.end; g.r = g.r ?? null; });
+
+const STATUSES = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'abandonado', 'ya_jugado', 'descartado', 'otros'];
+const LABEL = { todos: 'Todos', jugando: 'Jugando', pendiente: 'Pendientes', pausado: 'Pausados', rejugable: 'Rejugables', completado: 'Completados', abandonado: 'Abandonados', ya_jugado: 'Ya jugados', descartado: 'Descartados', otros: 'Otros', favorito: 'Favoritos', sin_final: 'Sin final' };
+const ONE = { jugando: 'Jugando', pendiente: 'Pendiente', pausado: 'Pausado', rejugable: 'Rejugable', completado: 'Completado', abandonado: 'Abandonado', ya_jugado: 'Ya jugado', descartado: 'Descartado', otros: 'Otros' };
+const HINT = {
+  todos: 'Todos tus juegos clasificados, menos los descartados y los de «Otros».',
+  jugando: 'Lo que juegas ahora.',
+  pendiente: 'Para jugar más adelante, comprados o no. El primero es el siguiente al que jugarás.',
+  pausado: 'En pausa por un tiempo.',
+  rejugable: 'Juegos vivos a los que vuelves de vez en cuando, sin un final que perseguir.',
+  completado: 'Terminados.',
+  abandonado: 'Empezados y dejados.',
+  ya_jugado: 'Jugados antes o sin seguimiento: ni completados ni abandonados.',
+  descartado: 'Los tienes, pero no te interesan.',
+  otros: 'Lo que no encaja en ninguna lista: software, demos, betas, bandas sonoras…',
+  favorito: 'Tus favoritos, estén en la lista que estén.',
+  sin_final: 'Juegos que no se terminan: se juegan. Estén en la lista que estén.',
+};
+const SORT_LABEL = { manual: 'Mi orden', nombre: 'Nombre', horas: 'Más horas', reciente: 'Jugado recientemente', nota: 'Mejor nota', logros: '% de logros', completado: 'Completado recientemente', duracion: 'Más cortos primero', descuento: 'Mayor descuento', metacritic: 'Metacritic' };
+const VIEWS = [['grid', 'Portadas', 'grid'], ['compact', 'Compacta', 'compact'], ['list', 'Lista', 'list']];
+const isOverview = () => S.tab === 'todos' && S.todos === 'lists';
+const sortsFor = t => t === 'pendiente' ? ['manual', 'duracion', 'metacritic', 'descuento', 'nombre']
+  : t === 'completado' ? ['completado', 'nota', 'horas', 'logros', 'nombre']
+  : ['reciente', 'horas', 'logros', 'nota', 'nombre'];
+
+const S = { tab: 'todos', todos: 'lists', view: 'grid', sort: {}, home: 'todos', limit: 3, open: false, sel: -1,
+  f: { own: 'todos', genre: null, dur: 'todas', ach: 'todos', rating: null, marks: 'todas', year: null } };
+const NOF = { ...S.f };
+
+/* ── Utilidades ── */
+const inTab = (g, t) => t === 'todos' ? !['descartado', 'otros'].includes(g.st) : t === 'favorito' ? g.fav : t === 'sin_final' ? g.end : g.st === t;
+const count = t => G.filter(g => inTab(g, t)).length;
+const pct = g => g.a && g.a[1] ? Math.round(g.a[0] / g.a[1] * 100) : null;
+const tier = n => n >= 9 ? 'top' : n >= 7.5 ? 'good' : n >= 6 ? 'mid' : 'bad';
+const num = n => String(n).replace('.', ',');
+const ago = d => d === null ? 'Sin jugar' : d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : d < 30 ? `Hace ${d} días` : d < 365 ? `Hace ${Math.round(d / 30)} ${Math.round(d / 30) === 1 ? 'mes' : 'meses'}` : `Hace ${Math.round(d / 365)} ${Math.round(d / 365) === 1 ? 'año' : 'años'}`;
+const ic = (id, cls = 'i') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+const marks = g => (g.fav || g.end) ? `<span class="marks">${g.fav ? `<span class="mk-fav" title="Favorito">${ic('heart')}</span>` : ''}${g.end ? `<span class="mk-end" title="Sin final">${ic('inf')}</span>` : ''}</span>` : '';
+const showStatus = () => ['todos', 'favorito', 'sin_final'].includes(S.tab);
+const sortKey = () => S.sort[S.tab] ?? sortsFor(S.tab)[0];
+
+function filtered() {
+  const f = S.f;
+  let list = G.filter(g => inTab(g, S.tab)).filter(g => {
+    if (f.own === 'comprados' && (!g.own || g.fam)) return false;
+    if (f.own === 'grupo' && !g.fam) return false;
+    if (f.own === 'sin_comprar' && g.own) return false;
+    if (f.genre && g.g !== f.genre) return false;
+    const d = g.dur;
+    if (f.dur === 'corto' && !(d < 5)) return false;
+    if (f.dur === 'medio' && !(d >= 5 && d <= 15)) return false;
+    if (f.dur === 'largo' && !(d > 15 && d <= 40)) return false;
+    if (f.dur === 'muy_largo' && !(d > 40)) return false;
+    if (f.dur === 'sin_dato' && d) return false;
+    const p = pct(g);
+    if (f.ach === 'sin_logros' && !(p === 0)) return false;
+    if (f.ach === 'empezados' && !(p > 0)) return false;
+    if (f.ach === 'casi' && !(p >= 75 && p < 100)) return false;
+    if (f.ach === 'perfectos' && p !== 100) return false;
+    if (f.rating && !(g.r >= f.rating)) return false;
+    if (f.marks === 'favoritos' && !g.fav) return false;
+    if (f.marks === 'sin_final' && !g.end) return false;
+    if (f.marks === 'con_final' && g.end) return false;
+    if (f.year && g.y !== f.year) return false;
+    return true;
+  });
+  return list.sort(BY[sortKey()]);
+}
+const BY = {
+  manual: (a, b) => a.order - b.order,
+  nombre: (a, b) => a.name.localeCompare(b.name, 'es'),
+  horas: (a, b) => b.h - a.h,
+  reciente: (a, b) => (a.d ?? 1e9) - (b.d ?? 1e9),
+  nota: (a, b) => (b.r ?? 0) - (a.r ?? 0),
+  logros: (a, b) => (pct(b) ?? -1) - (pct(a) ?? -1),
+  completado: (a, b) => (b.y ?? 0) - (a.y ?? 0) || (a.d ?? 0) - (b.d ?? 0),
+  duracion: (a, b) => (a.dur ?? 1e9) - (b.dur ?? 1e9),
+  descuento: (a, b) => (b.price?.off ?? -1) - (a.price?.off ?? -1),
+  metacritic: (a, b) => (b.mc ?? 0) - (a.mc ?? 0),
+};
+
+const sortedTab = t => G.filter(g => inTab(g, t)).sort(BY[S.sort[t] ?? sortsFor(t)[0]]);
+const hasFilters = () => Object.keys(NOF).some(k => S.f[k] !== NOF[k]);
+
+/* ── Cabecera y franja ── */
+function renderHead() {
+  const classified = count('todos'), unowned = G.filter(g => !g.own && inTab(g, 'todos')).length;
+  document.getElementById('sub').innerHTML = `<b>${classified}</b> juegos clasificados · <b>${count('jugando')}</b> en curso · <b>${unowned}</b> pendientes sin comprar`;
+  const tileOf = t => {
+    const n = count(t), over = t === 'jugando' && n > S.limit;
+    const val = t === 'jugando' ? `${n}<small>/${S.limit}</small>` : n;
+    const icon = t === 'favorito' ? `<span class="mk">${ic('heart')}</span>` : t === 'sin_final' ? `<span class="mk">${ic('inf')}</span>` : '';
+    const top = sortedTab(t).slice(0, 3);
+    const fan = [top[1], top[0], top[2]].map(g => g ? `<img src="${img(g.id, 'library_600x900')}" alt="" onerror="this.onerror=null;this.src='${img(g.id, 'header')}'">` : '<i></i>').join('');
+    return `<li class="st-${t}"><a href="#" class="lt${over ? ' is-over' : ''}" data-tab="${t}"${S.tab === t ? ' aria-current="page"' : ''}>
+      <span class="lt__fan" aria-hidden="true">${fan}</span>
+      <span class="lt__txt"><span class="lt__l">${icon}${LABEL[t]}${S.home === t ? `<span class="pin" title="Lista de inicio">${ic('pin')}</span>` : ''}</span><b>${val}</b></span></a></li>`;
+  };
+  document.getElementById('bar').innerHTML = ['todos', ...STATUSES, 'favorito', 'sin_final'].map(tileOf).join('');
+  if (matchMedia('(max-width: 640px)').matches) document.querySelector('.lt[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+function renderListHead() {
+  const t = S.tab, n = count(t), over = count('jugando') > S.limit;
+  const limit = t === 'jugando' ? `<span class="limit${over ? ' is-over' : ''}"><span><b>${count('jugando')}</b> de ${S.limit} a la vez</span>
+      <button type="button" data-limit="-1" aria-label="Bajar el límite"${S.limit <= 1 ? ' disabled' : ''}>${ic('minus')}</button>
+      <button type="button" data-limit="1" aria-label="Subir el límite"${S.limit >= 20 ? ' disabled' : ''}>${ic('plus')}</button></span>` : '';
+  const pinned = S.home === t;
+  document.getElementById('listhead').innerHTML = `
+    <div class="st-${t}"><h2 id="list-title"><i></i>${LABEL[t]}<span class="count">${n}</span></h2><p>${isOverview() ? 'Toda tu biblioteca, lista a lista. Entra en una para ver todos sus juegos, filtrarlos y ordenarlos.' : HINT[t]}</p></div>
+    <div class="listhead__acts">${limit}${t === 'todos' ? `<div class="seg" role="group" aria-label="Cómo ver todos">
+      <button type="button" data-todos="lists" aria-pressed="${S.todos === 'lists'}">Por listas</button>
+      <button type="button" data-todos="all" aria-pressed="${S.todos === 'all'}">Todo junto</button></div>` : ''}
+      <button type="button" class="btn btn--ghost btn--sm pinbtn${pinned ? ' is-pinned' : ''}" data-pin title="La biblioteca se abrirá aquí, con este orden, filtros y vista">${ic('pin')}${pinned ? 'Lista de inicio' : 'Fijar como inicio'}</button>
+    </div>`;
+}
+
+/* ── Herramientas y filtros ── */
+const FG = {
+  own: ['Compra', { todos: 'Todos', comprados: 'Comprados', grupo: 'Del grupo', sin_comprar: 'Sin comprar' }],
+  dur: ['Duración', { todas: 'Cualquiera', corto: 'Menos de 5 h', medio: 'De 5 a 15 h', largo: 'De 15 a 40 h', muy_largo: 'Más de 40 h', sin_dato: 'Sin dato' }],
+  ach: ['Logros', { todos: 'Cualquier %', sin_logros: 'Ninguno', empezados: 'Con alguno', casi: 'Del 75 al 99 %', perfectos: '100 %' }],
+  marks: ['Marcas', { todas: 'Todas', favoritos: 'Favoritos', sin_final: 'Sin final', con_final: 'Con final' }],
+};
+const ratingTabs = ['completado', 'todos', 'abandonado', 'ya_jugado', 'favorito', 'sin_final'];
+function activeChips() {
+  const out = [];
+  for (const k of ['own', 'dur', 'ach', 'marks']) if (S.f[k] !== NOF[k]) out.push([k, FG[k][1][S.f[k]]]);
+  if (S.f.genre) out.push(['genre', S.f.genre]);
+  if (S.f.rating) out.push(['rating', `Nota ${S.f.rating} o más`]);
+  if (S.f.year) out.push(['year', `Completados en ${S.f.year}`]);
+  return out;
+}
+function renderTools() {
+  const chips = activeChips();
+  const sorts = sortsFor(S.tab).map(s => `<option value="${s}"${sortKey() === s ? ' selected' : ''}>${SORT_LABEL[s]}</option>`).join('');
+  document.getElementById('tools').innerHTML = `
+    <button type="button" class="chip" data-toggle-filters aria-expanded="${S.open}" aria-pressed="${S.open}">${ic('sliders')}Filtros${chips.length ? `<span class="n">${chips.length}</span>` : ''}</button>
+    ${chips.map(([k, l]) => `<button type="button" class="chip chip--on" data-clear="${k}" aria-label="Quitar ${l}">${l}<span class="x">${ic('x')}</span></button>`).join('')}
+    <span class="tools__sp"></span>
+    <label class="sort"><span class="sr" hidden>Ordenar</span><select id="sort" aria-label="Ordenar">${sorts}</select>${ic('down')}</label>
+    <div class="seg" role="group" aria-label="Vista">${VIEWS.map(([v, l, i]) =>
+      `<button type="button" data-view="${v}" aria-pressed="${S.view === v}" title="${l}">${ic(i)}<span class="lbl">${l}</span></button>`).join('')}</div>`;
+  const base = G.filter(g => inTab(g, S.tab));
+  const genres = [...new Set(base.map(g => g.g))].sort((a, b) => a.localeCompare(b, 'es'));
+  const years = [...new Set(base.map(g => g.y).filter(Boolean))].sort((a, b) => b - a);
+  const mixed = base.some(g => !g.own || g.fam) && base.some(g => g.own && !g.fam);
+  const group = (key, title, opts, cur) => `<div class="fgroup"><span>${title}</span><div>${Object.entries(opts).map(([v, l]) =>
+    `<button type="button" class="chip" data-f="${key}" data-v="${v}" aria-pressed="${String(cur) === v}">${l}</button>`).join('')}</div></div>`;
+  let html = '';
+  if (mixed || S.f.own !== 'todos') html += group('own', FG.own[0], FG.own[1], S.f.own);
+  html += group('genre', 'Género', { '': 'Todos', ...Object.fromEntries(genres.map(g => [g, g])) }, S.f.genre ?? '');
+  if (years.length) html += group('year', 'Completados en', { '': 'Cualquier año', ...Object.fromEntries(years.map(y => [y, y])) }, S.f.year ?? '');
+  if (ratingTabs.includes(S.tab)) html += group('rating', 'Tu nota', { '': 'Cualquiera', 9: '9 o más', 8: '8 o más', 7: '7 o más', 5: '5 o más' }, S.f.rating ?? '');
+  html += group('dur', FG.dur[0], FG.dur[1], S.f.dur);
+  html += group('ach', FG.ach[0], FG.ach[1], S.f.ach);
+  if (S.tab !== 'favorito' && S.tab !== 'sin_final') html += group('marks', FG.marks[0], FG.marks[1], S.f.marks);
+  const n = filtered().length;
+  html += `<div class="filters__foot"><span>${n} de ${base.length} juegos</span>${hasFilters() ? `<button type="button" class="btn btn--ghost btn--sm" data-clear="all">${ic('x')}Quitar filtros</button>` : '<span></span>'}</div>`;
+  document.getElementById('filters-in').innerHTML = html;
+  document.getElementById('filters').classList.toggle('is-open', S.open);
+}
+
+/* ── Juegos ── */
+function metaLeft(g, status = showStatus(), tab = S.tab, k = sortKey()) {
+  if (status) return `<span class="stat st-${g.st}">${ONE[g.st]}</span>`;
+  if (!g.own) return g.dur ? `${g.dur} h de historia` : 'Sin comprar';
+  if (k === 'reciente' || tab === 'pausado' || tab === 'jugando') return ago(g.d);
+  if (tab === 'completado') return g.y ? `Completado en ${g.y}` : `${g.h} h jugadas`;
+  if (tab === 'pendiente' || k === 'duracion') return g.dur ? `${g.dur} h de historia` : g.end ? 'Sin final' : 'Sin duración';
+  if (k === 'logros' && g.a) return `${g.a[0]} de ${g.a[1]} logros`;
+  return `${g.h} h jugadas`;
+}
+function metaRight(g) {
+  if (g.r !== null) return `<span class="score sc-${tier(g.r)}" title="Tu nota">${ic('star')}${num(g.r)}</span>`;
+  if (g.mc) return `<span class="mc sc-${tier(g.mc / 10)}" title="Metacritic">${g.mc}</span>`;
+  return '';
+}
+function poster(g, i, o = {}) {
+  const p = pct(g), manual = o.rank ?? isManual();
+  const art = img(g.id, 'library_600x900');
+  const bottom = !g.own
+    ? (g.price.off ? `<span class="deal"><span class="deal__top"><span>−${g.price.off} %</span><b>${g.price.now}</b></span>${g.price.low ? '<span class="deal__low">Mínimo histórico</span>' : ''}</span>` : `<span class="price">${g.price.now}</span>`)
+    : g.fam ? `<span class="tag">${ic('users')}Del grupo</span>` : '';
+  const bar = g.own && p !== null && p > 0 ? `<span class="poster__bar${p === 100 ? ' is-done' : ''}" title="${g.a[0]} de ${g.a[1]} logros"><span style="width:${p}%"></span></span>` : '';
+  return `<li class="poster st-${g.st}${S.sel === i ? ' is-sel' : ''}" style="--i:${i}" data-id="${g.id}">
+    <span class="poster__art"><img src="${art}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${img(g.id, 'header')}'">
+      ${manual ? (o.tab ? `<span class="pos${i === 0 ? ' pos--next' : ''}">${i === 0 ? 'Siguiente' : i + 1}</span>` : posBadge(i)) : ''}${bottom}${bar}</span>
+    <button type="button" class="more" data-menu="${g.id}" aria-label="Opciones de ${g.name}" aria-haspopup="menu" aria-expanded="false">${ic('dots')}</button>
+    <span class="poster__name"><a href="#" data-open="${g.id}">${g.name}</a>${marks(g)}</span>
+    <span class="poster__meta"><span>${o.tab ? metaLeft(g, !!o.status, o.tab, sortsFor(o.tab)[0]) : metaLeft(g)}</span>${metaRight(g)}</span>
+  </li>`;
+}
+function row(g, i) {
+  const p = pct(g), manual = S.tab === 'pendiente' && sortKey() === 'manual' && !hasFilters();
+  const prog = !g.own
+    ? `<span class="row__price">${g.price.off ? `<span class="off">−${g.price.off} %</span>` : ''}<b>${g.price.now}</b>${g.price.was ? `<s>${g.price.was}</s>` : ''}</span>`
+    : p === null ? `<span class="row__none">Sin logros</span>`
+    : `<span><span class="prog__label"><span><b>${g.a[0]}</b> / ${g.a[1]} logros</span><span class="${p === 100 ? 'done' : ''}">${p} %</span></span><span class="bar${p === 100 ? ' is-done' : ''}"><span style="width:${p}%"></span></span></span>`;
+  const sub = [g.fam ? `${ic('users')}Del grupo · ${g.fam}` : null, g.g, g.own ? ago(g.d) : 'Sin comprar', g.dur && (S.tab === 'pendiente' || !g.own) ? `${g.dur} h de historia` : null].filter(Boolean).join(' · ');
+  return `<li class="row st-${g.st}${S.sel === i ? ' is-sel' : ''}" style="--i:${i}" data-id="${g.id}">
+    ${manual ? `<span class="row__lead" data-grip>${ic('grip')}<span data-num class="${i === 0 ? 'next' : ''}">${i + 1}</span></span>` : '<span></span>'}
+    <span class="row__art"><img src="${img(g.id, 'header')}" alt="" loading="lazy"></span>
+    <span class="row__main"><span class="row__name"><a href="#" data-open="${g.id}">${g.name}</a>${marks(g)}</span><span class="row__sub">${sub}</span></span>
+    <span class="row__prog">${prog}</span>
+    <span class="row__num">${g.own ? `<b>${g.h}</b> h` : ''}</span>
+    <span class="row__score">${metaRight(g)}</span>
+    ${showStatus() ? `<span class="pill-st st-${g.st}">${ONE[g.st]}</span>` : '<span></span>'}
+    <button type="button" class="more" data-menu="${g.id}" aria-label="Opciones de ${g.name}" aria-haspopup="menu" aria-expanded="false">${ic('dots')}</button>
+  </li>`;
+}
+const isManual = () => S.tab === 'pendiente' && sortKey() === 'manual' && !hasFilters();
+const posBadge = i => `<span class="pos${i === 0 ? ' pos--next' : ''}" data-grip title="Arrastra para ordenar">${i === 0 ? 'Siguiente' : i + 1}</span>`;
+const moreBtn = g => `<button type="button" class="more" data-menu="${g.id}" aria-label="Opciones de ${g.name}" aria-haspopup="menu" aria-expanded="false">${ic('dots')}</button>`;
+function tile(g, i) {
+  const p = pct(g);
+  const meta = (!g.own
+    ? [`${g.price.off ? `<span class="off">−${g.price.off} %</span> ` : ''}<b>${g.price.now}</b>`, g.dur ? `${g.dur} h de historia` : null]
+    : [g.fam ? 'Del grupo' : null, g.h ? `<b>${g.h} h</b>` : 'Sin jugar', p ? `${p} % logros` : null, S.tab === 'pendiente' && g.dur ? `${g.dur} h de historia` : ago(g.d)]
+  ).filter(Boolean).join(' · ');
+  return `<li class="tile st-${g.st}${S.sel === i ? ' is-sel' : ''}" style="--i:${i}" data-id="${g.id}">
+    <span class="tile__lead" data-grip><span data-num class="${i === 0 ? 'next' : ''}">${i + 1}</span></span>
+    <span class="tile__art"><img src="${img(g.id, 'header')}" alt="" loading="lazy"></span>
+    <span class="tile__main"><span class="tile__name"><a href="#" data-open="${g.id}">${g.name}</a>${marks(g)}</span><span class="tile__meta">${meta}</span></span>
+    <span class="tile__end">${showStatus() ? `<span class="stat st-${g.st}">${ONE[g.st]}</span>` : metaRight(g)}</span>
+    ${moreBtn(g)}
+    ${g.own && p ? `<span class="tile__bar${p === 100 ? ' is-done' : ''}" style="width:${p}%"></span>` : ''}
+  </li>`;
+}
+const SHELVES = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'favorito', 'abandonado', 'ya_jugado'];
+function shelfNote(t, list) {
+  const sum = f => list.reduce((a, g) => a + (f(g) || 0), 0);
+  if (t === 'jugando') return `<b>${list.length} de ${S.limit}</b> a la vez`;
+  if (t === 'pendiente') return `en tu orden · <b>${sum(g => g.dur)} h</b> de historia por delante`;
+  if (t === 'pausado') return `el más olvidado, ${ago(Math.max(...list.map(g => g.d ?? 0))).toLowerCase()}`;
+  if (t === 'rejugable') return `<b>${sum(g => g.h)} h</b> entre todos`;
+  if (t === 'completado') return `<b>${list.filter(g => g.y === 2026).length}</b> este año`;
+  if (t === 'favorito') return 'estén en la lista que estén';
+  return '';
+}
+function renderShelves() {
+  const el = document.getElementById('items');
+  const keep = Object.fromEntries([...el.querySelectorAll('.rail')].map(r => [r.id, r.scrollLeft]));
+  el.innerHTML = `<div class="shelves">${SHELVES.map(t => {
+    const list = sortedTab(t), id = `rail-${t}`, note = shelfNote(t, list);
+    const icon = t === 'favorito' ? `<span class="mk">${ic('heart')}</span>` : '<i></i>';
+    const head = `<div class="sec-head"><h3><a href="#" data-tab="${t}">${icon}${LABEL[t]}${ic('arrow', 'i go')}</a></h3>
+      <span class="count">${t === 'jugando' ? note : `${list.length}${note ? ` · ${note}` : ''}`}</span>
+      <a class="sec-more" href="#" data-tab="${t}">Ver todos</a>
+      <div class="car"><button type="button" class="car__start" data-start="${id}" aria-label="Volver al principio">${ic('first')}Al principio</button>
+        <button type="button" data-car="${id}" data-dir="-1" aria-label="Anteriores">${ic('prev')}</button>
+        <button type="button" data-car="${id}" data-dir="1" aria-label="Siguientes">${ic('next')}</button></div></div>`;
+    const body = list.length
+      ? `<ul class="rail" id="${id}">${list.map((g, i) => poster(g, i, { tab: t, rank: t === 'pendiente', status: t === 'favorito' })).join('')}</ul>`
+      : `<p class="shelf__empty">Aún no hay juegos aquí.</p>`;
+    return `<section class="shelf st-${t}${list.length < 4 ? ' shelf--small' : ''}" aria-label="${LABEL[t]}">${head}${body}</section>`;
+  }).join('')}</div>`;
+  el.querySelectorAll('.rail').forEach(r => { initRail(r); if (keep[r.id]) { r.scrollLeft = keep[r.id]; syncCar(r); } });
+}
+function renderItems() {
+  const ov = isOverview();
+  document.getElementById('tools').style.display = ov ? 'none' : '';
+  document.getElementById('filters').style.display = ov ? 'none' : '';
+  if (ov) { document.getElementById('note').innerHTML = ''; renderShelves(); return; }
+  const list = filtered();
+  const manual = isManual();
+  const note = document.getElementById('note');
+  note.innerHTML = list.length ? `<span>${S.tab === 'pendiente' && list.length > 1 ? (manual ? `${ic('grip')}Arrastra un juego para ordenarlo<span class="hint"> (con el teclado, <kbd>Alt</kbd> + flechas)</span><span class="touch"> desde su número</span>: el primero es el siguiente al que jugarás.` : 'Para ordenar arrastrando, elige «Mi orden» y quita los filtros.') : ''}</span>
+    <span class="hint"><kbd>↑</kbd> <kbd>↓</kbd> o <kbd>j</kbd> <kbd>k</kbd> para moverte · <kbd>Enter</kbd> abre la ficha · <kbd>.</kbd> opciones</span>` : '';
+  const el = document.getElementById('items');
+  if (!list.length) {
+    el.innerHTML = hasFilters()
+      ? `<div class="empty"><b>Ningún juego cumple los filtros</b>Prueba a quitar alguno.<br><button type="button" class="btn" data-clear="all">${ic('x')}Quitar filtros</button></div>`
+      : `<div class="empty"><b>Aún no hay juegos en ${LABEL[S.tab].toLowerCase()}</b>Muévelos aquí desde su menú o desde la bandeja.</div>`;
+    return;
+  }
+  const drag = manual ? ' can-drag' : '';
+  el.innerHTML = S.view === 'grid' ? `<ul class="grid${drag}">${list.map((g, i) => poster(g, i)).join('')}</ul>`
+    : S.view === 'compact' ? `<ul class="tiles${manual ? ' has-lead' : ''}${drag}">${list.map(tile).join('')}</ul>`
+    : `<ul class="rows${manual ? ' has-lead' : ''}${drag}">${list.map(row).join('')}</ul>`;
+}
+function render(all = true) {
+  renderHead(); renderListHead(); renderTools(); if (all) renderItems();
+}
+
+/* ── Menú de un juego ── */
+let menu = null;
+function closeMenu() { if (!menu) return; document.querySelector(`[data-menu][aria-expanded="true"]`)?.setAttribute('aria-expanded', 'false'); menu.remove(); menu = null; }
+function openMenu(btn) {
+  closeMenu();
+  const g = G.find(x => x.id === Number(btn.dataset.menu));
+  btn.setAttribute('aria-expanded', 'true');
+  menu = document.createElement('div');
+  menu.className = 'menu'; menu.setAttribute('role', 'menu');
+  menu.innerHTML = `<h4>Mover a</h4><div class="menu__cols">${STATUSES.map(s => `<button type="button" role="menuitemradio" aria-checked="${g.st === s}" data-move="${s}" class="st-${s}"><span class="dot"></span>${ONE[s]}${g.st === s ? `<span class="ok">${ic('check')}</span>` : ''}</button>`).join('')}</div>
+    ${isManual() && g.st === 'pendiente' ? `<hr><h4>Orden en pendientes</h4><div class="menu__cols">
+      <button type="button" role="menuitem" data-reorder="top">${ic('top')}El siguiente</button>
+      <button type="button" role="menuitem" data-reorder="bottom">${ic('bottom')}Al final</button>
+      <button type="button" role="menuitem" data-reorder="up">${ic('up')}Subir uno</button>
+      <button type="button" role="menuitem" data-reorder="down">${ic('down')}Bajar uno</button></div>` : ''}
+    <hr>
+    <button type="button" role="menuitemcheckbox" aria-checked="${g.fav}" data-mark="fav">${ic('heart')}${g.fav ? 'Quitar de favoritos' : 'Marcar como favorito'}</button>
+    <button type="button" role="menuitemcheckbox" aria-checked="${g.end}" data-mark="end">${ic('inf')}${g.end ? 'Tiene final' : 'No tiene final'}</button>
+    <hr>
+    <button type="button" role="menuitem">${ic('ext')}Abrir en Steam</button>`;
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect(), w = 288, h = menu.offsetHeight;
+  let left = Math.min(window.innerWidth - w - 8, Math.max(8, r.right - w));
+  let top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  menu.style.left = `${left}px`; menu.style.top = `${top}px`;
+  menu.dataset.id = g.id;
+  menu.querySelector('button').focus();
+}
+
+/* ── Cambios con deshacer ── */
+let undo = null, toastT = 0;
+function toast(html, cls, canUndo = true) {
+  const t = document.getElementById('toast');
+  t.className = `toast ${cls ?? ''}`;
+  t.innerHTML = html + (canUndo ? `<button type="button" data-undo>${ic('undo')}Deshacer <kbd>Ctrl Z</kbd></button>` : '');
+  t.style.paddingRight = canUndo ? '' : '18px';
+  requestAnimationFrame(() => t.classList.add('is-on'));
+  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('is-on'); undo = null; }, 5000);
+}
+function change(g, patch, msg, cls) {
+  const prev = { st: g.st, fav: g.fav, end: g.end };
+  const was = inTab(g, S.tab);
+  Object.assign(g, patch);
+  const stays = inTab(g, S.tab);
+  undo = () => { Object.assign(g, prev); refresh(g); };
+  closeMenu();
+  const node = document.querySelector(`#items [data-id="${g.id}"]`);
+  if (was && !stays && node) {
+    node.classList.add('is-leaving');
+    render(false);
+    setTimeout(renderItems, 300);
+  } else refresh(g);
+  toast(msg, cls);
+}
+function refresh(g) {
+  render();
+  const n = document.querySelector(`#items [data-id="${g.id}"]`);
+  if (n) { n.classList.add('is-flash'); n.style.animationDelay = '0ms'; }
+}
+
+/* ── Eventos ── */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-view],[data-toggle-filters],[data-f],[data-clear],[data-pin],[data-limit],[data-menu],[data-move],[data-mark],[data-undo],[data-open],[data-reorder],[data-todos],[data-car],[data-start]');
+  if (menu && !e.target.closest('.menu') && !e.target.closest('[data-menu]')) closeMenu();
+  if (!t) return;
+  e.preventDefault();
+  if (t.dataset.tab) {
+    const fromShelf = !!t.closest('.shelf');
+    S.tab = t.dataset.tab; S.f = { ...NOF }; S.sel = -1; render();
+    if (fromShelf) window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (t.dataset.todos) { S.todos = t.dataset.todos; S.sel = -1; render(); return; }
+  if (t.dataset.car) { railGo(document.getElementById(t.dataset.car), Number(t.dataset.dir)); return; }
+  if (t.dataset.start) { railStart(document.getElementById(t.dataset.start)); return; }
+  if (t.dataset.view) { S.view = t.dataset.view; S.sel = -1; render(); return; }
+  if (t.hasAttribute('data-toggle-filters')) { S.open = !S.open; renderTools(); return; }
+  if (t.dataset.f) {
+    const k = t.dataset.f, v = t.dataset.v;
+    S.f[k] = k === 'genre' ? (v || null) : k === 'rating' || k === 'year' ? (v ? Number(v) : null) : v;
+    S.sel = -1; renderTools(); renderItems(); return;
+  }
+  if (t.dataset.clear) { if (t.dataset.clear === 'all') S.f = { ...NOF }; else S.f[t.dataset.clear] = NOF[t.dataset.clear]; render(); return; }
+  if (t.hasAttribute('data-pin')) { S.home = S.tab; render(false); return; }
+  if (t.dataset.limit) { S.limit = Math.max(1, Math.min(20, S.limit + Number(t.dataset.limit))); render(false); return; }
+  if (t.dataset.menu) { if (t.getAttribute('aria-expanded') === 'true') closeMenu(); else openMenu(t); return; }
+  if (t.dataset.move) {
+    const g = G.find(x => x.id === Number(menu.dataset.id)), s = t.dataset.move;
+    if (g.st === s) { closeMenu(); return; }
+    change(g, { st: s }, `<span><b>${g.name}</b> → <span class="to st-${s}">${ONE[s]}</span></span>`); return;
+  }
+  if (t.dataset.mark) {
+    const g = G.find(x => x.id === Number(menu.dataset.id)), k = t.dataset.mark;
+    const on = !g[k];
+    change(g, { [k]: on }, `<span><b>${g.name}</b> ${k === 'fav' ? (on ? 'ahora es favorito' : 'ya no es favorito') : (on ? 'marcado sin final' : 'tiene final')}</span>`); return;
+  }
+  if (t.dataset.reorder) {
+    const item = document.querySelector(`#items [data-id="${menu.dataset.id}"]`), kids = [...item.parentNode.children], from = kids.indexOf(item);
+    closeMenu();
+    moveTo(item, { top: 0, bottom: kids.length - 1, up: from - 1, down: from + 1 }[t.dataset.reorder]);
+    return;
+  }
+  if (t.hasAttribute('data-undo')) { undo?.(); undo = null; document.getElementById('toast').classList.remove('is-on'); return; }
+  if (t.dataset.open) { const g = G.find(x => x.id === Number(t.dataset.open)); toast(`<span>Abriría la ficha de <b>${g.name}</b></span>`, '', false); return; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'sort') { S.sort[S.tab] = e.target.value; S.sel = -1; renderItems(); } });
+
+// Teclado: j/k o flechas mueven el cursor de selección; Enter abre; «.» abre las opciones; Ctrl+Z deshace
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menu) { const b = document.querySelector('[data-menu][aria-expanded="true"]'); closeMenu(); b?.focus(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && undo) { e.preventDefault(); undo(); undo = null; document.getElementById('toast').classList.remove('is-on'); return; }
+  if (menu || isOverview() || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  const items = [...document.querySelectorAll('#items [data-id]')];
+  if (!items.length) return;
+  const top0 = items[0].offsetTop, cut = items.findIndex(n => n.offsetTop !== top0);
+  const cols = cut < 1 ? items.length : cut, multi = cols > 1;
+  let d = 0;
+  // Alt + flechas: mueve el juego seleccionado dentro de tus pendientes
+  if (e.altKey && isManual() && S.sel >= 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'j', 'k'].includes(e.key)) {
+    e.preventDefault();
+    const step = { ArrowUp: -cols, k: -cols, ArrowDown: cols, j: cols, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!multi && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+    moveTo(items[S.sel], S.sel + step, true);
+    return;
+  }
+  if (e.key === 'j' || e.key === 'ArrowDown') d = cols;
+  else if (e.key === 'k' || e.key === 'ArrowUp') d = -cols;
+  else if (multi && e.key === 'ArrowRight') d = 1;
+  else if (multi && e.key === 'ArrowLeft') d = -1;
+  if (d) {
+    e.preventDefault();
+    S.sel = S.sel < 0 ? 0 : Math.max(0, Math.min(items.length - 1, S.sel + d));
+    items.forEach((n, i) => n.classList.toggle('is-sel', i === S.sel));
+    items[S.sel].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
+  }
+  if (S.sel >= 0 && e.key === 'Enter') { items[S.sel].querySelector('[data-open]').click(); }
+  if (S.sel >= 0 && e.key === '.') { e.preventDefault(); openMenu(items[S.sel].querySelector('[data-menu]')); }
+});
+window.addEventListener('resize', closeMenu);
+window.addEventListener('scroll', closeMenu, { passive: true });
+
+/* ── Reordenar pendientes ──
+   Ratón: se agarra el juego entero. Dedo: desde su número. El juego levantado sigue al puntero con un poco de
+   inclinación según la velocidad; los demás se apartan deslizándose (FLIP) y al soltar se posa en su hueco. */
+const pendOrder = () => G.filter(g => g.st === 'pendiente').sort((a, b) => a.order - b.order);
+function commitOrder(ids) {
+  const slots = pendOrder().map(g => g.order).sort((a, b) => a - b);
+  ids.forEach((id, k) => { G.find(g => g.id === id).order = slots[k]; });
+}
+function renumber() {
+  const items = [...document.querySelectorAll('#items [data-id]')];
+  items.forEach((n, i) => {
+    const pos = n.querySelector('.pos'); if (pos) { pos.textContent = i === 0 ? 'Siguiente' : i + 1; pos.classList.toggle('pos--next', i === 0); }
+    const num = n.querySelector('[data-num]'); if (num) { num.textContent = i + 1; num.classList.toggle('next', i === 0); }
+    if (drag?.item === n && drag.ghost) {
+      const gp = drag.ghost.querySelector('.pos'); if (gp) { gp.textContent = i === 0 ? 'Siguiente' : i + 1; gp.classList.toggle('pos--next', i === 0); }
+      const gn = drag.ghost.querySelector('[data-num]'); if (gn) gn.textContent = i + 1;
+    }
+  });
+}
+function flip(container, mutate, skip) {
+  const kids = [...container.children];
+  const first = new Map(kids.map(k => [k, k.getBoundingClientRect()]));
+  mutate();
+  const moved = [];
+  kids.forEach(k => {
+    if (k === skip) return;
+    const a = first.get(k), b = k.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) < .5 && Math.abs(dy) < .5) return;
+    k.style.transition = 'none'; k.style.transform = `translate(${dx}px, ${dy}px)`; moved.push(k);
+  });
+  container.offsetWidth; // que el navegador fije el punto de partida
+  moved.forEach(k => {
+    k.style.transition = 'transform .32s cubic-bezier(.22,1,.36,1)'; k.style.transform = '';
+    k.addEventListener('transitionend', () => { k.style.transition = ''; }, { once: true });
+  });
+}
+function flash(item) { item.classList.remove('is-flash'); void item.offsetWidth; item.classList.add('is-flash'); setTimeout(() => item.classList.remove('is-flash'), 1100); }
+function orderToast(g, to, prev) {
+  undo = () => { commitOrder(prev); render(); };
+  toast(`<span><b>${g.name}</b> → ${to === 0 ? 'es el siguiente' : `puesto ${to + 1} de tus pendientes`}</span>`);
+}
+function moveTo(item, to, keepSel) {
+  const c = item.parentNode, kids = [...c.children], from = kids.indexOf(item);
+  to = Math.max(0, Math.min(kids.length - 1, to));
+  if (to === from) return;
+  c.classList.add('no-rise');
+  const prev = pendOrder().map(g => g.id);
+  flip(c, () => { const rest = kids.filter(k => k !== item); c.insertBefore(item, rest[to] ?? null); });
+  renumber();
+  commitOrder([...c.children].map(n => Number(n.dataset.id)));
+  if (keepSel) { S.sel = to; [...c.children].forEach((n, i) => n.classList.toggle('is-sel', i === to)); item.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  flash(item);
+  orderToast(G.find(g => g.id === Number(item.dataset.id)), to, prev);
+}
+
+let drag = null, eatClick = false;
+document.getElementById('items').addEventListener('pointerdown', e => {
+  if (!isManual() || e.button !== 0) return;
+  const item = e.target.closest('#items [data-id]');
+  if (!item || e.target.closest('.more')) return;
+  if (e.pointerType !== 'mouse' && !e.target.closest('[data-grip]')) return;
+  if (e.pointerType === 'mouse') e.preventDefault();
+  drag = { item, container: item.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, px: e.clientX, started: false };
+});
+function beginDrag() {
+  const d = drag, r = d.item.getBoundingClientRect();
+  closeMenu();
+  d.container.classList.add('no-rise');
+  d.from = [...d.container.children].indexOf(d.item);
+  d.ghost = d.item.cloneNode(true);
+  d.ghost.classList.remove('is-sel', 'is-flash');
+  d.ghost.classList.add('drag-ghost');
+  d.ghost.style.cssText += `;width:${r.width}px;height:${r.height}px;grid-template-columns:${getComputedStyle(d.item).gridTemplateColumns};--lead:${getComputedStyle(d.item).getPropertyValue('--lead')}`;
+  d.ox = d.x0 - r.left; d.oy = d.y0 - r.top;
+  d.ghost.style.transformOrigin = `${d.ox}px ${d.oy}px`;
+  d.ghost.style.transform = `translate(${r.left}px, ${r.top}px)`;
+  document.body.appendChild(d.ghost);
+  d.item.classList.add('is-placeholder');
+  document.body.classList.add('is-dragging');
+  d.w = r.width; d.vx = 0; d.tilt = 0; d.s = 1; d.started = true;
+  d.raf = requestAnimationFrame(dragTick);
+}
+function dragTick() {
+  const d = drag; if (!d?.started) return;
+  // Cerca del borde de la ventana, la página se desplaza sola
+  const edge = 90; let v = 0;
+  if (d.y < edge) v = -((edge - d.y) / edge) * 16; else if (d.y > innerHeight - edge) v = ((d.y - (innerHeight - edge)) / edge) * 16;
+  if (v) { window.scrollBy(0, v); hitTest(); }
+  d.vx = d.vx * .8 + (d.x - d.px) * .2; d.px = d.x;
+  const max = d.w > 420 ? .6 : 3.5;
+  d.tilt += (Math.max(-max, Math.min(max, d.vx * .5)) - d.tilt) * .18;
+  d.s += (1.035 - d.s) * .2;
+  d.ghost.style.transform = `translate(${d.x - d.ox}px, ${d.y - d.oy}px) rotate(${d.tilt.toFixed(2)}deg) scale(${d.s.toFixed(4)})`;
+  d.raf = requestAnimationFrame(dragTick);
+}
+function hitTest() {
+  const { container, item } = drag, cr = container.getBoundingClientRect();
+  for (const k of container.children) {
+    if (k === item) continue;
+    // Posición de maqueta (sin la animación en curso), para que no tiemble al cruzar
+    const l = cr.left + k.offsetLeft, t = cr.top + k.offsetTop;
+    if (drag.x >= l && drag.x <= l + k.offsetWidth && drag.y >= t && drag.y <= t + k.offsetHeight) {
+      const kids = [...container.children], pi = kids.indexOf(item), ti = kids.indexOf(k);
+      flip(container, () => container.insertBefore(item, ti > pi ? k.nextSibling : k), item);
+      renumber();
+      return;
+    }
+  }
+}
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.started) { if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 5) return; beginDrag(); }
+  hitTest();
+});
+function endDrag() {
+  const d = drag; drag = null;
+  if (!d?.started) return;
+  cancelAnimationFrame(d.raf);
+  eatClick = true; setTimeout(() => { eatClick = false; }, 60);
+  document.body.classList.remove('is-dragging');
+  const r = d.item.getBoundingClientRect();
+  d.ghost.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1), box-shadow .34s';
+  d.ghost.style.transform = `translate(${r.left}px, ${r.top}px) rotate(0deg) scale(1)`;
+  d.ghost.style.boxShadow = 'none';
+  setTimeout(() => {
+    d.ghost.remove(); d.item.classList.remove('is-placeholder');
+    const ids = [...d.container.children].map(n => Number(n.dataset.id)), to = ids.indexOf(Number(d.item.dataset.id));
+    if (to !== d.from) {
+      const prev = pendOrder().map(g => g.id);
+      commitOrder(ids); flash(d.item);
+      orderToast(G.find(g => g.id === Number(d.item.dataset.id)), to, prev);
+    }
+  }, 340);
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+document.addEventListener('click', e => { if (eatClick) { e.preventDefault(); e.stopPropagation(); eatClick = false; } }, true);
+
+/* ── Carruseles de «Por listas»: los mismos del Inicio ──
+   Con ratón se agarran y se arrastran, siguen con inercia al soltar, rebotan con un muelle si tiras más allá del
+   borde y se posan en la portada más cercana. Con el dedo, el desplazamiento nativo con su imán. */
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+const railMax = r => r.scrollWidth - r.clientWidth;
+function syncCar(r) {
+  const prev = document.querySelector(`[data-car="${r.id}"][data-dir="-1"]`); if (!prev) return;
+  prev.parentNode.classList.toggle('is-off', railMax(r) < 4);
+  prev.disabled = r.scrollLeft < 4;
+  document.querySelector(`[data-car="${r.id}"][data-dir="1"]`).disabled = r.scrollLeft >= railMax(r) - 4;
+  document.querySelector(`[data-start="${r.id}"]`).classList.toggle('is-on', r.scrollLeft > r.clientWidth * .6);
+}
+const railStops = r => [...r.children].map(c => Math.min(c.offsetLeft - r.firstElementChild.offsetLeft, railMax(r)));
+const railNearest = (r, x) => railStops(r).reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a, 0);
+const railClamp = (r, x) => Math.max(0, Math.min(railMax(r), x));
+const setPull = (r, v) => { r._pull = v; r.style.setProperty('--pull', `${v.toFixed(2)}px`); };
+function glide(r, to, ms = 520) {
+  cancelAnimationFrame(r._raf);
+  const from = r.scrollLeft, d = to - from, t0 = performance.now();
+  if (reducedMotion || Math.abs(d) < 1) { r.scrollLeft = to; return; }
+  const tick = now => { const t = Math.min(1, (now - t0) / ms); r.scrollLeft = from + d * easeOut(t); if (t < 1) r._raf = requestAnimationFrame(tick); };
+  r._raf = requestAnimationFrame(tick);
+}
+function springBack(r) {
+  let v = 0;
+  const tick = () => { v = (v - r._pull * .14) * .74; setPull(r, r._pull + v); if (Math.abs(r._pull) > .3 || Math.abs(v) > .3) r._raf = requestAnimationFrame(tick); else setPull(r, 0); };
+  r._raf = requestAnimationFrame(tick);
+}
+function coast(r, v) {
+  const target = railNearest(r, railClamp(r, r.scrollLeft - Math.max(-1.4, Math.min(1.4, v * 20 / r.clientWidth)) * r.clientWidth));
+  glide(r, target, Math.max(380, Math.min(900, 300 + Math.abs(target - r.scrollLeft) * .9)));
+}
+const railGo = (r, dir) => glide(r, railNearest(r, railClamp(r, r.scrollLeft + dir * r.clientWidth * .9)), 640);
+const railStart = r => glide(r, 0, Math.min(1100, 520 + r.scrollLeft * .12));
+let RD = null;
+function initRail(r) {
+  r._pull = 0;
+  r.addEventListener('dragstart', e => e.preventDefault());
+  r.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
+    e.preventDefault(); cancelAnimationFrame(r._raf); setPull(r, r._pull);
+    RD = { r, x0: e.clientX, s0: r.scrollLeft, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false };
+  });
+  r.addEventListener('click', e => { if (r._eat) { e.preventDefault(); e.stopPropagation(); r._eat = false; } }, true);
+  r.addEventListener('scroll', () => syncCar(r), { passive: true });
+  syncCar(r);
+}
+window.addEventListener('pointermove', e => {
+  if (!RD) return;
+  const { r } = RD, dx = e.clientX - RD.x0;
+  if (!RD.moved && Math.abs(dx) < 4) return;
+  if (!RD.moved) { RD.moved = true; r.classList.add('is-grabbing'); closeMenu(); }
+  const want = RD.s0 - dx, m = railMax(r), over = want < 0 ? want : want > m ? want - m : 0;
+  r.scrollLeft = Math.max(0, Math.min(m, want));
+  setPull(r, over ? -Math.sign(over) * 140 * (1 - Math.exp(-Math.abs(over) / 220)) : 0);
+  const now = performance.now(), dt = Math.max(1, now - RD.lastT);
+  RD.vel = .7 * ((e.clientX - RD.lastX) / dt) * 16 + .3 * RD.vel;
+  RD.lastX = e.clientX; RD.lastT = now;
+});
+function railUp() {
+  if (!RD) return;
+  const { r, moved, lastT } = RD; let { vel } = RD; RD = null;
+  if (performance.now() - lastT > 80) vel = 0;
+  if (!moved) return;
+  r.classList.remove('is-grabbing');
+  r._eat = true; setTimeout(() => { r._eat = false; }, 60);
+  if (r._pull) springBack(r); else coast(r, vel);
+}
+window.addEventListener('pointerup', railUp);
+window.addEventListener('pointercancel', railUp);
+
+const tb = document.getElementById('theme');
+tb.onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; tb.textContent = r.dataset.theme === 'dark' ? 'Tema claro' : 'Tema oscuro'; };
+render();
+</script>
+</body>
+</html>

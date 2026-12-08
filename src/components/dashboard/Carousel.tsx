@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react'
+import './carousel.css'
 
 /**
  * Carrusel del Inicio. Con ratón se agarra y se arrastra (cursor de mano), sigue con inercia al soltar, cede con un

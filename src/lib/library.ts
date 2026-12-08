@@ -296,13 +296,19 @@ export function verticalCover(appid: number): string {
 }
 
 /** Lista de inicio (📌): la que abre /biblioteca, con su orden, filtros y vista. Se guarda en hubgames_usuarios.library_home. */
-export type LibraryView = 'lista' | 'cuadricula'
+export type LibraryView = 'cuadricula' | 'compacta' | 'lista'
+
+/** Vistas de una lista, en el orden del selector: portadas, compacta y lista. */
+export const LIBRARY_VIEWS: readonly LibraryView[] = ['cuadricula', 'compacta', 'lista']
+
+/** Lo que se guarda como vista de inicio: una de las vistas o, solo en «Todos», «por listas» (un carrusel por lista). */
+export type HomeView = LibraryView | 'listas'
 
 export interface LibraryHome {
     tab: LibraryTab
     sort: SortKey
     filters: LibraryFilters
-    view: LibraryView
+    view: HomeView
 }
 
 export const DEFAULT_HOME: LibraryHome = { tab: 'todos', sort: sortsFor('todos')[0], filters: NO_FILTERS, view: 'lista' }
@@ -322,7 +328,7 @@ export function parseLibraryHome(raw: unknown): LibraryHome | null {
     return {
         tab,
         sort: pick(r.sort, sortsFor(tab), sortsFor(tab)[0]),
-        view: pick(r.view, ['lista', 'cuadricula'] as const, 'lista'),
+        view: r.view === 'listas' ? (tab === 'todos' ? 'listas' : 'cuadricula') : pick(r.view, LIBRARY_VIEWS, 'lista'),
         filters: {
             genre: typeof f.genre === 'string' ? f.genre : null,
             completedYear: nullableNumber(f.completedYear),

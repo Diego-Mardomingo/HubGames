@@ -1,0 +1,302 @@
+/* ── Fichas de listas (Biblioteca e Inicio) ──
+   Todas del mismo tamaño. Cada una lleva el color de su lista (--c, de st-<lista>) como un resplandor suave que sale de
+   la esquina inferior derecha y un velo apenas visible arriba a la izquierda; sin bordes de color. La abierta, más
+   presente. Al pasar por encima, el resplandor crece y el abanico de portadas se abre. */
+
+.list-tiles {
+  container-type: inline-size;
+}
+
+.list-tiles__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-tiles__grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.list-tile {
+  --glow: 30%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 66px;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.15s ease;
+}
+
+:root:not([data-theme='dark']) .list-tile {
+  --glow: 20%;
+}
+
+.list-tile::before,
+.list-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.6s var(--ease-out);
+}
+
+.list-tile::before {
+  background:
+    radial-gradient(95% 150% at 100% 100%, color-mix(in srgb, var(--c) var(--glow), transparent) 0%, transparent 68%),
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--c) 9%, transparent) 0%, transparent 70%);
+  opacity: 0.8;
+  transform-origin: 100% 100%;
+}
+
+/* La abierta: el mismo color, más presente, con un brillo de arriba abajo */
+.list-tile::after {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--c) 22%, transparent) 100%);
+  opacity: 0;
+}
+
+.list-tile:hover::before,
+.list-tile:focus-visible::before {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.list-tile:active {
+  transform: scale(0.98);
+}
+
+.list-tile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.list-tile[aria-current='page'] {
+  background: var(--surface-2);
+}
+
+.list-tile[aria-current='page']::before {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.list-tile[aria-current='page']::after {
+  opacity: 1;
+}
+
+/* Abanico: el primero en el centro y encima; se abre al pasar por encima */
+.list-tile__fan {
+  position: relative;
+  flex: none;
+  width: 47px;
+  height: 46px;
+}
+
+.list-tile__cover {
+  position: absolute;
+  top: 3px;
+  width: 27px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface-2);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.32);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.list-tile__cover:nth-child(1) {
+  left: 1px;
+  transform: rotate(-9deg);
+}
+
+.list-tile__cover:nth-child(2) {
+  left: 11px;
+  z-index: 2;
+}
+
+.list-tile__cover:nth-child(3) {
+  left: 20px;
+  transform: rotate(9deg);
+}
+
+.list-tile:hover .list-tile__cover:nth-child(1) {
+  transform: translateX(-3px) rotate(-15deg);
+}
+
+.list-tile:hover .list-tile__cover:nth-child(2) {
+  transform: translateY(-3px);
+}
+
+.list-tile:hover .list-tile__cover:nth-child(3) {
+  transform: translateX(3px) rotate(15deg);
+}
+
+.list-tile__cover.is-empty {
+  background: transparent;
+  box-shadow: none;
+  outline: 1.5px dashed var(--surface-3);
+  outline-offset: -1.5px;
+}
+
+.list-tile__cover .game-cover--empty > * {
+  display: none;
+}
+
+.list-tile__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.list-tile__label::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.list-tile__label.has-icon::before {
+  display: none;
+}
+
+.list-tile__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-tile__icon {
+  display: inline-flex;
+  color: var(--c);
+}
+
+.list-tile__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.st-favorito .list-tile__icon svg {
+  fill: currentColor;
+}
+
+.list-tile__pin {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+}
+
+.list-tile[aria-current='page'] .list-tile__label {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.list-tile__n {
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-tile__n small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.list-tile.is-over .list-tile__n {
+  color: var(--warning);
+}
+
+/* Si no caben seis con su nombre entero (tableta, o la columna estrecha): cuatro por fila */
+@container (max-width: 1100px) {
+  .list-tiles__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Móvil: dos filas que se deslizan en horizontal */
+@media (max-width: 640px) {
+  .list-tiles__grid {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, 60px);
+    grid-auto-flow: column;
+    grid-auto-columns: 156px;
+    gap: 6px;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 1rem;
+  }
+
+  .list-tiles__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .list-tiles__grid > li {
+    scroll-snap-align: start;
+  }
+
+  .list-tile {
+    height: 60px;
+    gap: 8px;
+    padding: 0 10px 0 8px;
+  }
+
+  .list-tile__fan {
+    width: 40px;
+    height: 40px;
+  }
+
+  .list-tile__cover {
+    width: 22px;
+    height: 33px;
+  }
+
+  .list-tile__cover:nth-child(2) {
+    left: 9px;
+  }
+
+  .list-tile__cover:nth-child(3) {
+    left: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-tile,
+  .list-tile::before,
+  .list-tile::after,
+  .list-tile__cover {
+    transition: none;
+  }
+}

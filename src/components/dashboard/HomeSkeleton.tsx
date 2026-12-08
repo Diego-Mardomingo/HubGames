@@ -27,17 +27,11 @@ export default function HomeSkeleton() {
                             ))}
                         </ol>
                     </div>
-                    <div className="home-lib">
-                        <div className="home-lib__bar">
-                            {[2, 11, 4, 8, 17].map((n, i) => (
-                                <Skeleton key={i} className="home-lib__seg" style={{ '--n': n } as React.CSSProperties} />
-                            ))}
-                        </div>
-                        <ul className="home-lib__keys" aria-hidden>
-                            {[0, 1, 2, 3, 4].map((i) => (
-                                <li key={i} className="home-lib__key">
-                                    <Skeleton shape="text" w="3ch" />
-                                    <Skeleton shape="text" w="8ch" />
+                    <div className="list-tiles home-lib" aria-hidden>
+                        <ul className="list-tiles__grid">
+                            {Array.from({ length: 8 }, (_, i) => (
+                                <li key={i}>
+                                    <Skeleton className="home-lib__skeleton" />
                                 </li>
                             ))}
                         </ul>
