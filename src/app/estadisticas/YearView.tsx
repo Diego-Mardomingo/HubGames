@@ -509,7 +509,7 @@ function PerfectPanel({ v }: { v: YearData }) {
                 <ul className="st-covers">
                     {v.perfect.map((g, i) => (
                         <li key={g.appid}>
-                            <Link href={`/juego/${g.appid}/logros`} title={g.name ?? undefined} aria-label={`Logros de ${g.name ?? `App ${g.appid}`}`}>
+                            <Link href={`/juego/${g.appid}#logros`} title={g.name ?? undefined} aria-label={`Logros de ${g.name ?? `App ${g.appid}`}`}>
                                 <GameCover appid={g.appid} name={g.name} headerImage={g.header_image} variant="header" sizes="160px" />
                                 <span className="st-seal hg-pop-in" style={{ '--i': i } as CSSVars} aria-hidden>
                                     100 %
@@ -537,7 +537,7 @@ function PerfectPanel({ v }: { v: YearData }) {
                                 global_percent: r.global_percent,
                             }}
                             gameName={r.game ?? ''}
-                            context={r.game ? <Link href={`/juego/${r.appid}/logros`}>{r.game}</Link> : undefined}
+                            context={r.game ? <Link href={`/juego/${r.appid}#logros`}>{r.game}</Link> : undefined}
                             index={0}
                         />
                     </ul>

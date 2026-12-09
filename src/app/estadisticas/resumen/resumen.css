@@ -35,7 +35,7 @@
   min-width: 0;
   padding: 1.5rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-xl);
 }
 
@@ -320,7 +320,7 @@
   height: var(--h);
   margin: 0 auto;
   border-radius: 4px 4px 0 0;
-  background: var(--surface-3);
+  background: var(--step-1);
   transform-origin: bottom;
   transition: background-color 0.15s;
 }
@@ -331,7 +331,7 @@
 
 .wr-m:hover .wr-m__bar,
 .wr-m:focus-visible .wr-m__bar {
-  background: color-mix(in srgb, var(--primary) 55%, var(--surface-3));
+  background: color-mix(in srgb, var(--primary) 55%, var(--step-1));
 }
 
 .wr-m.is-peak:hover .wr-m__bar,
@@ -569,7 +569,7 @@
 
 .wr-top li:hover,
 .wr-top li:has(:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .wr-top__pos {
@@ -681,7 +681,6 @@
   padding: 1.25rem 1.5rem 1.25rem 1.25rem;
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--c) 7%, var(--surface));
-  box-shadow: inset 4px 0 0 var(--c);
 }
 
 .wr-rare__icon {
@@ -933,7 +932,7 @@
 
 .wr-done li:hover,
 .wr-done li:has(:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .wr-done__cover {
@@ -992,7 +991,7 @@
   height: auto;
   aspect-ratio: 1200 / 630;
   border-radius: 12px;
-  background: #15171c; /* el fondo de la imagen (siempre oscura) mientras carga */
+  background: #0c0c0c; /* el fondo de la imagen (siempre oscura) mientras carga */
   box-shadow: 0 0 0 1px var(--border);
 }
 
@@ -1048,7 +1047,7 @@
   gap: 0.75rem;
   padding: 3rem 1.5rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-xl);
   text-align: center;
 }
@@ -1249,7 +1248,7 @@
 
 @keyframes wr-top-first {
   0% { opacity: 0; transform: scale(0.92); }
-  60% { opacity: 1; transform: scale(1.02); box-shadow: 0 0 0 3px var(--primary); }
+  60% { opacity: 1; transform: scale(1.02); box-shadow: 0 0 0 2px var(--primary); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 

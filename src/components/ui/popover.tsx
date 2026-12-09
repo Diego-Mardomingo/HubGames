@@ -8,12 +8,13 @@ const PopoverTrigger = PopoverPrimitive.Trigger
 const PopoverContent = React.forwardRef<
     React.ElementRef<typeof PopoverPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = 'center', sideOffset = 8, ...props }, ref) => (
+>(({ className, align = 'center', sideOffset = 8, collisionPadding = 12, ...props }, ref) => (
     <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
             ref={ref}
             align={align}
             sideOffset={sideOffset}
+            collisionPadding={collisionPadding}
             className={cn('hg-popover', className)}
             {...props}
         />

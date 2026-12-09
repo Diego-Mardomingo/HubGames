@@ -30,7 +30,7 @@
 .hi-tiles .hg-tile.is-hoverable:hover,
 .hi-tiles .hg-tile.is-hoverable:focus-visible {
   border-color: transparent;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
   outline: none;
 }
 
@@ -335,7 +335,7 @@
 .hi-month {
   --dot-bg: var(--surface);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
 }
 
@@ -355,7 +355,7 @@
 }
 
 .hi-month__head:has(:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .hi-month__chev {

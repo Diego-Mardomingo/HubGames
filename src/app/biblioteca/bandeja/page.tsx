@@ -561,6 +561,7 @@ export default function BandejaPage() {
                             <label className="tray-check">
                                 <input
                                     type="checkbox"
+                                    className="hg-check"
                                     checked={allShownSelected}
                                     onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((g) => g.appid)))}
                                 />
@@ -643,6 +644,7 @@ export default function BandejaPage() {
                                             <label className="tray-row__select">
                                                 <input
                                                     type="checkbox"
+                                                    className="hg-check"
                                                     checked={isSelected}
                                                     onChange={() => toggle(game.appid)}
                                                     aria-label={`Seleccionar ${name}`}

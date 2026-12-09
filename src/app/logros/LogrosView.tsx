@@ -165,7 +165,7 @@ export default function LogrosView({ data, error }: { data: LogrosData; error: s
 
     const game = (appid: number) => views.byAppid.get(appid)
     const gameName = (appid: number) => game(appid)?.name ?? `App ${appid}`
-    const gameLink = (appid: number) => <Link href={`/juego/${appid}/logros`}>{gameName(appid)}</Link>
+    const gameLink = (appid: number) => <Link href={`/juego/${appid}#logros`}>{gameName(appid)}</Link>
     const withAchievements = data.games.filter((g) => (g.achievements_unlocked ?? 0) > 0).length
     const rarest = views.rarest[0]
     const rarestTier = rarest ? rarityTier(rarest.global_percent) : null
@@ -260,7 +260,7 @@ export default function LogrosView({ data, error }: { data: LogrosData; error: s
                         {lastPerfect ? (
                             <>
                                 el último,{' '}
-                                <Link href={`/juego/${lastPerfect.appid}/logros`}>
+                                <Link href={`/juego/${lastPerfect.appid}#logros`}>
                                     <b>{lastPerfect.name ?? `App ${lastPerfect.appid}`}</b>
                                 </Link>
                                 {lastPerfect.last_unlock_at && ` · ${SHORT.format(new Date(lastPerfect.last_unlock_at))}`}
@@ -354,7 +354,7 @@ export default function LogrosView({ data, error }: { data: LogrosData; error: s
                                             <GameCover appid={g.appid} name={game(g.appid)?.name ?? null} headerImage={game(g.appid)?.header_image ?? null} variant="header" sizes="64px" />
                                         </span>
                                         <span className="lg-top__name">
-                                            <Link href={`/juego/${g.appid}/logros`} title={gameName(g.appid)}>
+                                            <Link href={`/juego/${g.appid}#logros`} title={gameName(g.appid)}>
                                                 {gameName(g.appid)}
                                             </Link>
                                             <span className="hg-bar hg-bar--fill" style={enter(i + 2)} aria-hidden>
@@ -519,7 +519,7 @@ export default function LogrosView({ data, error }: { data: LogrosData; error: s
                     ) : undefined,
                     action: views.closest ? (
                         <Button variant="secondary" size="sm" asChild>
-                            <Link href={`/juego/${views.closest.appid}/logros`}>
+                            <Link href={`/juego/${views.closest.appid}#logros`}>
                                 <Award aria-hidden /> Ver sus logros
                             </Link>
                         </Button>
@@ -539,7 +539,7 @@ export default function LogrosView({ data, error }: { data: LogrosData; error: s
                                     </span>
                                 </span>
                                 <span className="hg-card__body">
-                                    <Link href={`/juego/${g.appid}/logros`} className="hg-card__link" title={g.name ?? undefined} data-row-link>
+                                    <Link href={`/juego/${g.appid}#logros`} className="hg-card__link" title={g.name ?? undefined} data-row-link>
                                         {g.name ?? `App ${g.appid}`}
                                     </Link>
                                     <span className="hg-card__meta lg-perfect-meta">

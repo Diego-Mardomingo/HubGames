@@ -510,8 +510,17 @@ const phaseImageVariants = {
 /** Confeti con la paleta del sistema (acento cobalto, dorado de "legendaria" y neutros), leída del tema activo. */
 function systemConfettiColors(): string[] {
     const css = getComputedStyle(document.documentElement)
-    const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
-    return [read('--primary', '#2453ff'), read('--rar-leg', '#c98a0b'), read('--foreground', '#1b1f27'), read('--surface-3', '#d6dae1')]
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+    // canvas-confetti solo entiende hexadecimal y los tokens van en oklch: se pinta un píxel y se lee en sRGB
+    const read = (name: string, fallback: string) => {
+        const value = css.getPropertyValue(name).trim()
+        if (!ctx || !value) return fallback
+        ctx.fillStyle = fallback
+        ctx.fillStyle = value
+        ctx.fillRect(0, 0, 1, 1)
+        return `#${[...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('')}`
+    }
+    return [read('--primary', '#174ee6'), read('--rar-leg', '#785800'), read('--foreground', '#0f0f0f'), read('--surface-3', '#dcdcdc')]
 }
 
 export default function JudiClient() {

@@ -121,7 +121,7 @@
 /* Tus cifras (Tile con borde, como en JUDI) */
 .rk-tiles .hg-tile {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
 }
 
 .rk-tiles .hg-tile__note {
@@ -240,7 +240,7 @@
   margin-bottom: -1px;
   padding: 14px 12px 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   text-align: center;
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
@@ -248,7 +248,7 @@
 
 .rk-pd__col:not(.is-empty) .rk-pd__card:hover {
   border-color: transparent;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .rk-pd__card .rk-medal {
@@ -310,11 +310,8 @@
   display: grid;
   place-items: center;
   height: var(--h);
-  border: 1px solid var(--border);
-  border-top: 0;
   border-radius: 0 0 var(--radius) var(--radius);
-  background: color-mix(in srgb, var(--medal) 14%, var(--surface));
-  box-shadow: inset 0 3px 0 var(--medal);
+  background: color-mix(in srgb, var(--medal) 16%, var(--surface));
   transform-origin: bottom;
 }
 
@@ -346,7 +343,6 @@
   border: 1px dashed var(--border-hover);
   border-top: 0;
   background: transparent;
-  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--medal) 40%, transparent);
 }
 
 .rk-pd__col.is-empty .rk-pd__step b {
@@ -447,18 +443,9 @@
   min-height: 60px;
   padding: 0.5rem 0.875rem 0.5rem 0.75rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-.rk-row::before {
-  content: '';
-  position: absolute;
-  inset: -1px auto -1px -1px;
-  width: 4px;
-  border-radius: var(--radius) 0 0 var(--radius);
-  background: var(--c);
 }
 
 .rk-row.rk-m1,
@@ -469,7 +456,7 @@
 
 .rk-row:hover {
   border-color: transparent;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .rk-row.is-self {
@@ -571,7 +558,7 @@
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
   opacity: 0;
   pointer-events: none;
   animation: rk-find 1.1s var(--ease-out) var(--find-at, 900ms);

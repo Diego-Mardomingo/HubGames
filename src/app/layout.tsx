@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Golos_Text } from 'next/font/google'
 import '@/styles/globals.css'
 import '@/styles/nav.css'
 import '@/styles/lists.css'
@@ -12,12 +12,12 @@ import { themeScript } from '@/lib/theme'
 import { sidebarScript } from '@/lib/sidebar'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_SHARE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo'
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
+const golos = Golos_Text({ subsets: ['latin'], variable: '--font-golos', display: 'swap' })
 
 export const viewport: Viewport = {
     themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#eef0f3' },
-        { media: '(prefers-color-scheme: dark)', color: '#15171c' },
+        { media: '(prefers-color-scheme: light)', color: '#f6f6f6' },
+        { media: '(prefers-color-scheme: dark)', color: '#0c0c0c' },
     ],
     width: 'device-width',
     initialScale: 1,
@@ -77,7 +77,7 @@ export default function RootLayout({
     children: React.ReactNode
 }) {
     return (
-        <html lang="es" className={jakarta.variable} suppressHydrationWarning>
+        <html lang="es" className={golos.variable} suppressHydrationWarning>
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeScript }} />
                 <script dangerouslySetInnerHTML={{ __html: sidebarScript }} />

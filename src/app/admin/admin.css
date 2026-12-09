@@ -64,7 +64,7 @@
 .ad-tiles .hg-tile {
   position: relative;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 
@@ -75,7 +75,7 @@
 .ad-tiles .hg-tile:hover,
 .ad-tiles .hg-tile:focus-within {
   border-color: transparent;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .ad-tiles .hg-tile__value {
@@ -213,7 +213,7 @@
 .ad-panel {
   min-width: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
 }
 
@@ -349,7 +349,7 @@
   padding: 2.25rem 1rem;
 }
 
-/* ── Filas (tabla densa con cursor de selección y franja del estado) ── */
+/* ── Filas (tabla densa con cursor de selección; tinte suave si hay un fallo) ── */
 .ad-list {
   display: grid;
   gap: 2px;
@@ -377,19 +377,6 @@
   border-radius: var(--radius-sm);
 }
 
-.ad-item--stripe::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  z-index: 2;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--c);
-  pointer-events: none;
-}
-
 .ad-row {
   position: relative;
   display: grid;
@@ -415,7 +402,7 @@ button.ad-row:hover,
 button.ad-row:focus-visible {
   z-index: 1;
   outline: none;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .ad-item.is-open > .ad-row {
@@ -467,8 +454,9 @@ button.ad-row:focus-visible {
   gap: 5px;
   height: 24px;
   padding: 0 9px 0 7px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 999px;
+  background: var(--control);
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -735,9 +723,8 @@ button.ad-row:focus-visible {
   margin: 0;
   overflow: auto;
   padding: 10px 12px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--surface-2);
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
   font-size: 0.75rem;
   line-height: 1.5;
@@ -1062,4 +1049,9 @@ button.ad-row:focus-visible {
   .ad-stack span {
     animation: none;
   }
+}
+
+/* Fila con problemas: se tiñe apenas del color de su aviso (el chip ya dice cuál es) */
+.ad-item--alert:not(.is-open) {
+  background: color-mix(in srgb, var(--c) 5%, transparent);
 }

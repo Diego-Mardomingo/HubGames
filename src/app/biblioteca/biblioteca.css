@@ -408,11 +408,6 @@
   min-width: 0;
 }
 
-/* Sin la franja de color de las filas compartidas: aquí el color va en el punto y en el chip */
-.biblioteca .lib-card::before {
-  display: none;
-}
-
 /* ── Portadas: la carátula vertical, con el progreso de logros en su borde inferior ── */
 .lib-posters {
   display: grid;
@@ -452,7 +447,7 @@
 
 /* Cursor de selección: ratón o teclado */
 .lib-poster:has(:focus-visible) .lib-poster__art {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .lib-poster__bar {
@@ -460,7 +455,7 @@
   inset: auto 0 0;
   z-index: 1;
   height: 4px;
-  background: rgb(10 11 14 / 0.55);
+  background: rgb(0 0 0 / 0.55);
 }
 
 .lib-poster__bar span {
@@ -483,7 +478,7 @@
   height: 24px;
   padding: 0 9px;
   border-radius: 999px;
-  background: rgb(10 11 14 / 0.8);
+  background: rgb(0 0 0 / 0.8);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 650;
@@ -551,7 +546,7 @@
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
-  background: rgb(10 11 14 / 0.78);
+  background: rgb(0 0 0 / 0.78);
   color: #fff;
   font: inherit;
   font-size: 0.75rem;
@@ -561,7 +556,7 @@
 
 .lib-pos.is-next {
   background: #fff;
-  color: #0f1115;
+  color: oklch(0.155 0 0);
 }
 
 button.lib-pos {
@@ -606,12 +601,12 @@ button.lib-pos:focus-visible {
 
 .lib-poster__menu .hg-icon-btn {
   border-radius: 50%;
-  background: rgb(10 11 14 / 0.72);
+  background: rgb(0 0 0 / 0.72);
   color: #fff;
 }
 
 .lib-poster__menu .hg-icon-btn:hover {
-  background: rgb(10 11 14 / 0.92);
+  background: rgb(0 0 0 / 0.92);
 }
 
 .lib-poster__name {
@@ -730,7 +725,7 @@ button.lib-pos:focus-visible {
 }
 
 .lib-compact-item:has(:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .lib-compact__lead {
@@ -856,10 +851,6 @@ button.lib-pos:focus-visible {
   background: var(--surface);
 }
 
-.biblioteca .hg-row.lib-row::before {
-  display: none;
-}
-
 .biblioteca .lib-list .hg-row.lib-row.has-pos {
   grid-template-columns: auto 112px minmax(0, 1fr) minmax(150px, 200px) auto;
 }
@@ -936,7 +927,7 @@ button.lib-pos:focus-visible {
 }
 
 .lib-poster.is-dragging .lib-poster__art {
-  box-shadow: 0 0 0 3px var(--cursor), 0 22px 50px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 2px var(--cursor), 0 22px 50px rgb(0 0 0 / 0.45);
   transform: scale(1.04) rotate(-1.5deg);
 }
 
@@ -1348,7 +1339,7 @@ button.lib-pos:focus-visible {
   gap: 7px;
   width: 300px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--surface);
   transition: opacity 0.25s var(--ease-out);
@@ -1453,15 +1444,6 @@ button.lib-pos:focus-visible {
   cursor: pointer;
 }
 
-.tray-check input,
-.tray-row__select input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
 .tray-hint {
   display: flex;
   flex-wrap: wrap;
@@ -1520,25 +1502,6 @@ button.lib-pos:focus-visible {
   transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out), box-shadow 0.15s ease;
 }
 
-/* Franja con el color del destino: crece al previsualizar y se queda al clasificar */
-.tray-row::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: -1px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--c, transparent);
-  transform: scaleY(0);
-  transition: transform 0.2s var(--ease-out), background-color 0.2s;
-}
-
-.tray-row.is-preview::before,
-.tray-row.is-going::before {
-  transform: scaleY(1);
-}
-
 .hg-row.tray-row.is-selected {
   background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
@@ -1565,7 +1528,7 @@ button.lib-pos:focus-visible {
 }
 
 @keyframes tray-back {
-  from { box-shadow: 0 0 0 3px var(--cursor); }
+  from { box-shadow: 0 0 0 2px var(--cursor); }
 }
 
 .tray-row__select {
@@ -1825,10 +1788,9 @@ button.lib-pos:focus-visible {
 .tray-batch {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--lift);
 }
 
 .tray-toast {
@@ -2032,9 +1994,9 @@ button.lib-pos:focus-visible {
   gap: 10px;
   min-height: 48px;
   padding: 0 10px 0 8px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--control);
   color: var(--foreground);
   font: inherit;
   font-size: 0.875rem;
@@ -2092,7 +2054,7 @@ button.lib-pos:focus-visible {
   justify-items: center;
   gap: 0.6rem;
   padding: 3rem 1.5rem 2.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--surface);
   text-align: center;

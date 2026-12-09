@@ -84,7 +84,6 @@
 
 .price-alert__mode.is-active {
   background: var(--primary-glow);
-  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .price-alert__mode:focus-visible {
@@ -155,9 +154,9 @@
   min-width: 0;
   height: 36px;
   padding: 0 0.65rem;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--control);
   color: var(--foreground);
   font: inherit;
   font-size: 0.875rem;
@@ -165,7 +164,7 @@
 
 .price-alert__input input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 1px var(--primary);
   outline: none;
 }
 
@@ -264,7 +263,7 @@
 
 /* ══ /wishlist ══
    Fila de un pendiente sin comprar: cápsula, nombre (y su lista si está en la Biblioteca), duración, notas y €/h;
-   precio con veredicto y regla; franja con el veredicto (amarillo en mínimo, ámbar si ha estado más barato). */
+   precio con veredicto y regla (amarillo en mínimo, ámbar si ha estado más barato). */
 .wish-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -314,7 +313,8 @@
 }
 
 .hg-seg__count.wl-cnt.hg-tint {
-  background: color-mix(in srgb, var(--c) var(--tint), transparent);
+  /* Sobre --surface y no sobre el carril gris del control, que le quitaría contraste */
+  background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
   color: var(--c);
 }
 
@@ -367,23 +367,6 @@
   min-height: 84px;
   padding: 10px 10px 10px 16px;
   transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
-}
-
-.hg-row.wl-row::before {
-  content: '';
-  position: absolute;
-  inset: -1px auto -1px -1px;
-  width: 4px;
-  border-radius: var(--radius) 0 0 var(--radius);
-  background: var(--stripe, transparent);
-}
-
-.wl-row.v-low {
-  --stripe: var(--deal);
-}
-
-.wl-row.v-sale {
-  --stripe: var(--sc-mid);
 }
 
 .wl-row .hg-row__cover img {
@@ -728,7 +711,7 @@
 }
 
 @keyframes wl-back {
-  from { box-shadow: 0 0 0 3px var(--cursor); }
+  from { box-shadow: 0 0 0 2px var(--cursor); }
 }
 
 /* Vacíos (EmptyState): el icono del filtro toma el color del vacío (neutro, o amarillo sólido en el mínimo) */
@@ -760,7 +743,7 @@
   min-height: 84px;
   padding: 10px 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
 }
 

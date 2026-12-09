@@ -135,7 +135,7 @@ function Row({ id, step }: { id: SampleRow; step: number }) {
 }
 
 /**
- * Biblioteca de ejemplo «en acción»: raíl con contadores por lista y filas con su franja y su chip.
+ * Biblioteca de ejemplo «en acción»: raíl con contadores por lista y filas con su chip.
  * La comparten la portada sin sesión y el login/registro (`AuthShell`); el paso sale de `usePreviewSteps`.
  * `bare`: sin marco ni cabecera (vista previa reducida del móvil).
  */

@@ -5,6 +5,7 @@ import { useReducedMotion } from 'framer-motion'
 import { Calendar, Check, Clock, Flag, Gamepad2, Heart, Infinity as InfinityIcon, Pencil, SkipForward, Star, Trophy } from 'lucide-react'
 import { DialogContent, Dialog, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { DatePicker } from '@/components/ui/date-picker'
 import GameCover from './GameCover'
 import { formatHours } from '@/lib/format'
 import { ratingLabel, ratingTier } from '@/lib/scores'
@@ -595,15 +596,7 @@ function CompleteForm({
                             <label htmlFor={`complete-date-${game.appid}`}>Fecha</label>
                         </div>
                         <div className="complete-date">
-                            <input
-                                id={`complete-date-${game.appid}`}
-                                type="date"
-                                className="hg-input"
-                                required
-                                value={date}
-                                max={today}
-                                onChange={(e) => setDate(e.target.value)}
-                            />
+                            <DatePicker id={`complete-date-${game.appid}`} value={date} max={today} onChange={setDate} />
                             {suggestion && suggestionDate && (
                                 <button
                                     type="button"

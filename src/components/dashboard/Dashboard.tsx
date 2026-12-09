@@ -151,7 +151,7 @@ function PlayingTile({ game, rarest, now }: { game: LibraryGame; rarest: number 
                 ) : (
                     <div>
                         <div className="home-prog__label">
-                            <Link href={`/juego/${game.appid}/logros`} className="home-play__ach">
+                            <Link href={`/juego/${game.appid}#logros`} className="home-play__ach">
                                 <b>{game.achievements_unlocked ?? 0}</b> de {game.achievements_total} logros
                             </Link>
                             {tier && rarest !== undefined && (
@@ -399,7 +399,7 @@ function ActivityItem({ item, index, now }: { item: Activity; index: number; now
             <span className="hg-ach__body">
                 <span className="hg-ach__name">{a.display_name ?? 'Logro'}</span>
                 <span className="hg-ach__game">
-                    <Link href={`/juego/${item.appid}/logros`}>{item.game ?? `App ${item.appid}`}</Link>
+                    <Link href={`/juego/${item.appid}#logros`}>{item.game ?? `App ${item.appid}`}</Link>
                     {' · '}
                     <time dateTime={item.at} title={shortDate(item.at)}>
                         {timeAgo(item.at, now)}

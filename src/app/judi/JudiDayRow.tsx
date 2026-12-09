@@ -147,7 +147,7 @@ function DayDetail({ day, onPlay }: { day: JudiHistoryDay; onPlay: () => void })
 }
 
 /**
- * Un día del historial: franja con su color, fecha, cápsula (o «?» si no lo has terminado: el nombre no se revela),
+ * Un día del historial: fecha, cápsula (o «?» si no lo has terminado: el nombre no se revela),
  * qué pasó, los 6 intentos (`AttemptPips`) y los puntos. Se despliega para ver «Tus intentos». Pulsar la fila abre la
  * partida.
  */

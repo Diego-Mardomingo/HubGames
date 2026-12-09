@@ -15,7 +15,7 @@ import { Spinner } from './spinner'
  */
 const buttonVariants = cva(
     [
-        'hg-button inline-flex items-center justify-center whitespace-nowrap rounded-[var(--radius)] text-sm font-semibold',
+        'hg-button inline-flex items-center justify-center whitespace-nowrap text-sm font-semibold',
         /* Lucide / SVG */
         '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4',
         /* Font Awesome */
@@ -29,9 +29,7 @@ const buttonVariants = cva(
             variant: {
                 default: 'hg-btn--primary',
                 secondary: 'hg-btn--secondary',
-                ghost: 'border border-transparent bg-[transparent] text-[var(--foreground)] shadow-none hover:bg-[var(--surface-2)]',
-                outline:
-                    'border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--foreground)] shadow-none hover:bg-[var(--surface-2)] hover:border-[var(--border-hover)]',
+                ghost: 'border border-transparent bg-[transparent] text-[var(--foreground)] shadow-none hover:bg-[var(--control)]',
                 danger: 'hg-btn--danger',
                 dangerSoft: 'hg-btn--danger-soft',
             },

@@ -1,5 +1,5 @@
 /* ── Tracker: diálogo «Completar juego» (#19) ──
-   Color de Completado (franja, botón, celebración), tu nota con el color de ratingTier, marcas con el suyo.
+   Color de Completado (botón, celebración), tu nota con el color de ratingTier, marcas con el suyo.
    En móvil (≤ 640 px), hoja inferior con el pie fijo. Mockup: docs/mockups/completar.html */
 
 .hg-dialog.complete-dialog {
@@ -11,7 +11,6 @@
   max-width: none;
   padding: 0;
   overflow: hidden;
-  border-top: 3px solid var(--st-completado);
 }
 
 .complete-dialog.is-batch .hg-dialog__close {
@@ -473,9 +472,9 @@
   gap: 7px;
   height: 36px;
   padding: 0 12px 0 10px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--control);
   color: var(--foreground);
   font: inherit;
   font-size: 0.8125rem;
@@ -491,11 +490,10 @@
 }
 
 .complete-mark:hover {
-  border-color: color-mix(in srgb, var(--c) 50%, var(--border));
+  background: var(--control-hover);
 }
 
 .complete-mark[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--c) 45%, var(--border));
   background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
   color: var(--c);
 }
@@ -518,19 +516,15 @@
   gap: 8px;
 }
 
-.complete-date .hg-input {
-  width: 150px;
-}
-
 .complete-sug {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--control);
   color: var(--muted);
   font: inherit;
   font-size: 0.8125rem;
@@ -551,12 +545,11 @@
 }
 
 .complete-sug:hover {
-  border-color: var(--border-hover);
+  background: var(--control-hover);
   color: var(--foreground);
 }
 
 .complete-sug[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
   background: var(--primary-glow);
   color: var(--primary);
 }
@@ -811,8 +804,7 @@
     width: 100%;
     max-height: calc(100dvh - 40px);
     translate: none;
-    border-width: 3px 0 0;
-    border-radius: 18px 18px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 
   .hg-dialog.complete-dialog[data-state='open'] {
@@ -957,7 +949,7 @@
 }
 
 /* ── Panel de sugerencias (#18), en el Inicio · docs/mockups/sugerencias.html ──
-   Agrupado por la lista de destino (Completado verde, Pausado ámbar): franja y botón «sí» con su color, la prueba de por
+   Agrupado por la lista de destino (Completado verde, Pausado ámbar): botón «sí» con su color, la prueba de por
    qué se pregunta con el color de lo que demuestra, ficha que vuela al atajo de la lista y aviso con Deshacer. */
 
 /* El ámbar como texto no llega a 4,5:1 en claro: se oscurece (como en dashboard.css) */
@@ -979,7 +971,7 @@
   min-width: 0;
   padding: 1.1rem 1.25rem 1.25rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   transform-origin: top;
 }
@@ -1111,7 +1103,7 @@
   list-style: none;
 }
 
-/* Fila: franja del color de la lista de destino, cápsula, nombre, prueba con color y contexto */
+/* Fila: cápsula, nombre, prueba con color y contexto */
 .sg-row {
   position: relative;
   display: grid;
@@ -1126,20 +1118,9 @@
   transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.15s;
 }
 
-.sg-row::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: -1px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--c);
-}
-
 .sg-row:hover,
 .sg-row:focus-within {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 /* Saliendo hacia su lista: se tiñe de su color */
@@ -1161,7 +1142,7 @@
 }
 
 @keyframes sg-back {
-  from { box-shadow: 0 0 0 3px var(--cursor); }
+  from { box-shadow: 0 0 0 2px var(--cursor); }
 }
 
 .hg-row__cover.sg-cover {
@@ -1544,10 +1525,9 @@
   gap: 10px;
   max-width: 100%;
   padding: 8px 8px 8px 14px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--lift);
   font-size: 0.8125rem;
   pointer-events: auto;
 }
@@ -1729,7 +1709,7 @@
 .lib-status--completado { color: var(--success); }
 
 /* ── Buscador de juegos de Steam (#20): paleta de comandos con Ctrl + K ──
-   Cada resultado con el lenguaje de la biblioteca: franja y chip de su lista, puntuaciones con color y precio con
+   Cada resultado con el lenguaje de la biblioteca: chip de su lista, puntuaciones con color y precio con
    veredicto. Columnas fijas (precio y acciones) para que todo se alinee entre filas.
    Con `.hg-dialog` delante: si no, `.hg-dialog` de ui.css (misma especificidad, cargado después) impone su ancho de
    36rem, su centrado y su altura. */
@@ -1903,30 +1883,7 @@
   z-index: 0;
   border-radius: var(--radius);
   background: var(--surface-2);
-  box-shadow: 0 0 0 3px var(--cursor);
   pointer-events: none;
-}
-
-/* Franja de la lista a la que pertenece (como .lib-row); crece al mandarlo a Pendientes */
-.game-search__item.has-st::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  left: 4px;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--c);
-  transition: background-color 0.25s var(--ease-out);
-}
-
-.game-search__item.is-new-st::before {
-  animation: hg-search-strip 0.22s var(--ease-out);
-}
-
-@keyframes hg-search-strip {
-  from { transform: scaleY(0); }
 }
 
 /* Resultados que llegan: fundido + 4 px, 20 ms entre filas y solo las 8 primeras */
@@ -2300,8 +2257,7 @@
   .hg-dialog.game-search[data-state='open'],
   .hg-dialog.game-search[data-state='closed'],
   .hg-overlay:has(+ .game-search),
-  .game-search__results--new .game-search__item,
-  .game-search__item.is-new-st::before {
+  .game-search__results--new .game-search__item {
     animation: none;
   }
 

@@ -1,14 +1,14 @@
 'use client'
 
 import { useLayoutEffect } from 'react'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Golos_Text } from 'next/font/google'
 import '@/styles/globals.css'
 import '@/styles/lists.css'
 import { Logo } from '@/components/brand/Logo'
 import ErrorView from '@/components/ErrorView'
 import { getThemePref } from '@/lib/theme'
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
+const golos = Golos_Text({ subsets: ['latin'], variable: '--font-golos', display: 'swap' })
 
 /**
  * Fallo del propio layout raíz (barra lateral, proveedores): sustituye al documento entero, así que trae su `<html>`, sus
@@ -23,7 +23,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
     }, [])
 
     return (
-        <html lang="es" className={jakarta.variable} suppressHydrationWarning>
+        <html lang="es" className={golos.variable} suppressHydrationWarning>
             <head>
                 <title>Algo ha fallado | HubGames</title>
             </head>
