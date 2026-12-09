@@ -7,8 +7,8 @@
 .home {
   --home-gap: 40px;
   --home-ink: var(--foreground);
-  --home-inv-bg: var(--foreground);
-  --home-inv-ink: var(--background);
+  --home-inv-bg: var(--inv-bg);
+  --home-inv-ink: var(--inv-ink);
   display: flex;
   flex-direction: column;
   gap: var(--home-gap);
@@ -268,17 +268,16 @@
 .home-play__body,
 .home-slot__body {
   --foreground: #fff;
-  --muted: rgba(255, 255, 255, 0.76);
-  --rar-ink: 72%;
+  --muted: rgb(255 255 255 / 0.84);
   --home-inv-bg: #fff;
-  --home-inv-ink: #0f1115;
+  --home-inv-ink: oklch(0.155 0 0);
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 12px 12px 10px;
   color: var(--foreground);
-  background: linear-gradient(to bottom, rgba(10, 11, 14, 0.3), rgba(10, 11, 14, 0.72));
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.8));
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
   /* Borde superior difuminado: la imagen se funde con la franja en vez de cortarse */
@@ -369,7 +368,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--primary) 55%, #fff);
+  background: var(--primary);
 }
 
 .home-play__go {
@@ -496,7 +495,7 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: rgba(10, 11, 14, 0.78);
+  background: rgb(0 0 0 / 0.78);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -504,7 +503,7 @@
 
 .home-pos--next {
   background: #fff;
-  color: #0f1115;
+  color: oklch(0.155 0 0);
 }
 
 .home-deal {
@@ -1605,7 +1604,7 @@
   align-items: center;
   height: 26px;
   border-radius: 999px;
-  background: rgba(10, 11, 14, 0.72);
+  background: rgb(0 0 0 / 0.72);
   color: #fff;
   font-size: 12px;
   font-weight: 650;
@@ -1638,7 +1637,7 @@
   right: 10px;
   justify-content: center;
   width: 26px;
-  color: #f783ac;
+  color: oklch(0.79 0.115 358); /* --st-favorito en oscuro: va siempre sobre velo negro */
 }
 
 .home-pick__fav svg {

@@ -135,7 +135,7 @@ function DayGame({ day, entry, ctx }: { day: string; entry: TimelineDay<Achievem
                 <span className="hi-game__cover">
                     <GameCover appid={entry.appid} name={name} headerImage={g?.header_image ?? null} variant="header" sizes="64px" />
                 </span>
-                <Link href={`/juego/${entry.appid}/logros`} className="hi-game__name" title={name}>
+                <Link href={`/juego/${entry.appid}#logros`} className="hi-game__name" title={name}>
                     {name}
                 </Link>
                 {g && <StatusChip status={g.status} />}

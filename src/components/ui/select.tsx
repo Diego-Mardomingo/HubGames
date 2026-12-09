@@ -26,12 +26,14 @@ SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
 const SelectContent = React.forwardRef<
     React.ElementRef<typeof SelectPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
+>(({ className, children, position = 'popper', sideOffset = 6, collisionPadding = 12, ...props }, ref) => (
     <SelectPrimitive.Portal>
         <SelectPrimitive.Content
             ref={ref}
             className={cn('hg-select__content', className)}
             position={position}
+            sideOffset={sideOffset}
+            collisionPadding={collisionPadding}
             {...props}
         >
             <SelectPrimitive.Viewport className="hg-select__viewport">{children}</SelectPrimitive.Viewport>
@@ -49,13 +51,13 @@ const SelectItem = React.forwardRef<
         className={cn('hg-select__item', className)}
         {...props}
     >
-        {/* Columna fija para el check: evita solapamiento con el texto (antes absolute + pl-8) */}
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        {/* Columna fija a la derecha para el check (como en DropdownMenu): los textos quedan alineados esté o no marcada */}
         <span className="hg-select__check" aria-hidden>
             <SelectPrimitive.ItemIndicator>
-                <Check size={14} strokeWidth={2.5} />
+                <Check size={16} strokeWidth={2.5} />
             </SelectPrimitive.ItemIndicator>
         </span>
-        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName

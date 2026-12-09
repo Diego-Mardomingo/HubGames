@@ -482,9 +482,8 @@ function SearchBody({ deals, onNavigate }: { deals: WishlistDeal[]; onNavigate: 
         const err = rowError.get(item.appid)
         const cls = [
             'game-search__item',
-            status && `has-st st-${status}`,
+            status && `st-${status}`,
             t && !t.owned && 'is-unowned',
-            did?.pend && 'is-new-st',
             i === activeIndex && 'is-active',
         ]
             .filter(Boolean)

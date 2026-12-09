@@ -12,92 +12,116 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   Tokens — "Panel de actividad": neutro frío, acento cobalto para
-   acciones y color con significado para listas, notas, precios y rarezas.
+   Tokens: blanco, negro y grises puros (sin tinte) y cobalto como único
+   acento, para selección, foco, enlaces, progreso y datos. El resto del
+   color solo aparece con significado: listas, notas, rarezas y ofertas,
+   todos con la misma luminosidad y croma (L .48 en claro, .79 en oscuro).
+   La elevación va por luminosidad: background < surface < surface-2 < surface-3.
    Claro por defecto; oscuro con [data-theme='dark'] (ver ThemeScript).
    ══════════════════════════════════════════════════════════════════ */
 :root {
-  --background: #eef0f3;
-  --foreground: #1b1f27;
-  --muted: #5d6472;
+  --background: oklch(0.972 0 0);
+  --foreground: oklch(0.17 0 0);
+  --muted: oklch(0.42 0 0);
+  /* Texto de apoyo menos importante que --muted: sigue llegando a 4,5:1 sobre el fondo y las superficies */
+  --faint: oklch(0.47 0 0);
   --surface: #ffffff;
-  --surface-2: #e4e7ec;
-  --surface-3: #d6dae1;
-  --border: #dadde3;
-  --border-hover: #c3c8d1;
+  --surface-2: oklch(0.922 0 0);
+  --surface-3: oklch(0.895 0 0);
+  --border: oklch(0.89 0 0);
+  --border-hover: oklch(0.8 0 0);
 
-  --primary: #2453ff;
-  --primary-hover: #1a43e0;
-  --primary-glow: rgba(36, 83, 255, 0.12);
+  --primary: oklch(0.5 0.235 264);
+  --primary-hover: oklch(0.44 0.22 264);
+  --primary-glow: color-mix(in srgb, var(--primary) 14%, transparent);
   --primary-foreground: #ffffff;
   --ring: var(--primary);
   /* Cursor de selección (hover / teclado) */
   --cursor: var(--primary);
+  /* Títulos de sección que llevan a otra página y datos destacados */
+  --title: var(--primary);
 
-  --danger: #c7243b;
-  --danger-hover: #ad1b31;
-  --danger-glow: rgba(199, 36, 59, 0.1);
+  /* Acción principal: píldora invertida */
+  --inv-bg: oklch(0.17 0 0);
+  --inv-ink: #ffffff;
+
+  /* Relleno de los controles en reposo (botón secundario, selector, campo): se ve igual de bien sobre el fondo que sobre una superficie */
+  --control: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --control-hover: color-mix(in srgb, var(--foreground) 13%, transparent);
+
+  /* Datos: carril de las barras y los tres tramos de duración (historia, extras, completista) */
+  --track: oklch(0.87 0 0);
+  --step-1: oklch(0.57 0 0);
+  --step-2: oklch(0.17 0 0);
+  --step-3: var(--primary);
+
+  --danger: oklch(0.48 0.16 22);
+  --danger-hover: oklch(0.42 0.15 22);
+  --danger-glow: color-mix(in srgb, var(--danger) 10%, transparent);
   --danger-foreground: #ffffff;
-  --success: #1a7743;
-  --success-glow: rgba(26, 119, 67, 0.1);
-  --warning: #8e5e18;
+  --success: oklch(0.48 0.115 155);
+  --success-glow: color-mix(in srgb, var(--success) 10%, transparent);
+  --warning: oklch(0.48 0.115 72);
 
   /* Rarezas de logros (porcentaje global de jugadores) */
-  --rar-comun: #8a8f98;
-  --rar-poco: #2e9e5b;
-  --rar-rara: #2f6fe0;
-  --rar-epica: #8b4fd8;
-  --rar-leg: #c98a0b;
-  /* Rareza usada como texto o icono: en claro se mezcla con --foreground para llegar a 4.5:1 */
-  --rar-ink: 62%;
+  --rar-comun: oklch(0.5 0 0);
+  --rar-poco: oklch(0.48 0.115 155);
+  --rar-rara: oklch(0.5 0.12 235);
+  --rar-epica: oklch(0.48 0.115 298);
+  --rar-leg: oklch(0.48 0.115 84);
+  /* Rareza usada como texto o icono: parte de color frente a --foreground (ya llega a 4,5:1 sin mezclar) */
+  --rar-ink: 100%;
 
   /* Medallas del ranking (oro, plata, bronce): relleno tal cual; como cifra, mezcladas con --medal-ink */
-  --medal-1: #c08a00;
-  --medal-2: #8b95a3;
-  --medal-3: #b0642d;
-  --medal-ink: 62%;
+  --medal-1: oklch(0.66 0.13 85);
+  --medal-2: oklch(0.66 0 0);
+  --medal-3: oklch(0.58 0.11 50);
+  --medal-ink: 55%;
 
   /* Listas de la biblioteca: un color por estado y por marca (texto ≥ 4,5:1; de fondo, al --tint) */
-  --st-bandeja: #5d6472;
-  --st-pendiente: #0b7285;
-  --st-jugando: #2453ff;
-  --st-pausado: #8e5e18;
-  --st-completado: #1a7743;
-  --st-abandonado: #c7243b;
-  --st-descartado: #6b7280;
-  --st-yajugado: #5c5b06;
-  --st-otros: #931f8f;
-  --st-rejugable: #9c3c08;
-  --st-favorito: #c2255c;
-  --st-sinfinal: #6741d9;
+  --st-bandeja: oklch(0.42 0 0);
+  --st-pendiente: oklch(0.48 0.115 210);
+  --st-jugando: var(--primary);
+  --st-pausado: oklch(0.48 0.115 72);
+  --st-completado: oklch(0.48 0.115 155);
+  --st-abandonado: oklch(0.48 0.115 20);
+  --st-descartado: oklch(0.5 0 0);
+  --st-yajugado: oklch(0.48 0.115 112);
+  --st-otros: oklch(0.48 0.115 325);
+  --st-rejugable: oklch(0.48 0.115 48);
+  --st-favorito: oklch(0.48 0.115 358);
+  --st-sinfinal: oklch(0.48 0.115 298);
   /* Texto sobre --st-completado sólido (botón «Completar») */
   --on-done: #ffffff;
   /* Puntuaciones (Metacritic, reseñas, tu nota): de mejor a peor */
-  --sc-top: #1a7743;
-  --sc-good: #4d7c0f;
-  --sc-mid: #8e5e18;
-  --sc-bad: #c7243b;
+  --sc-top: oklch(0.48 0.115 155);
+  --sc-good: oklch(0.48 0.115 128);
+  --sc-mid: oklch(0.48 0.115 72);
+  --sc-bad: oklch(0.48 0.115 20);
   /* Mínimo histórico: amarillo sólido con texto oscuro, lo más llamativo de un precio */
-  --deal: #f5c400;
-  --deal-foreground: #2b2100;
+  --deal: oklch(0.88 0.17 95);
+  --deal-foreground: oklch(0.22 0.04 90);
   /* Opacidad de los fondos tintados (color-mix con --c) */
-  --tint: 12%;
+  --tint: 11%;
   /* Brillo que recorre los esqueletos de carga (.hg-skel): la superficie sobre el hueso gris */
   --skel-hi: color-mix(in srgb, var(--surface) 75%, transparent);
 
-  --shadow-sm: 0 1px 2px rgba(20, 24, 33, 0.06);
-  --shadow-lg: 0 16px 40px -16px rgba(20, 24, 33, 0.22);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-lg: 0 16px 40px -16px oklch(0 0 0 / 0.24);
+  /* Sombra de lo que flota (menús, diálogos, globos) */
+  --lift: 0 18px 48px -16px oklch(0 0 0 / 0.3);
   /* Velo bajo diálogos y paneles */
-  --scrim: rgba(10, 12, 16, 0.55);
+  --scrim: oklch(0 0 0 / 0.5);
 
-  --radius: 10px;
-  --radius-sm: 8px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius: 12px;
+  --radius-sm: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --font-body: var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-golos), system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --nav-h: 60px;
   --side-w: 232px;
@@ -105,66 +129,94 @@
 }
 
 [data-theme='dark'] {
-  --background: #15171c;
-  --foreground: #e8eaee;
-  --muted: #9aa1ae;
-  --surface: #1e2129;
-  --surface-2: #282c36;
-  --surface-3: #323744;
-  --border: #2e323c;
-  --border-hover: #404553;
+  --background: oklch(0.155 0 0);
+  --foreground: oklch(0.97 0 0);
+  --muted: oklch(0.77 0 0);
+  --faint: oklch(0.68 0 0);
+  --surface: oklch(0.208 0 0);
+  --surface-2: oklch(0.265 0 0);
+  --surface-3: oklch(0.3 0 0);
+  --border: oklch(0.27 0 0);
+  --border-hover: oklch(0.38 0 0);
 
-  --primary: #7b9bff;
-  --primary-hover: #95afff;
-  --primary-glow: rgba(123, 155, 255, 0.14);
-  --primary-foreground: #0e1220;
+  --inv-bg: #ffffff;
+  --inv-ink: oklch(0.155 0 0);
 
-  --danger: #f26b7e;
-  --danger-hover: #ff8090;
-  --danger-glow: rgba(242, 107, 126, 0.14);
-  --danger-foreground: #1b0a0d;
-  --success: #4cc97e;
-  --success-glow: rgba(76, 201, 126, 0.14);
-  --warning: #f2b53a;
+  --control: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --control-hover: color-mix(in srgb, var(--foreground) 16%, transparent);
 
-  --rar-comun: #9aa0aa;
-  --rar-poco: #4cc97e;
-  --rar-rara: #5b93ff;
-  --rar-epica: #b07cff;
-  --rar-leg: #f2b53a;
-  --rar-ink: 100%;
+  --track: oklch(0.3 0 0);
+  --step-1: oklch(0.62 0 0);
+  --step-2: oklch(0.97 0 0);
 
-  --medal-1: #f5c542;
-  --medal-2: #c3cad4;
-  --medal-3: #e39a62;
-  --medal-ink: 100%;
-
-  --st-bandeja: #9aa1ae;
-  --st-pendiente: #3bc9db;
-  --st-jugando: #7b9bff;
-  --st-pausado: #f2b53a;
-  --st-completado: #4cc97e;
-  --st-abandonado: #f26b7e;
-  --st-descartado: #8a919e;
-  --st-yajugado: #d2cf5c;
-  --st-otros: #eb84f8;
-  --st-rejugable: #ff9a5c;
-  --st-favorito: #f783ac;
-  --st-sinfinal: #b197fc;
-  --on-done: #0b1f13;
-  --sc-top: #4cc97e;
-  --sc-good: #a9d15b;
-  --sc-mid: #f2b53a;
-  --sc-bad: #f26b7e;
-  --deal: #ffd43b;
-  --deal-foreground: #221a00;
   --tint: 14%;
   --skel-hi: color-mix(in srgb, var(--foreground) 7%, transparent);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 20px 48px -18px rgba(0, 0, 0, 0.6);
-  --scrim: rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-lg: 0 20px 48px -18px oklch(0 0 0 / 0.7);
+  --lift: 0 22px 56px -16px oklch(0 0 0 / 0.85);
+  --scrim: oklch(0 0 0 / 0.68);
   color-scheme: dark;
+}
+
+/* Colores con significado sobre fondo oscuro: en el tema oscuro y también en lo que va encima de una imagen con velo
+   (tira de «Continuar jugando», etiquetas de portada), que es oscuro en los dos temas */
+[data-theme='dark'],
+.home-play__body,
+.home-slot__body,
+.home-pick__st,
+.lib-poster__bar {
+  --primary: oklch(0.72 0.15 264);
+  --primary-hover: oklch(0.78 0.12 264);
+  --primary-glow: color-mix(in srgb, var(--primary) 20%, transparent);
+  --primary-foreground: oklch(0.155 0 0);
+
+  --danger: oklch(0.76 0.125 20);
+  --danger-hover: oklch(0.82 0.1 20);
+  --danger-glow: color-mix(in srgb, var(--danger) 13%, transparent);
+  --danger-foreground: oklch(0.155 0 0);
+  --success: oklch(0.79 0.115 155);
+  --success-glow: color-mix(in srgb, var(--success) 13%, transparent);
+  --warning: oklch(0.79 0.115 72);
+
+  --rar-comun: oklch(0.7 0 0);
+  --rar-poco: oklch(0.79 0.115 155);
+  --rar-rara: oklch(0.79 0.1 235);
+  --rar-epica: oklch(0.79 0.115 298);
+  --rar-leg: oklch(0.79 0.115 84);
+
+  --medal-1: oklch(0.82 0.13 88);
+  --medal-2: oklch(0.82 0 0);
+  --medal-3: oklch(0.72 0.1 52);
+  --medal-ink: 100%;
+
+  --st-bandeja: oklch(0.77 0 0);
+  --st-pendiente: oklch(0.79 0.115 210);
+  --st-jugando: var(--primary);
+  --st-pausado: oklch(0.79 0.115 72);
+  --st-completado: oklch(0.79 0.115 155);
+  --st-abandonado: oklch(0.79 0.115 20);
+  --st-descartado: oklch(0.7 0 0);
+  --st-yajugado: oklch(0.79 0.115 112);
+  --st-otros: oklch(0.79 0.115 325);
+  --st-rejugable: oklch(0.79 0.115 48);
+  --st-favorito: oklch(0.79 0.115 358);
+  --st-sinfinal: oklch(0.79 0.115 298);
+  --on-done: oklch(0.155 0 0);
+  --sc-top: oklch(0.79 0.115 155);
+  --sc-good: oklch(0.79 0.115 128);
+  --sc-mid: oklch(0.79 0.115 72);
+  --sc-bad: oklch(0.79 0.115 20);
+}
+
+/* En oscuro, lo que flota sube un escalón de luminosidad entero: lo de dentro usa los mismos tokens sin saberlo */
+[data-theme='dark'] :is(.hg-popover, .hg-menu, .hg-select__content, .jd-guess__dropdown) {
+  --surface: oklch(0.265 0 0);
+  --surface-2: oklch(0.315 0 0);
+  --surface-3: oklch(0.36 0 0);
+  --border: oklch(0.35 0 0);
+  --border-hover: oklch(0.44 0 0);
+  --faint: oklch(0.72 0 0);
 }
 
 * {
@@ -249,7 +301,6 @@ a {
   gap: 0.5rem 1.5rem;
   color: var(--muted);
   font-size: 0.8125rem;
-  border-top: 1px solid var(--border);
 }
 
 .site-footer__brand {
@@ -361,7 +412,6 @@ a {
 /* Paneles (antes de cristal): superficie plana */
 .glass {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 
@@ -496,8 +546,7 @@ a {
   max-width: 560px;
   padding: 2.5rem 2rem 2rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   text-align: center;
 }
 
@@ -642,9 +691,9 @@ a {
   width: 100%;
   max-width: 400px;
   margin-top: 0.25rem;
-  padding: 8px 8px 8px 12px;
-  border: 1px dashed var(--border-hover);
+  padding: 8px 8px 8px 14px;
   border-radius: var(--radius);
+  background: var(--surface-2);
   text-align: left;
 }
 
@@ -675,18 +724,18 @@ a {
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--control);
   color: var(--foreground);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
-  transition: border-color 0.15s, color 0.2s;
+  transition: background-color 0.15s, color 0.2s;
 }
 
 .hg-status-code__copy:hover {
-  border-color: var(--border-hover);
+  background: var(--control-hover);
 }
 
 .hg-status-code__copy svg {
@@ -696,7 +745,6 @@ a {
 
 .hg-status-code__copy.is-done {
   color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 40%, transparent);
 }
 
 /* Sigue fallando tras reintentar */
@@ -742,8 +790,8 @@ a {
 .hg-status-dev {
   width: 100%;
   max-width: 480px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface-2);
   text-align: left;
   font-size: 0.8125rem;
 }
@@ -831,15 +879,16 @@ a {
   justify-content: center;
   column-gap: 0.5rem;
   height: 40px;
-  padding: 0 1rem;
-  border-radius: var(--radius-sm) !important;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill) !important;
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s !important;
 }
-.hg-button.hg-button--sm { height: 32px; padding: 0 0.75rem; font-size: 0.8125rem; column-gap: 0.375rem; }
+.hg-button:active:not(:disabled) { transform: scale(0.97); }
+.hg-button.hg-button--sm { height: 32px; padding: 0 0.875rem; font-size: 0.8125rem; column-gap: 0.375rem; }
 .hg-button.hg-button--lg { height: 46px; padding: 0 1.375rem; font-size: 0.9375rem; column-gap: 0.625rem; }
 .hg-button.hg-button--icon-only { width: 40px; padding: 0; column-gap: 0; }
 .hg-button svg { width: 1em; height: 1em; flex-shrink: 0; }
@@ -857,8 +906,7 @@ a {
 
 /* Hecho (SaveButton): verde con el check que se dibuja; sólido si es el primario */
 .hg-button.is-done {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
-  background: var(--surface);
+  background: var(--success-glow);
   color: var(--success);
   opacity: 1;
 }
@@ -881,23 +929,23 @@ a {
   }
 }
 
+/* Acción principal: píldora invertida (negra en claro, blanca en oscuro). El cobalto queda para selección, foco, enlaces y datos */
 .hg-btn--primary {
-  color: var(--primary-foreground);
-  background: var(--primary);
+  color: var(--inv-ink);
+  background: var(--inv-bg);
   border: 1px solid transparent;
 }
 .hg-btn--primary:hover {
-  background: var(--primary-hover);
+  background: color-mix(in srgb, var(--inv-bg) 86%, var(--background));
 }
 
 .hg-btn--secondary {
   color: var(--foreground);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--control);
+  border: 1px solid transparent;
 }
 .hg-btn--secondary:hover {
-  background: var(--surface-2);
-  border-color: var(--border-hover);
+  background: var(--control-hover);
 }
 
 .hg-btn--danger {
@@ -956,13 +1004,14 @@ a {
   width: 100%;
   height: 42px;
   padding: 0 0.875rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: var(--control);
   color: var(--foreground);
+  caret-color: var(--primary);
   font-size: 0.9375rem;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 @media (max-width: 768px) {
@@ -975,13 +1024,13 @@ a {
   color: var(--muted);
 }
 
-.hg-input:hover {
-  border-color: var(--border-hover);
+.hg-input:hover:not(:focus, :disabled) {
+  background: var(--control-hover);
 }
 
 .hg-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .field__control .hg-input {
@@ -1041,6 +1090,51 @@ a {
   background: var(--border);
 }
 
+/* Casilla: nativa (conserva teclado, formulario y lector de pantalla) con dibujo propio. También el estado «algunos» (indeterminate) */
+.hg-check {
+  appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--foreground) 48%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.hg-check::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--primary-foreground);
+  clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 37% 68%);
+  transform: scale(0);
+  transition: transform 0.18s var(--ease-out);
+}
+.hg-check:hover {
+  border-color: var(--foreground);
+}
+.hg-check:is(:checked, :indeterminate) {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.hg-check:is(:checked, :indeterminate)::before {
+  transform: none;
+}
+.hg-check:indeterminate::before {
+  clip-path: inset(42% 8% round 1px);
+}
+.hg-check:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .hg-check { appearance: auto; }
+}
+
 /* Interruptor */
 .switch {
   position: relative;
@@ -1049,7 +1143,7 @@ a {
   flex-shrink: 0;
   border-radius: 999px;
   border: 0;
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--foreground) 42%, var(--background));
   transition: background 0.2s;
 }
 /* Área táctil de 44 px alrededor del interruptor */
@@ -1104,11 +1198,8 @@ a {
 .auth {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.25rem;
   min-height: min(640px, calc(100dvh - 160px));
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface);
 }
 
 .auth__brand {
@@ -1116,9 +1207,7 @@ a {
   flex-direction: column;
   gap: 1.5rem;
   min-width: 0;
-  padding: 2.25rem;
-  background: var(--background);
-  border-right: 1px solid var(--border);
+  padding: 2.25rem 0;
   color: var(--foreground);
 }
 
@@ -1245,6 +1334,8 @@ a {
   justify-content: center;
   min-width: 0;
   padding: 2.5rem 2rem;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
 }
 
 .auth__form {
@@ -1421,7 +1512,7 @@ a {
   color: var(--success);
 }
 .field.is-ok .hg-input:not(:focus) {
-  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+  border-color: color-mix(in srgb, var(--success) 60%, transparent);
 }
 
 /* Requisitos justo debajo de la confirmación (sin el hueco entero de la rejilla) */
@@ -1447,17 +1538,17 @@ a {
   height: 30px;
   margin-top: 4px;
   padding: 0 10px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, var(--border));
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   color: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s;
 }
 .auth-msg__act:hover {
-  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 .auth-msg__act svg {
   width: 14px;
@@ -1475,7 +1566,7 @@ a {
 }
 
 .field.is-bad .hg-input:focus {
-  box-shadow: 0 0 0 3px var(--danger-glow);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 
 .field.is-bad .field__icon,
@@ -1580,7 +1671,7 @@ a {
 
 @media (max-width: 1240px) {
   .auth__brand {
-    padding: 1.75rem;
+    padding: 1.75rem 0;
     gap: 1.25rem;
   }
   .auth__preview .pv-win .hg-row {
@@ -1603,7 +1694,6 @@ a {
   .auth {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
-    border-radius: var(--radius-lg);
   }
   .auth__brand { display: none; }
   .auth__form-wrap { padding: 1.25rem; }

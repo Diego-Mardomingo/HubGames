@@ -16,7 +16,7 @@ interface Props {
 }
 
 /**
- * Juego en las vistas de cazador (#26), como una fila de la Biblioteca: franja y chip de su lista, marcas, cápsula,
+ * Juego en las vistas de cazador (#26), como una fila de la Biblioteca: chip de su lista, marcas, cápsula,
  * nombre, datos y progreso de logros con barra que se rellena. Toda la fila abre sus logros.
  */
 export default function GameLine({ game, detail, index }: Props) {
@@ -29,7 +29,7 @@ export default function GameLine({ game, detail, index }: Props) {
                 <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="96px" />
             </span>
             <span className="hg-row__main">
-                <Link href={`/juego/${game.appid}/logros`} className="hg-row__link" title={name} data-row-link>
+                <Link href={`/juego/${game.appid}#logros`} className="hg-row__link" title={name} data-row-link>
                     {name}
                 </Link>
                 <span className="hg-row__meta lib-row__meta">

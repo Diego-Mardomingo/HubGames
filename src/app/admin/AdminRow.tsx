@@ -7,7 +7,7 @@ import type { AdminTone } from '@/lib/admin'
 
 /**
  * Fila de un log con su detalle, que se despliega debajo (altura con `grid-template-rows`, 240 ms; el chevrón gira).
- * La franja de la izquierda lleva el color del estado si no es correcto. Esc cierra la fila que tiene el foco.
+ * El fondo lleva un tinte suave del estado si no es correcto. Esc cierra la fila que tiene el foco.
  */
 export default function AdminRow({
     rowKey,
@@ -29,12 +29,11 @@ export default function AdminRow({
 }) {
     const id = useId()
     const ref = useRef<HTMLLIElement>(null)
-    const stripe = tone === 'dash-ok' || tone === 'neutral' ? '' : ` ad-item--stripe ${tone}`
     return (
         <li
             ref={ref}
             id={`ad-row-${rowKey}`}
-            className={`ad-item${stripe}${open ? ' is-open' : ''}`}
+            className={`ad-item${tone === 'dash-ok' || tone === 'neutral' ? '' : ` ad-item--alert ${tone}`}${open ? ' is-open' : ''}`}
             onKeyDown={(e) => {
                 if (e.key === 'Escape' && open) {
                     e.stopPropagation()

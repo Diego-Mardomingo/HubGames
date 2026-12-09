@@ -58,7 +58,7 @@
 
 .st-tiles .hg-tile {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
 }
 
 .st-neutral {
@@ -508,7 +508,7 @@
 }
 
 .st-lrow:has(a:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .st-lrow__bar span {
@@ -637,7 +637,7 @@ a.st-hbars__name:hover {
 }
 
 .st-done li:has(a:focus-visible) {
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .st-done__main {
@@ -724,7 +724,7 @@ a.st-hbars__name:hover {
 .st-covers a:hover,
 .st-covers a:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .st-covers .game-cover img {

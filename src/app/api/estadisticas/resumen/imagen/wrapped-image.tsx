@@ -10,20 +10,20 @@ import { dayLong, formatRating, type WrappedView } from '@/lib/wrapped'
 const NUMBER = new Intl.NumberFormat('es-ES')
 
 /**
- * Tokens del tema oscuro (globals.css) escritos a mano: Satori no entiende variables CSS. La imagen es siempre oscura
+ * Tokens del tema oscuro (globals.css) escritos a mano en hexadecimal (pasados de oklch a sRGB): Satori no entiende variables CSS ni oklch. La imagen es siempre oscura
  * (destaca en redes y los colores de rareza y nota lucen más). Solo flexbox, como exige ImageResponse.
  */
 const C = {
-    bg: '#15171c',
-    surface: '#1e2129',
-    text: '#e8eaee',
-    muted: '#9aa1ae',
-    primary: '#7b9bff',
-    sinfinal: '#b197fc',
-    done: '#4cc97e',
+    bg: '#0c0c0c',
+    surface: '#181818',
+    text: '#f5f5f5',
+    muted: '#b4b4b4',
+    primary: '#74a1ff',
+    sinfinal: '#c3aafb',
+    done: '#7ad19a',
 }
-const SCORE: Record<ScoreTier, string> = { top: '#4cc97e', good: '#a9d15b', mid: '#f2b53a', bad: '#f26b7e' }
-const RARITY: Record<RarityTier, string> = { comun: '#9aa0aa', poco: '#4cc97e', rara: '#5b93ff', epica: '#b07cff', leg: '#f2b53a' }
+const SCORE: Record<ScoreTier, string> = { top: '#7ad19a', good: '#a5c977', mid: '#e8ae63', bad: '#fc9c9c' }
+const RARITY: Record<RarityTier, string> = { comun: '#9e9e9e', poco: '#7ad19a', rara: '#77c5f2', epica: '#c3aafb', leg: '#ddb45e' }
 
 /** Tinte (fondo al ~14 %) de un color escrito, como .hg-tint en oscuro. */
 function tint(hex: string, alpha = 0.14): string {
@@ -37,7 +37,7 @@ function clip(text: string, max: number): string {
 
 /** Iconos de lucide (los mismos de la web) como SVG en línea. */
 const ICONS = {
-    award: ['M15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526'],
+    award: ['m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526'],
     flag: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22V15'],
     check: ['M20 6 9 17l-5-5'],
     flame: [
@@ -79,14 +79,15 @@ function Stat({ icon, color, label, value }: { icon: keyof typeof ICONS; color: 
     )
 }
 
-// Plus Jakarta Sans (OFL, src/assets/fonts/plus-jakarta-sans) en los tres pesos que usa la imagen; se lee una vez por instancia.
-const FONT_DIR = join(process.cwd(), 'src/assets/fonts/plus-jakarta-sans')
+// Golos Text (OFL, src/assets/fonts/golos-text) en los tres pesos que usa la imagen; se lee una vez por instancia.
+// Archivos estáticos de github.com/googlefonts/golos-text: Satori no admite fuentes variables.
+const FONT_DIR = join(process.cwd(), 'src/assets/fonts/golos-text')
 const fonts = Promise.all(
     ([
-        ['PlusJakartaSans-Regular.ttf', 400],
-        ['PlusJakartaSans-Bold.ttf', 700],
-        ['PlusJakartaSans-ExtraBold.ttf', 800],
-    ] as const).map(async ([file, weight]) => ({ name: 'Plus Jakarta Sans', data: await readFile(join(FONT_DIR, file)), weight, style: 'normal' as const })),
+        ['GolosText-Regular.ttf', 400],
+        ['GolosText-Bold.ttf', 700],
+        ['GolosText-ExtraBold.ttf', 800],
+    ] as const).map(async ([file, weight]) => ({ name: 'Golos Text', data: await readFile(join(FONT_DIR, file)), weight, style: 'normal' as const })),
 )
 
 /** Imagen de 1200×630 del resumen de un año, siempre en oscuro. */
@@ -112,7 +113,7 @@ export async function wrappedImage(w: WrappedView, headers?: Record<string, stri
                     padding: '52px 56px',
                     background: C.bg,
                     color: C.text,
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Golos Text',
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -165,10 +166,9 @@ export async function wrappedImage(w: WrappedView, headers?: Record<string, stri
                                         display: 'flex',
                                         gap: 14,
                                         alignItems: 'center',
-                                        padding: '12px 14px 12px 12px',
+                                        padding: 12,
                                         borderRadius: 14,
                                         background: C.surface,
-                                        borderLeft: `5px solid ${rc}`,
                                     }}
                                 >
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: 12, background: tint(rc) }}>

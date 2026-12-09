@@ -32,7 +32,7 @@
   gap: 1.25rem 1.5rem;
   padding: 1.25rem 1.5rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-xl);
 }
 
@@ -67,7 +67,7 @@
 }
 
 @keyframes pf-ring {
-  from { box-shadow: 0 0 0 3px var(--surface), 0 0 0 3px var(--primary); }
+  from { box-shadow: 0 0 0 3px var(--surface), 0 0 0 2px var(--primary); }
 }
 
 .pf-who {
@@ -121,8 +121,7 @@
   padding: 0.75rem 0.875rem;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--c) var(--tint), transparent);
-  box-shadow: inset 3px 0 0 var(--c);
-  transition: background-color 0.25s, box-shadow 0.25s;
+  transition: background-color 0.25s;
 }
 
 .pf-steamid.neutral {
@@ -221,7 +220,7 @@
 .pf-panel {
   min-width: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
 }
 
@@ -238,19 +237,6 @@
 
 .pf-sec__head {
   padding: 1rem 1.25rem 0.25rem;
-}
-
-.pf-steam {
-  box-shadow: inset 3px 0 0 var(--c, transparent);
-  transition: box-shadow 0.25s;
-}
-
-.pf-steam.neutral {
-  box-shadow: none;
-}
-
-.pf-exit {
-  box-shadow: inset 3px 0 0 var(--danger);
 }
 
 .pf-row {
@@ -488,7 +474,6 @@
   align-items: center;
   gap: 0.75rem 1.5rem;
   padding: 0.5rem 0 0.5rem 0.875rem;
-  border-left: 2px solid var(--border);
   transition: opacity 0.2s;
 }
 
@@ -521,8 +506,8 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
+  background: var(--surface-2);
   animation: hg-enter 0.25s var(--ease-out);
 }
 
@@ -602,19 +587,18 @@
   gap: 0.625rem;
   min-height: 56px;
   padding: 0.5rem 0.75rem 0.5rem 0.5rem;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--control);
   color: var(--foreground);
   text-decoration: none;
-  transition: box-shadow 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
 .pf-dl:hover,
 .pf-dl:focus-visible {
   border-color: transparent;
   outline: none;
-  box-shadow: 0 0 0 3px var(--cursor);
+  box-shadow: 0 0 0 2px var(--cursor);
 }
 
 .pf-dl__icon {
@@ -944,14 +928,13 @@
 /* Tu fila: cursor cobalto y un destello breve para encontrarte */
 .pf-top__row.is-self {
   background: var(--primary-glow);
-  box-shadow: inset 3px 0 0 var(--cursor);
   animation: pf-self 0.9s var(--ease-out) 0.5s backwards;
 }
 
 @keyframes pf-self {
-  0% { box-shadow: inset 3px 0 0 var(--cursor), 0 0 0 0 var(--cursor); }
-  35% { box-shadow: inset 3px 0 0 var(--cursor), 0 0 0 3px var(--cursor); }
-  100% { box-shadow: inset 3px 0 0 var(--cursor), 0 0 0 3px transparent; }
+  0% { box-shadow: 0 0 0 0 var(--cursor); }
+  35% { box-shadow: 0 0 0 2px var(--cursor); }
+  100% { box-shadow: 0 0 0 3px transparent; }
 }
 
 .pf-top__gap {
@@ -1040,8 +1023,7 @@
 }
 
 .pf-toast {
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--lift);
 }
 
 .pf-toast.alert--error {

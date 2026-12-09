@@ -17,7 +17,6 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.25rem 0.75rem 1rem;
-  border-right: 1px solid var(--border);
   background: var(--background);
   overflow-x: hidden;
   overflow-y: auto;
@@ -114,14 +113,13 @@
   background: transparent;
 }
 
-/* Elemento activo: superficie + barra de acento (el "cursor" de la navegación). Se desliza entre enlaces (layoutId). */
+/* Elemento activo: un escalón más de luminosidad; el icono va en cobalto. Se desliza entre enlaces (layoutId). */
 .nav-link__pill {
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: inset 3px 0 0 var(--cursor), var(--shadow-sm);
+  background: var(--surface-3);
 }
 
 .nav-link__label {
@@ -225,20 +223,20 @@
   align-items: center;
   gap: 0.5rem;
   height: 38px;
-  padding: 0 0.5rem 0 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 0 0.5rem 0 0.875rem;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--control);
   color: var(--muted);
   font-size: 0.875rem;
   white-space: nowrap;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, background-color 0.15s;
 }
 
 .nav-search:hover,
 .nav-search:focus-visible {
   color: var(--foreground);
-  border-color: var(--border-hover);
+  background: var(--control-hover);
 }
 
 .nav-search > svg {
@@ -254,7 +252,7 @@
   white-space: nowrap;
   padding: 1px 6px;
   border-radius: 5px;
-  background: var(--surface-2);
+  background: var(--control);
   font-family: inherit;
   font-size: 0.6875rem;
 }
@@ -313,7 +311,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
 }
 
@@ -322,7 +320,7 @@
   place-items: center;
   height: 30px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   transition: color 0.15s, background 0.15s;
@@ -335,7 +333,6 @@
 .theme-toggle button[aria-checked='true'] {
   background: var(--surface);
   color: var(--foreground);
-  box-shadow: var(--shadow-sm);
 }
 
 .theme-toggle-btn {
@@ -450,9 +447,9 @@
   gap: 0.5rem;
   height: 40px;
   padding: 0 1rem;
-  border-radius: var(--radius-sm);
-  color: var(--primary-foreground);
-  background: var(--primary);
+  border-radius: var(--radius-pill);
+  color: var(--inv-ink);
+  background: var(--inv-bg);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
@@ -460,7 +457,7 @@
 }
 
 .nav-cta:hover {
-  background: var(--primary-hover);
+  background: color-mix(in srgb, var(--inv-bg) 86%, var(--background));
 }
 
 /* ── Barra plegada (72 px): solo iconos ────────────────────────── */
@@ -607,7 +604,6 @@
     height: 44px;
     justify-content: center;
     padding: 0;
-    border: 0;
     background: transparent;
   }
 

@@ -15,9 +15,9 @@ const nextConfig = {
             },
         ]
     },
-    // Plus Jakarta Sans para la imagen del resumen anual (ImageResponse la lee del disco con readFile)
+    // Golos Text para la imagen del resumen anual (ImageResponse la lee del disco con readFile)
     outputFileTracingIncludes: {
-        '/api/estadisticas/resumen/imagen': ['./src/assets/fonts/plus-jakarta-sans/*.ttf'],
+        '/api/estadisticas/resumen/imagen': ['./src/assets/fonts/golos-text/*.ttf'],
     },
     images: {
         // Portadas del CDN de Steam (#21). Pocos anchos y caché larga: Vercel Hobby cuenta cada transformación.

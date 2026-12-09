@@ -8,9 +8,8 @@
   min-width: 0;
   padding: 1rem;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--lift);
   pointer-events: none;
   user-select: none;
 }
@@ -57,7 +56,6 @@
 }
 
 .pv-win .hg-row:hover {
-  border-color: var(--border);
   box-shadow: none;
 }
 
