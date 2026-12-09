@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Achievement } from './achievements'
-import { DIFFICULTY_TIERS, filterAchievements, lastUnlock, matchesRarity, rarityColumns, stateCounts } from './game-achievements'
+import { DIFFICULTY_TIERS, achievementsIn, easiestMissing, lastUnlock, matchesRarity, orderForShow, rarityColumns, showCounts, type AchievementView } from './game-achievements'
 
 let nextId = 1
 
@@ -41,37 +41,62 @@ describe('matchesRarity', () => {
     })
 })
 
-describe('stateCounts', () => {
-    it('sin rareza cuenta cada estado sobre todo el juego', () => {
-        assert.deepEqual(stateCounts(GAME, null), { todos: 5, bloqueados: 2, desbloqueados: 3, ocultos: 1 })
+describe('showCounts', () => {
+    it('sin rareza cuenta cada pestaña sobre todo el juego', () => {
+        assert.deepEqual(showCounts(GAME, null), { faltan: 2, conseguidos: 3, todos: 5 })
     })
-    it('con rareza, cada estado cuenta solo dentro de esa rareza', () => {
-        assert.deepEqual(stateCounts(GAME, 'comun'), { todos: 2, bloqueados: 1, desbloqueados: 1, ocultos: 0 })
-        assert.deepEqual(stateCounts(GAME, 'epica'), { todos: 1, bloqueados: 1, desbloqueados: 0, ocultos: 1 })
-    })
-    it('una rareza sin logros da todo a cero', () => {
-        assert.deepEqual(stateCounts(GAME, 'rara'), { todos: 0, bloqueados: 0, desbloqueados: 0, ocultos: 0 })
+    it('con rareza, cada pestaña cuenta solo dentro de esa rareza', () => {
+        assert.deepEqual(showCounts(GAME, 'comun'), { faltan: 1, conseguidos: 1, todos: 2 })
+        assert.deepEqual(showCounts(GAME, 'rara'), { faltan: 0, conseguidos: 0, todos: 0 })
     })
 })
 
-describe('filterAchievements', () => {
-    const names = (list: Achievement[]) => list.map((a) => a.display_name)
-    it('combina estado y rareza', () => {
-        assert.deepEqual(names(filterAchievements(GAME, 'desbloqueados', 'comun', 'nombre')), ['Bravo'])
-        assert.deepEqual(names(filterAchievements(GAME, 'bloqueados', null, 'nombre')), ['Alfa', 'Charlie'])
+describe('achievementsIn', () => {
+    const ALL: AchievementView = { show: 'todos', rarity: null, query: '', order: 'nombre' }
+    const names = (view: Partial<AchievementView>, list = GAME) => achievementsIn(list, { ...ALL, ...view }).map((a) => a.display_name)
+    it('combina pestaña y rareza', () => {
+        assert.deepEqual(names({ show: 'conseguidos', rarity: 'comun' }), ['Bravo'])
+        assert.deepEqual(names({ show: 'faltan' }), ['Alfa', 'Charlie'])
+        assert.deepEqual(names({ show: 'faltan', rarity: 'leg' }), [])
     })
-    it('ordena por rareza (sin dato al final), recientes o nombre', () => {
-        assert.deepEqual(names(filterAchievements(GAME, 'todos', null, 'rareza')), ['Delta', 'Charlie', 'Alfa', 'Bravo', 'Eco'])
-        assert.deepEqual(names(filterAchievements(GAME, 'todos', null, 'fecha')), ['Delta', 'Bravo', 'Eco', 'Alfa', 'Charlie'])
-        assert.deepEqual(names(filterAchievements(GAME, 'todos', null, 'nombre')), ['Alfa', 'Bravo', 'Charlie', 'Delta', 'Eco'])
+    it('ordena por fáciles, raros (sin dato al final en los dos), recientes o nombre', () => {
+        assert.deepEqual(names({ order: 'facil' }), ['Bravo', 'Alfa', 'Charlie', 'Delta', 'Eco'])
+        assert.deepEqual(names({ order: 'raro' }), ['Delta', 'Charlie', 'Alfa', 'Bravo', 'Eco'])
+        assert.deepEqual(names({ order: 'fecha' }), ['Delta', 'Bravo', 'Eco', 'Alfa', 'Charlie'])
+        assert.deepEqual(names({}), ['Alfa', 'Bravo', 'Charlie', 'Delta', 'Eco'])
     })
-    it('una combinación sin resultados da una lista vacía', () => {
-        assert.deepEqual(filterAchievements(GAME, 'ocultos', 'leg', 'rareza'), [])
+    it('ordena por nombre en español', () => {
+        const list = ['Ñandú', 'Nube', 'Árbol'].map((display_name) => ach({ display_name }))
+        assert.deepEqual(names({}, list), ['Árbol', 'Nube', 'Ñandú'])
+    })
+    it('busca sin tildes ni mayúsculas en nombre y descripción', () => {
+        const list = [ach({ display_name: 'Fenómenos', description: 'Mata a 10' }), ach({ display_name: 'Otro' })]
+        assert.deepEqual(names({ query: ' FENOMENOS ' }, list), ['Fenómenos'])
+        assert.deepEqual(names({ query: 'mata' }, list), ['Fenómenos'])
+    })
+    it('buscar no destapa los ocultos que te faltan', () => {
+        assert.deepEqual(names({ query: 'charlie' }), [])
+        assert.deepEqual(names({ query: 'charlie' }, [{ ...epicaOculta, achieved: true }]), ['Charlie'])
     })
     it('no modifica la lista original', () => {
         const copy = [...GAME]
-        filterAchievements(GAME, 'todos', null, 'nombre')
+        names({})
         assert.deepEqual(GAME, copy)
+    })
+})
+
+describe('easiestMissing', () => {
+    it('los que te faltan, del más común al más raro', () => {
+        assert.deepEqual(easiestMissing(GAME, 3), [comunNo, epicaOculta])
+        assert.deepEqual(easiestMissing(GAME, 1), [comunNo])
+    })
+})
+
+describe('orderForShow', () => {
+    it('los conseguidos van por fecha y al salir de ellos se deja', () => {
+        assert.equal(orderForShow('conseguidos', 'raro'), 'fecha')
+        assert.equal(orderForShow('faltan', 'fecha'), 'facil')
+        assert.equal(orderForShow('todos', 'raro'), 'raro')
     })
 })
 

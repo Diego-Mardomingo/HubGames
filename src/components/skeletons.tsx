@@ -56,25 +56,6 @@ export function RowSkeleton({ className, end = true, i = 0 }: { className?: stri
     )
 }
 
-/** Logro (`.hg-ach`): icono, nombre, juego y porcentaje. */
-export function AchievementSkeleton({ i = 0 }: { i?: number }) {
-    const widths = ['62%', '48%', '70%', '55%', '40%']
-    return (
-        <li className="hg-ach" aria-hidden>
-            <Skeleton className="hg-ach__icon" />
-            <span className="hg-row__main">
-                <span className="hg-ach__name">
-                    <Skeleton shape="text" w={widths[i % widths.length]} />
-                </span>
-                <span className="hg-row__meta">
-                    <Skeleton shape="text" w="12ch" />
-                </span>
-            </span>
-            <Skeleton shape="text" w="5ch" />
-        </li>
-    )
-}
-
 /** Cabecera de sección del Inicio (`.dash-sec__head`, también en perfil, logros, ranking…): título real, icono en hueso. */
 export function SectionHeadSkeleton({ title }: { title: string }) {
     return (

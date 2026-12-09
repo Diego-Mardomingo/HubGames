@@ -1,65 +1,150 @@
-import { ArrowLeft } from 'lucide-react'
 import { Skeleton, SkeletonZone } from '@/components/ui/skeleton'
-import { TileSkeleton } from '@/components/skeletons'
 import '@/styles/lists.css'
+import '@/components/dashboard/carousel.css'
 import './juego.css'
+import './logros.css'
 
-/** Panel «Tus datos» mientras se carga tu fila: selector de estado, marcas y los cuatro tiles. */
-export function GamePanelSkeleton() {
+const PILL = { borderRadius: 999 }
+const BAR = { borderRadius: 99 }
+
+/** Las acciones mientras llega lo tuyo: en móvil, dos grandes y tres pequeñas, como las de verdad. */
+export function ActionsSkeleton() {
     return (
-        <section className="juego-panel glass" aria-busy="true" aria-label="Cargando tus datos">
-            <div className="juego-panel__top">
-                <Skeleton className="juego-status" h={80} />
-                <div className="juego-marks">
-                    <Skeleton w={112} h={42} style={{ borderRadius: 'var(--radius)' }} />
-                    <Skeleton w={112} h={42} style={{ borderRadius: 'var(--radius)' }} />
-                </div>
+        <div className="ficha-acts" role="status" aria-busy="true" aria-label="Cargando tus datos">
+            {[98, 128, 130, 116, 114].map((w, i) => (
+                <Skeleton key={i} className={`ficha-acts__skel${i < 2 ? ' is-main' : ''}`} w={w} style={PILL} />
+            ))}
+        </div>
+    )
+}
+
+/** «52 h 20 min jugadas» y los tres tramos. */
+export function HoursSkeleton() {
+    return (
+        <section id="partida" className="ficha-sec" aria-hidden>
+            <div className="ficha-sec__head">
+                <h2>
+                    <Skeleton shape="text" w="11ch" />
+                </h2>
             </div>
-            <dl className="hg-tiles">
-                <TileSkeleton label="Horas" />
-                <TileSkeleton label="Última partida" />
-                <TileSkeleton label="Tu nota" />
-                <TileSkeleton label="Logros" />
-            </dl>
+            <div className="ficha-legs ficha-legs--goal">
+                {[0, 1, 2].map((i) => (
+                    <div key={i} className="ficha-leg">
+                        <Skeleton h={8} w="100%" style={BAR} />
+                        <span className="ficha-leg__top">
+                            <span>
+                                <Skeleton shape="text" w="8ch" />
+                            </span>
+                            <b>
+                                <Skeleton shape="text" w="4ch" />
+                            </b>
+                        </span>
+                        <span className="ficha-leg__sub">
+                            <Skeleton shape="text" w="11ch" />
+                        </span>
+                    </div>
+                ))}
+            </div>
+            <p className="ficha-foot">
+                <Skeleton shape="text" w="28ch" /> <Skeleton shape="text" w="20ch" />
+            </p>
         </section>
     )
 }
 
-/** Esqueleto de la ficha (`loading.tsx`): imagen grande, título, datos en pastillas y el panel. */
+/** Cuántos logros, las cinco rarezas y tres logros. */
+export function AchievementsSkeleton() {
+    return (
+        <section id="logros" className="ficha-sec" aria-hidden>
+            <div className="ficha-sec__head">
+                <h2>
+                    <Skeleton shape="text" w="9ch" />
+                </h2>
+            </div>
+            <div className="ficha-pair">
+                <div>
+                    <h3>Por rareza</h3>
+                    <div className="ficha-tiers">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <div key={i} className="ficha-tiers__skel">
+                                <Skeleton shape="text" w="9ch" />
+                                <Skeleton h={6} w="100%" style={BAR} />
+                                <Skeleton shape="text" w="5ch" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <h3>Los más fáciles</h3>
+                    <ul className="ficha-achs">
+                        {['62%', '48%', '56%'].map((w) => (
+                            <li key={w} className="ficha-ach">
+                                <div className="ficha-ach__skel">
+                                    <Skeleton w={34} h={34} style={{ borderRadius: 7 }} />
+                                    <span className="ficha-ach__text">
+                                        <b>
+                                            <Skeleton shape="text" w={w} />
+                                        </b>
+                                        <span>
+                                            <Skeleton shape="text" w="75%" />
+                                        </span>
+                                    </span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+        </section>
+    )
+}
+
+/** Esqueleto de la ficha entera (`loading.tsx`): la misma cabecera sin la portada, las dos mitades y el carrusel. */
 export default function GameSkeleton() {
     return (
         <SkeletonZone label="Cargando el juego">
-            <div className="juego">
-                <span className="juego__back">
-                    <ArrowLeft size={14} aria-hidden /> Biblioteca
-                </span>
-                <header className="juego__head">
-                    <Skeleton className="juego__hero" style={{ borderRadius: 'var(--radius-lg)' }} />
-                    <div className="juego__heading">
-                        <div className="juego__title-row">
-                            <div className="juego__title">
-                                <div className="page-title">
-                                    <Skeleton shape="text" w="12ch" />
-                                </div>
-                                <p className="juego__studios">
-                                    <Skeleton shape="text" w="18ch" />
-                                </p>
+            <div className="ficha">
+                <div className="ficha-canvas">
+                    <Skeleton className="ficha-back__skel" w={112} style={PILL} />
+                    <div className="ficha-hero">
+                        <div>
+                            {/* Sin nombre no es el título de verdad: un div, para no sumar un h1 vacío al HTML */}
+                            <div className="ficha-title">
+                                <Skeleton shape="text" w="min(9ch, 100%)" />
                             </div>
-                            <div className="juego__actions">
-                                <Skeleton w={110} h={40} style={{ borderRadius: 'var(--radius-sm)' }} />
-                                <Skeleton w={130} h={40} style={{ borderRadius: 'var(--radius-sm)' }} />
+                            <p className="ficha-facts">
+                                <span>
+                                    <Skeleton shape="text" w="17ch" />
+                                </span>
+                                <span>
+                                    <Skeleton shape="text" w="25ch" />
+                                </span>
+                            </p>
+                            <div className="ficha-scores">
+                                {[0, 1].map((i) => (
+                                    <Skeleton key={i} className="ficha-scores__skel" w={150} style={{ borderRadius: 12 }} />
+                                ))}
                             </div>
+                            <ActionsSkeleton />
                         </div>
-                        <ul className="juego__facts" aria-hidden>
-                            {[96, 150, 132, 118].map((w, i) => (
-                                <li key={i}>
-                                    <Skeleton w={w} h={36} style={{ borderRadius: 'var(--radius)' }} />
-                                </li>
-                            ))}
-                        </ul>
                     </div>
-                </header>
-                <GamePanelSkeleton />
+                    <div className="ficha-duo">
+                        <HoursSkeleton />
+                        <AchievementsSkeleton />
+                    </div>
+                    <section className="ficha-sec" aria-hidden>
+                        <div className="home-head">
+                            <h2>
+                                <Skeleton shape="text" w="9ch" />
+                            </h2>
+                        </div>
+                        <div className="ficha-rail ficha-rail--skel">
+                            {[0, 1, 2, 3].map((i) => (
+                                <Skeleton key={i} className="ficha-shot" />
+                            ))}
+                        </div>
+                    </section>
+                </div>
             </div>
         </SkeletonZone>
     )

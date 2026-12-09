@@ -6,12 +6,6 @@ import { achievementPercent, gameDuration } from './library'
 export const GAME_GOALS = ['historia', 'extras', 'completo'] as const
 export type GameGoal = (typeof GAME_GOALS)[number]
 
-export const GOAL_LABELS: Record<GameGoal, string> = {
-    historia: 'Historia',
-    extras: 'Historia + extras',
-    completo: '100 %',
-}
-
 export function parseGoal(goal: string | null | undefined): GameGoal {
     return GAME_GOALS.includes(goal as GameGoal) ? (goal as GameGoal) : 'historia'
 }

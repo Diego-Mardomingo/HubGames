@@ -1,1205 +1,1552 @@
-/* ── Ficha de juego (#22): la única página con la imagen del juego en grande ── */
+/* Ficha de un juego (docs/mockups/ficha-refract.html). Los logros, en logros.css. */
 
-.juego {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding-bottom: 5rem;
+/* ── Lienzo ── La ficha ocupa todo el ancho; solo se frena en monitores enormes */
+#main-content:has(.ficha) {
+  width: 100%;
+  padding: 0;
 }
 
-.juego__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  justify-self: start;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-decoration: none;
+#main-content:has(.ficha) + .site-footer {
+  width: 100%;
+  max-width: 2100px;
+  margin: 0;
+  padding-inline: clamp(24px, 2.4vw, 48px);
 }
 
-.juego__back:hover {
-  color: var(--foreground);
+html:has(.ficha) {
+  scroll-padding-top: 88px;
 }
 
-/* Cabecera: imagen arriba, título debajo (sin texto sobre la imagen, sin velos). */
-.juego__head {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: -0.75rem;
-}
-
-.juego__hero {
+.ficha {
+  --art: clamp(420px, 31.5vw, 680px);
+  --pad: clamp(24px, 2.4vw, 48px);
   position: relative;
-  display: block;
-  aspect-ratio: 1920 / 620;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
-.juego__hero img {
-  object-fit: cover;
-  object-position: center 30%;
-}
-
-/* Respaldo con la cabecera de la tienda (460×215): a su proporción, sin recortar el logo. */
-.juego__hero--header {
-  aspect-ratio: 460 / 215;
-  max-width: 560px;
-}
-
-.juego__heading {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.juego__title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-
-.juego__title {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.juego__title .page-title {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.2vw, 2.375rem);
-}
-
-.juego__studios {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.juego__facts,
-.juego__genres {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1.25rem;
+.ficha :is(h1, h2, h3, p, ul, dl, dd) {
   margin: 0;
   padding: 0;
+}
+
+.ficha ul {
   list-style: none;
-  color: var(--muted);
-  font-size: 0.875rem;
 }
 
-.juego__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* Datos de la cabecera en pastillas; Metacritic y reseñas con el color de su nota */
-.juego__facts {
-  gap: 8px;
-}
-
-.juego-fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-size: 0.8125rem;
-}
-
-.juego-fact b {
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-.juego-fact--score {
-  padding-left: 4px;
-}
-
-.juego-fact__num {
-  display: inline-grid;
-  place-items: center;
-  min-width: 30px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 7px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-
-.juego__metacritic {
-  color: inherit;
-  text-decoration: none;
-}
-
-a.juego__metacritic:hover {
-  color: var(--foreground);
-  text-decoration: underline;
-}
-
-.juego__genres {
-  gap: 6px;
-}
-
-.juego__genres li {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 0.78125rem;
-  font-weight: 500;
-}
-
-/* ── Tus datos ── */
-
-.juego-panel {
-  display: grid;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-}
-
-.juego-panel__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-/* Estado: las diez listas a la vista, cada una con su color; la activa, con borde de su color.
-   En rejilla de 5 × 2 (en móvil, 2 columnas): con diez, un flex suelto dejaba la última sola en otra línea. */
-.juego-status {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-
-.juego-status__opt {
+.ficha-canvas {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  justify-content: center;
-  padding: 0 11px;
+  max-width: 2100px;
+  padding: 24px var(--pad) 64px;
+}
+
+/* Lo tuyo entra con un fundido al llegar: los huesos ya ocupaban su sitio */
+.ficha-in {
+  animation: ficha-in 0.22s var(--ease-out) backwards;
+}
+
+@keyframes ficha-in {
+  from { opacity: 0; }
+}
+
+.ficha-link {
+  padding: 0;
   border: 0;
-  border-radius: 9px;
-  background: transparent;
+  background: none;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font: inherit;
   font-weight: 600;
-  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s;
 }
 
-.juego-status__opt svg {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  color: var(--c);
-}
-
-.juego-status__opt:hover:not(:disabled) {
-  background: var(--surface);
+.ficha-link:hover {
   color: var(--foreground);
+  text-decoration-color: currentColor;
 }
 
-.juego-status__opt[aria-pressed='true'] {
-  color: var(--c);
-  transition: color 0.2s var(--ease-out);
-}
-
-/* Fondo de la opción activa: se desliza por la rejilla (motion.span con layoutId) y lleva el borde de su lista */
-.juego-status__thumb {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--c);
-}
-
-.juego-status__opt > :not(.juego-status__thumb) {
-  position: relative;
-  z-index: 1;
-}
-
-.juego-status__opt[aria-pressed='true']:hover:not(:disabled) {
-  background: transparent;
-}
-
-.juego-status__opt:focus-visible,
-.juego-mark:focus-visible {
+:is(.ficha, .ficha-viewer) :is(a, button, summary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-/* Añadir a Pendientes sin cambiar el estado (#140): botón y, debajo, con qué estado se queda */
-.juego-backlog {
-  display: grid;
-  justify-items: start;
-  gap: 0.375rem;
-}
-
-/* Marcas: interruptores con el color de su lista */
-.juego-marks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.juego-mark {
+/* ── Botones ── */
+.ficha-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.juego-mark svg {
-  width: 16px;
-  height: 16px;
-  color: var(--c);
-}
-
-.juego-mark:hover:not(:disabled) {
-  border-color: var(--border-hover);
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
   color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s, color 0.15s;
 }
 
-.juego-mark[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--c) 50%, var(--border));
-  background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
-  color: var(--c);
+.ficha-btn:hover,
+.ficha-btn[aria-pressed='true'] {
+  background: var(--surface-3);
 }
 
-.juego-mark.st-favorito[aria-pressed='true'] svg {
+.ficha-btn:active {
+  transform: scale(0.97);
+}
+
+.ficha-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ficha-play {
   fill: currentColor;
 }
 
-.juego-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.ficha-btn--inv {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
 }
 
-.juego-panel__warning {
-  animation: juego-drop-in 0.2s var(--ease-out);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  color: var(--warning);
-  font-size: 0.8125rem;
+.ficha-btn--inv:hover {
+  background: color-mix(in srgb, var(--inv-bg) 88%, var(--background));
 }
 
-@keyframes juego-drop-in {
-  from { opacity: 0; transform: translateY(-6px); }
+.ficha-btn--sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
 }
 
-/* La nota que aterriza tras completar: el icono hace pop */
-.hg-tile.is-landed .hg-tile__icon {
-  animation: hg-pop-in 0.26s var(--ease-out);
-}
-
-/* «Completar» → «Editar nota» */
-.juego__act-swap {
-  display: inline-flex;
-  align-items: center;
-  gap: inherit;
-}
-
-.juego-panel__warning a {
-  color: inherit;
-}
-
-.juego-panel__note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.juego-panel__source {
+.ficha-btn--quiet {
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--background));
   color: var(--muted);
 }
 
-/* Objetivo del juego (#24): tus horas sobre las tres metas de HowLongToBeat */
-.juego-goal {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.ficha-btn--quiet:hover {
+  background: var(--surface-2);
+  color: var(--foreground);
 }
 
-.juego-goal__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-}
-
-.juego-goal__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-}
-
-.juego-goal__label > svg {
-  color: var(--c, var(--primary));
-}
-
-.juego-goal__label.st-sin_final {
+/* Marca encendida: el color de su lista */
+.ficha-btn--mark:is([aria-pressed='true'], .is-on) {
+  background: color-mix(in srgb, var(--c) 14%, var(--background));
   color: var(--c);
 }
 
-.juego-goal__select {
-  width: auto;
-  min-width: 170px;
-  height: 32px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+.ficha-btn--mark:is([aria-pressed='true'], .is-on):hover {
+  background: color-mix(in srgb, var(--c) 22%, var(--background));
 }
 
-.juego-goal__value {
-  color: var(--muted);
-  font-size: 0.8125rem;
+.ficha-btn--mark:is([aria-pressed='true'], .is-on):is(.st-favorito, .st-pendiente) svg:not(.animate-spin) {
+  fill: currentColor;
 }
 
-.juego-goal__bar {
-  height: 8px;
+.ficha-btn--soft {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
 }
 
-.juego-track {
-  position: relative;
-  height: 10px;
-  margin: 0 0 1.4rem;
-  border-radius: 999px;
-  background: var(--surface-2);
+.ficha-btn--soft:hover {
+  background: color-mix(in srgb, var(--foreground) 15%, transparent);
 }
 
-.juego-track__fill {
+.ficha-btn--icon {
+  width: 40px;
+  padding: 0;
+}
+
+/* ── Portada ── */
+.ficha-art {
+  --fade: linear-gradient(to bottom, #000 0%, #000 34%, rgba(0, 0, 0, 0.86) 50%, rgba(0, 0, 0, 0.5) 69%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--art);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.6) 70px, #000 170px);
+  mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.6) 70px, #000 170px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Sombra del color del fondo solo detrás del título: la imagen sigue viva en el resto */
+.ficha-art::after {
+  content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--primary);
-  transform-origin: left;
-  animation: hg-bar-fill 0.45s var(--ease-out) 0.15s backwards;
+  background: radial-gradient(62% 62% at 8% 78%, color-mix(in srgb, var(--background) 88%, transparent), color-mix(in srgb, var(--background) 52%, transparent) 45%, transparent 100%);
 }
 
-.juego-track__fill.is-done {
-  background: var(--success);
-}
-
-.juego-track__mark {
+.ficha-art .juego__hero {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--border-hover);
+  inset: 0;
 }
 
-.juego-track__mark.is-passed {
-  background: var(--foreground);
-  opacity: 0.55;
-  animation: juego-mark-pass 0.3s var(--ease-out) backwards;
-  animation-delay: calc(150ms + var(--at, 1) * 450ms);
+.ficha-art img {
+  object-fit: cover;
+  object-position: 50% 25%;
 }
 
-@keyframes juego-mark-pass {
-  from { background: var(--border-hover); opacity: 1; transform: scaleY(0.6); }
+/* Respaldo con la cabecera de la tienda (460×215): a este tamaño solo sirve de color */
+.ficha-art .juego__hero--header img {
+  filter: blur(18px) saturate(1.1);
+  transform: scale(1.08);
 }
 
-.juego-track__mark span {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  translate: -50% 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  white-space: nowrap;
+/* Sin imagen de ninguna clase, el título no baja a buscarla */
+.ficha:has(.ficha-art:empty) {
+  --art: 300px;
 }
 
-.juego-track__mark.is-last span {
-  left: auto;
-  right: 0;
-  translate: none;
-}
-
-.juego-goal__done {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--success);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-/* ── Logros: anillo, reparto por rareza, siguientes y últimos ── */
-.juego-ach {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 1.75rem;
-  padding: 1.25rem 1.5rem;
-}
-
-.juego-ach__summary {
-  display: grid;
-  align-content: start;
-  gap: 0.75rem;
-}
-
-.juego-ach .juego__section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.juego-ach__trophy {
-  color: color-mix(in srgb, var(--rar-leg) var(--rar-ink), var(--foreground));
-}
-
-/* Anillo: el compartido .hg-ring (styles/lists.css), centrado; el sello «100 %» va bajo la cifra */
-.juego-ach__ring {
-  margin: 0.25rem auto;
-}
-
-.juego-ach__seal {
-  margin-top: 4px;
-}
-
-/* El reparto por rareza crece al llegar (600 ms) y su leyenda aparece detrás */
-.juego-ach__stack {
-  animation: juego-stack-grow 0.6s var(--ease-out) 0.25s backwards;
-  display: flex;
-  gap: 2px;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.juego-ach__stack span {
-  background: var(--c);
-}
-
-.juego-ach__legend {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 0.78125rem;
-}
-
-.juego-ach__legend li {
-  animation: hg-fade-in 0.3s var(--ease-out) backwards;
-  animation-delay: calc(350ms + var(--i, 0) * 30ms);
-  display: flex;
+.ficha-back {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 34px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 10, 10, 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
 }
 
-.juego-ach__legend li::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--c);
+.ficha-back:hover {
+  background: rgba(10, 10, 10, 0.9);
 }
 
-.juego-ach__legend b {
-  margin-left: auto;
-  color: var(--foreground);
+.ficha-back svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s var(--ease-out);
 }
 
-@keyframes juego-stack-grow {
-  from { clip-path: inset(0 100% 0 0 round 999px); }
+.ficha-back:hover svg {
+  transform: translateX(-2px);
 }
 
-.juego-ach__cols {
+.ficha-back__skel {
+  height: 34px;
+}
+
+.ficha-hero {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 28px 48px;
+  padding-top: calc(var(--art) - 235px);
 }
 
-.juego-ach__col {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-  min-width: 0;
+.ficha .ficha-title {
+  color: var(--title);
+  font-size: clamp(54px, 4.5vw, 94px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-.juego-ach__col h3 {
+.ficha .ficha-title.is-long {
+  font-size: clamp(44px, 3.7vw, 76px);
+}
+
+.ficha .ficha-title.is-longer {
+  font-size: clamp(36px, 2.7vw, 56px);
+  line-height: 1.06;
+}
+
+.ficha .ficha-facts {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.juego-ach__col h3 small {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 12px;
   color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 16px;
 }
 
-.juego-ach__all {
-  color: var(--primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
+.ficha-facts b {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+/* Notas de la crítica y de los jugadores: cada una lleva a su fuente */
+.ficha-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 18px;
+}
+
+.ficha-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  color: inherit;
   text-decoration: none;
 }
 
-.juego-ach__all:hover {
-  text-decoration: underline;
+.ficha-score > b {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 46px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 17%, var(--background));
+  color: var(--c);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background 0.15s;
 }
 
-/* Juego que no tienes (#104): frase de resumen sobre las dos columnas */
-.juego-ach__main {
+.ficha-score > span {
   display: grid;
-  align-content: start;
-  gap: 1rem;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ficha-score small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+a.ficha-score:hover > b {
+  background: color-mix(in srgb, var(--c) 30%, var(--background));
+}
+
+a.ficha-score:hover > span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ficha-scores__skel {
+  height: 46px;
+}
+
+/* ── Acciones ── */
+.ficha-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.ficha-acts__skel {
+  height: 40px;
+}
+
+/* El estado: la píldora lleva el color de su lista, con el resplandor de las fichas de la Biblioteca */
+.ficha-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 12px 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(110% 190% at 100% 100%, color-mix(in srgb, var(--c) 38%, transparent), transparent 75%),
+    color-mix(in srgb, var(--c) 13%, var(--surface));
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.ficha-state:hover {
+  filter: brightness(0.97);
+}
+
+[data-theme='dark'] .ficha-state:hover {
+  filter: brightness(1.1);
+}
+
+.ficha-state:active {
+  transform: scale(0.97);
+}
+
+.ficha-state svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.ficha-state__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.ficha-state > .ficha-state__dot {
+  animation: ficha-dot 0.35s var(--ease-out);
+}
+
+@keyframes ficha-dot {
+  from { transform: scale(2); }
+}
+
+.ficha-state__chev {
+  color: var(--muted);
+  transition: transform 0.25s var(--ease-out);
+}
+
+.ficha-state[aria-expanded='true'] .ficha-state__chev {
+  transform: rotate(180deg);
+}
+
+.ficha-menu {
+  width: min(340px, calc(100vw - 24px));
+}
+
+.ficha-menu .ficha-menu__opt {
+  display: grid;
+  grid-template-columns: 8px 92px minmax(0, 1fr) 16px;
+  gap: 12px;
+}
+
+.ficha-menu__opt b,
+.ficha-menu__also b {
+  font-weight: 600;
+}
+
+.ficha-menu__opt[data-state='checked'] b {
+  font-weight: 750;
+}
+
+.ficha-menu__hint {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ficha-menu .ficha-menu__also {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  gap: 12px;
+  padding-block: 8px;
+}
+
+.ficha-menu__also > span:first-child {
+  display: grid;
+}
+
+.ficha-menu__also small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.ficha-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--foreground) 45%, var(--surface));
+  transition: background 0.2s;
+}
+
+.ficha-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s var(--ease-out);
+}
+
+[aria-checked='true'] > .ficha-switch {
+  background: var(--primary);
+}
+
+[aria-checked='true'] > .ficha-switch::after {
+  transform: translateX(14px);
+}
+
+/* Avisos bajo las acciones */
+.ficha .ficha-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: 62ch;
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.ficha-note > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ficha-note > span:first-of-type {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
-.juego-ach__lead {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.juego-ach__lead b {
+.ficha-note b {
   color: var(--foreground);
   font-weight: 600;
 }
 
-/* ── No lo tienes: precio y duración ── */
-.juego-buy {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
+.ficha-note--warn > svg {
+  color: var(--warning);
 }
 
-.juego-buy__state {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.ficha .ficha-note--warn {
+  flex-wrap: nowrap;
+  align-items: flex-start;
 }
 
-.juego-buy__wish {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.ficha-note--warn > svg {
+  margin-top: 3px;
+}
+
+.ficha .ficha-alert {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 10px 14px;
+}
+
+/* ── A la derecha de la cabecera: tu nota o el precio ── */
+.ficha-ticket {
+  position: relative;
+  width: 380px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background:
+    radial-gradient(95% 120% at 100% 100%, color-mix(in srgb, var(--c, transparent) 26%, transparent), transparent 70%),
+    radial-gradient(70% 80% at 0 0, color-mix(in srgb, var(--c, transparent) 8%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.ficha-ticket.is-deal {
+  --c: var(--deal);
+}
+
+:root:not([data-theme='dark']) .ficha-ticket {
+  box-shadow: 0 10px 34px -18px rgba(0, 0, 0, 0.35);
+}
+
+.ficha-ticket .ficha-btn--inv {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.ficha .ficha-ticket__hint {
+  margin-top: 10px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 13px;
+  text-align: center;
 }
 
-.juego-buy__now {
+.ficha-verdict {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 6px; /* la coma de la nota baja de la línea */
+}
+
+.ficha-verdict__n {
+  color: var(--c);
+  font-size: 104px;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.ficha-verdict p {
+  color: var(--muted);
+}
+
+.ficha-verdict p b {
+  display: block;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ficha-verdict p span {
+  white-space: nowrap;
+}
+
+.ficha .ficha-review {
+  display: -webkit-box;
+  max-width: 46ch;
+  margin-top: 14px;
+  overflow: auto;
+  max-height: 10.5em;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.ficha-ticket .ficha-btn--soft {
+  margin-top: 14px;
+}
+
+/* Sin mínimos entre medias, el botón se separa del precio */
+.ficha-price + .ficha-btn {
+  margin-top: 10px;
+}
+
+.ficha-price {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 6px 12px;
 }
 
-.juego-buy__cut {
-  padding: 6px 10px;
-  border-radius: 10px;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.juego-buy__big {
-  margin: 0;
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.ficha-price b {
+  font-size: 52px;
+  font-weight: 780;
+  letter-spacing: -0.035em;
   line-height: 1;
 }
 
-.juego-buy__was {
+.ficha-price--text b {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+}
+
+.ficha-price s {
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 17px;
 }
 
-.juego-verdict {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  font-size: 0.875rem;
-  font-weight: 700;
+.ficha-off {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c) 17%, var(--background));
+  color: var(--c);
+  font-size: 13px;
+  font-weight: 750;
 }
 
-.juego-verdict svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-.juego-verdict span {
-  font-weight: 500;
-}
-
-/* Mínimo histórico: el aviso más llamativo, en amarillo sólido */
-.juego-verdict--deal {
+.is-deal .ficha-off {
   background: var(--deal);
   color: var(--deal-foreground);
 }
 
-.juego-verdict--plain {
+/* ── Filas de dato ── */
+.ficha-rows > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 16px;
+  padding: 9px 0;
+}
+
+.ficha-rows > div + div {
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.ficha-rows dt {
+  color: var(--muted);
+}
+
+.ficha-rows dd {
+  font-weight: 650;
+  text-align: right;
+}
+
+.ficha-rows .ficha-rows__sub {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ficha .ficha-ticket .ficha-rows {
+  margin-top: 12px;
+}
+
+.ficha .ficha-rows--facts {
+  margin-top: -9px;
+}
+
+.ficha-rows--facts > div {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.ficha-rows--facts dd {
+  font-weight: 550;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* ── Barra que acompaña al bajar ── */
+.ficha-dock-mark {
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.ficha-dock {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  left: var(--side-w);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  transform: translateY(-101%);
+  visibility: hidden;
+  transition: transform 0.28s var(--ease-out), visibility 0s 0.28s;
+}
+
+.ficha-dock.is-on {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s var(--ease-out);
+}
+
+.ficha-dock__in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 2100px;
+  height: 60px;
+  padding: 0 var(--pad);
+}
+
+.ficha-dock__cover {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.ficha-dock__cover .game-cover--empty span {
+  display: none;
+}
+
+.ficha-dock__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ficha-dock nav {
+  display: flex;
+  gap: 2px;
+  margin-left: 12px;
+}
+
+.ficha-dock nav a {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+}
+
+.ficha-dock nav a:hover {
+  color: var(--foreground);
+}
+
+.ficha-dock nav a[aria-current] {
   background: var(--surface-2);
   color: var(--foreground);
 }
 
-.juego-verdict--plain span {
-  color: var(--muted);
-}
-
-/* Regla de precios: de lo más barato que ha estado (izquierda) al precio normal (derecha) */
-.juego-range {
-  padding-top: 1.75rem;
-}
-
-.juego-range__track {
-  position: relative;
-  height: 8px;
-  margin: 0 8px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--deal) 0 var(--low),
-    var(--surface-3) var(--low) 100%
-  );
-}
-
-.juego-range__pt {
-  position: absolute;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--surface);
-  border-radius: 50%;
-  background: var(--foreground);
-  translate: -50% -50%;
-}
-
-.juego-range__pt.is-start b {
-  left: -6px;
-  translate: none;
-}
-
-.juego-range__pt.is-end b {
-  left: auto;
-  right: -6px;
-  translate: none;
-}
-
-.juego-range__pt b {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: var(--foreground);
-  color: var(--surface);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  translate: -50% 0;
-}
-
-.juego-range__labels {
+.ficha-dock__acts {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.6rem;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.ficha-dock :is(.ficha-state, .ficha-btn) {
+  height: 36px;
+  font-size: 13px;
+}
+
+/* ── Secciones ── */
+.ficha-sec {
+  min-width: 0;
+  margin-top: 56px;
+}
+
+.ficha h2 {
+  font-size: 22px;
+  font-weight: 720;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.ficha h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ficha-sec__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+
+.ficha-sec__head p {
+  padding-top: 7px !important;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 13px;
 }
 
-.juego-range__labels span:last-child {
-  text-align: right;
+.ficha .ficha-say {
+  max-width: 66ch;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
-.juego-range__labels b {
-  display: block;
+.ficha-say b {
   color: var(--foreground);
   font-weight: 600;
 }
 
-.juego-lows {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.juego-lows > div {
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-.juego-lows > div.is-hit {
-  box-shadow: inset 3px 0 0 var(--deal);
-}
-
-.juego-lows dt,
-.juego-lows__when {
+.ficha .ficha-foot {
+  margin-top: 10px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 13px;
 }
 
-.juego-lows dd {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-
-.juego-lows dd.juego-lows__when {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.juego-lows__when a {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.juego-buy__title-icon {
-  color: var(--c);
-}
-
-.juego-buy__duration .juego__section-title {
+.ficha-next {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
+  margin-top: 18px;
 }
 
-.juego-dur {
-  display: grid;
-  gap: 12px;
-  margin: 0;
+.ficha-next p {
+  margin-right: 6px;
+  font-weight: 600;
 }
 
-.juego-dur__row {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 52px;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.8125rem;
-}
-
-.juego-dur__row dd {
-  margin: 0;
-}
-
-.juego-dur__row .hg-bar {
-  height: 10px;
-}
-
-.juego-dur__row .hg-bar span {
-  background: var(--c);
-}
-
-.juego-dur__value {
-  font-weight: 700;
-  text-align: right;
-}
-
-.juego-buy__mini {
+/* Horas y logros comparten fila a partes iguales; la lista completa se abre debajo, a todo el ancho */
+.ficha-duo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
+  align-items: start;
+  gap: 0 clamp(48px, 4.4vw, 88px);
+  margin-top: 48px;
 }
 
-.juego-buy__mini > div {
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
+.ficha-duo > .ficha-sec {
+  margin-top: 0;
 }
 
-.juego-buy__mini dt {
+.ficha-duo h2 {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.ficha-duo h2 small {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: inherit;
+  font-weight: 500;
 }
 
-.juego-buy__mini dd {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
+/* ── Horas ── Una línea de avance partida en tramos; cada uno se puede pulsar */
+.ficha-legs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px;
 }
 
-.juego-buy__tinted {
-  color: var(--c);
-}
-
-/* ── Medios ── */
-
-.juego__section {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.juego__section-title {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.juego-trailer {
-  display: grid;
-  gap: 0.625rem;
-}
-
-.juego-trailer__stage {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--surface-3);
-}
-
-.juego-trailer__stage video,
-.juego-trailer__poster,
-.juego-trailer__poster img {
-  width: 100%;
-  height: 100%;
-}
-
-.juego-trailer__stage video {
-  background: #000;
-}
-
-.juego-trailer__poster {
-  position: relative;
-  display: block;
-  padding: 0;
+.ficha-leg {
+  display: flex;
+  flex: var(--w, 1) 1 0;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 12px 12px;
   border: 0;
-  background: transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: background 0.18s;
+}
+
+button.ficha-leg {
   cursor: pointer;
 }
 
-.juego-trailer__poster img {
-  object-fit: cover;
+button.ficha-leg:hover {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
 }
 
-.juego-trailer__play {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
+.ficha-leg[aria-checked='true'] {
+  background: var(--surface);
+}
+
+button.ficha-leg:active .ficha-leg__bar {
+  transform: scaleY(0.8);
+}
+
+.ficha-leg__bar {
+  display: block;
+  flex: none;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--track);
+  transition: transform 0.15s;
+}
+
+.ficha-leg__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c, var(--primary));
+  transform-origin: 0 50%;
+  animation: ficha-fill 0.7s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+@keyframes ficha-fill {
+  from { transform: scaleX(0); }
+}
+
+.ficha-leg__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ficha-leg__top > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ficha-leg__top b {
+  font-weight: 750;
+}
+
+.ficha-leg__sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ficha-leg__sub svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.ficha-leg__note,
+.ficha-leg__goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ficha-leg__goal {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+/* ── Últimas partidas ── */
+.ficha .ficha-days ul {
   display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.ficha-days li {
+  display: grid;
+  grid-template-columns: 64px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ficha-days i {
+  display: block;
+  width: var(--w);
+  min-width: 4px;
+  height: 6px;
+  border-radius: 99px;
   background: var(--primary);
-  color: var(--primary-foreground);
-  transition: background 0.15s;
 }
 
-.juego-trailer__play svg {
-  margin-left: 3px;
+.ficha-days li b {
+  color: var(--foreground);
+  font-weight: 650;
+  text-align: right;
 }
 
-.juego-trailer__poster:hover .juego-trailer__play {
-  background: var(--primary-hover);
+.ficha .ficha-days > p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.juego-trailer__poster:focus-visible {
-  outline: 3px solid var(--cursor);
+/* ── Tráiler y capturas ── */
+.ficha-sec .home-head {
+  min-height: 32px;
+}
+
+.ficha-sec .home-car {
+  margin-left: auto;
+}
+
+.ficha-rail {
+  grid-auto-columns: clamp(300px, 25vw, 520px);
+  gap: 14px;
+}
+
+.ficha-rail--skel {
+  display: grid;
+  grid-auto-flow: column;
+  overflow: hidden;
+}
+
+.ficha-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+}
+
+.ficha-rail .ficha-shot {
+  cursor: inherit;
+}
+
+.ficha-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.ficha-shot:hover img {
+  transform: scale(1.03);
+}
+
+.ficha .ficha-shot:focus-visible {
   outline-offset: -3px;
 }
 
-.juego-trailer__error {
+.ficha-shot__play {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ficha-shot__play svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Visor: la imagen o el vídeo mandan; los mandos, debajo */
+.hg-dialog.ficha-viewer {
+  width: min(1280px, calc(100vw - 48px), calc((100dvh - 130px) * 16 / 9));
+  max-width: none;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ficha-viewer__stage video,
+.ficha-viewer__shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  object-fit: contain;
+}
+
+.ficha-viewer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha-viewer__bar .ficha-btn--sm {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* El tráiler que se ve */
+.ficha-viewer__bar .ficha-btn[aria-pressed='true'] {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+}
+
+/* Cerrar va sobre la imagen: con su fondo para verse en cualquiera */
+.ficha-viewer .hg-dialog__close {
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.72);
+  color: #fff;
+}
+
+.ficha-viewer__error {
   display: grid;
   place-content: center;
-  height: 100%;
+  aspect-ratio: 16 / 9;
   margin: 0;
   color: var(--muted);
   text-align: center;
 }
 
-.juego-trailer__error a {
-  color: var(--primary);
-}
-
-.juego-trailer__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.juego-trailer__list button {
-  min-height: 30px;
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.juego-trailer__list button:hover {
-  color: var(--foreground);
-}
-
-.juego-trailer__list button.is-active {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
-}
-
-.juego-shots {
+/* ── De qué va ── */
+.ficha-about {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 28vw, 560px);
+  align-items: start;
+  gap: 32px clamp(40px, 4vw, 72px);
+  margin-top: 18px;
+}
+
+.ficha-about:has(> .ficha-days) {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ficha .ficha-lead {
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ficha-about details {
+  margin-top: 14px;
+}
+
+.ficha-about summary {
+  width: max-content;
   list-style: none;
 }
 
-.juego-shots button {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface-2);
-  cursor: zoom-in;
-  transition: box-shadow 0.15s ease;
+.ficha-about summary::-webkit-details-marker {
+  display: none;
 }
 
-.juego-shots button:hover,
-.juego-shots button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--cursor);
+.ficha .ficha-about details p {
+  max-width: 68ch;
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  overflow-wrap: break-word;
 }
 
-.juego-shots img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* ── Aviso con Deshacer ── */
+.ficha-toasts {
+  position: fixed;
+  bottom: 24px;
+  left: calc(50% + var(--side-w) / 2);
+  z-index: 55;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
 }
 
-.juego-lightbox {
-  max-width: min(1200px, calc(100vw - 2rem));
-  padding: 0.75rem;
-}
-
-.juego-lightbox img {
-  width: 100%;
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: var(--radius);
-}
-
-.juego-lightbox__nav {
+.ficha-toast {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
+  gap: 14px;
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  font-size: 13px;
+  animation: ficha-toast 0.4s var(--ease-out);
 }
 
-.juego-lightbox__nav button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: transparent;
+@keyframes ficha-toast {
+  from { opacity: 0; transform: translateY(80%); }
+}
+
+.ficha-toast button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--inv-ink) 12%, transparent);
   color: inherit;
-}
-
-.juego-lightbox__nav button:hover {
-  border-color: var(--border-hover);
-  color: var(--foreground);
-}
-
-.juego__about {
-  padding: 1.25rem 1.5rem;
-}
-
-.juego__about p {
-  max-width: 72ch;
-  margin: 0;
-  color: var(--foreground);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  white-space: pre-line;
-}
-
-.juego__about .juego__lead {
-  color: var(--foreground);
-}
-
-.juego__about details {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.juego__about summary {
-  justify-self: start;
-  color: var(--primary);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
 }
 
-.juego__about details p + p {
-  margin-top: 0.75rem;
+.ficha-toast button:hover {
+  background: color-mix(in srgb, var(--inv-ink) 20%, transparent);
 }
 
-@media (max-width: 960px) {
-  .juego-ach {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.ficha .ficha-toast button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -3px;
+}
 
-  .juego-buy {
-    grid-template-columns: minmax(0, 1fr);
+/* ── Tema claro ── La imagen se disuelve hacia abajo y hacia la izquierda con una curva suave: el título queda sobre
+   fondo limpio aunque la portada sea negra */
+:root:not([data-theme='dark']) .ficha-art {
+  height: calc(var(--art) * 1.08);
+  --down: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.009) 8.8%, rgba(0, 0, 0, 0.058) 17.6%, rgba(0, 0, 0, 0.163) 26.4%, rgba(0, 0, 0, 0.317) 35.2%, rgba(0, 0, 0, 0.5) 44%, rgba(0, 0, 0, 0.683) 52.8%, rgba(0, 0, 0, 0.837) 61.6%, rgba(0, 0, 0, 0.942) 70.4%, rgba(0, 0, 0, 0.991) 79.2%, rgba(0, 0, 0, 1) 88%);
+  --left: linear-gradient(to right, rgba(0, 0, 0, 0) 2%, rgba(0, 0, 0, 0.009) 8%, rgba(0, 0, 0, 0.058) 14%, rgba(0, 0, 0, 0.163) 20%, rgba(0, 0, 0, 0.317) 26%, rgba(0, 0, 0, 0.5) 32%, rgba(0, 0, 0, 0.683) 38%, rgba(0, 0, 0, 0.837) 44%, rgba(0, 0, 0, 0.942) 50%, rgba(0, 0, 0, 0.991) 56%, rgba(0, 0, 0, 1) 62%);
+  -webkit-mask-image: var(--down), var(--left);
+  mask-image: var(--down), var(--left);
+}
+
+@media (max-width: 700px) {
+  :root:not([data-theme='dark']) .ficha-art {
+    --down: linear-gradient(to top, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.009) 36.8%, rgba(0, 0, 0, 0.058) 43.6%, rgba(0, 0, 0, 0.163) 50.4%, rgba(0, 0, 0, 0.317) 57.2%, rgba(0, 0, 0, 0.5) 64%, rgba(0, 0, 0, 0.683) 70.8%, rgba(0, 0, 0, 0.837) 77.6%, rgba(0, 0, 0, 0.942) 84.4%, rgba(0, 0, 0, 0.991) 91.2%, rgba(0, 0, 0, 1) 98%);
+    -webkit-mask-image: var(--down);
+    mask-image: var(--down);
   }
 }
 
-@media (max-width: 860px) {
-  .juego-status__opt {
-    padding: 0 6px;
+/* ── Anchos ── */
+/* La nota o el precio suben por la portada en vez de empujar el título: al llegar, nada se mueve */
+@media (min-width: 981px) {
+  .ficha-ticket {
+    margin-top: calc(235px - var(--art));
+  }
+}
+
+/* Más estrecho: el enlace a Steam ya está en «De qué va» */
+@media (max-width: 1500px) {
+  .ficha-ticket {
+    width: 330px;
   }
 
-  .juego-ach__cols {
+  .ficha-verdict {
+    gap: 14px;
+  }
+
+  .ficha-verdict__n {
+    font-size: 84px;
+  }
+
+  .ficha-hero {
+    column-gap: 32px;
+  }
+
+  .ficha-acts > .ficha-btn--icon {
+    display: none;
+  }
+}
+
+/* Dos mitades estrechas: del objetivo queda solo la bandera */
+@media (min-width: 1361px) and (max-width: 1640px) {
+  .ficha-leg__goal > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 1360px) {
+  .ficha-duo {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-duo > .ficha-sec + .ficha-sec {
+    margin-top: 44px;
+  }
+
+  .ficha-about:has(> .ficha-days) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ficha-about:has(> .ficha-days) > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1240px) {
+  .ficha-dock nav {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .ficha-hero,
+  .ficha-about:not(:has(> .ficha-days)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-ticket {
+    width: 100%;
+    max-width: 460px;
+  }
+}
+
+/* Desde aquí hay barra de arriba y de abajo (nav.css), y se toca con el dedo */
+@media (max-width: 768px) {
+  #main-content:has(.ficha) + .site-footer {
+    padding-inline: 1rem;
+  }
+
+  html:has(.ficha) {
+    scroll-padding-top: calc(132px + env(safe-area-inset-top));
+  }
+
+  .ficha-dock {
+    top: calc(56px + env(safe-area-inset-top));
+    left: 0;
+  }
+
+  .ficha-back,
+  .ficha-back__skel,
+  .ficha-btn,
+  .ficha-state,
+  .ficha-acts__skel,
+  .ficha-dock :is(.ficha-state, .ficha-btn) {
+    height: 44px;
+  }
+
+  .ficha-btn--icon {
+    width: 44px;
+  }
+
+  .ficha-about summary,
+  .ficha-rows .ficha-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -11px;
+  }
+
+  .ficha-about summary {
+    margin-block: 0;
+  }
+
+  .ficha-toasts {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    left: 50%;
+  }
+
+  .ficha-toast button {
+    height: 44px;
+    border-radius: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ficha-about:has(> .ficha-days) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-duo .ficha-sec__head p {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .juego {
-    gap: 1.5rem;
+  .ficha {
+    --art: 370px;
+    --pad: 16px;
   }
 
-  .juego__head {
-    margin-top: -0.5rem;
+  .ficha:has(.ficha-art:empty) {
+    --art: 250px;
   }
 
-  .juego__hero:not(.juego__hero--header) {
-    aspect-ratio: 16 / 7;
+  .ficha-canvas {
+    padding-top: 14px;
+    padding-bottom: 48px;
   }
 
-  .juego-panel,
-  .juego__about {
-    padding: 1rem;
+  .ficha-hero {
+    gap: 22px;
+    padding-top: calc(var(--art) - 190px);
   }
 
-  .juego-ach {
-    padding: 1rem;
+  .ficha :is(.ficha-title, .ficha-title.is-long) {
+    font-size: 42px;
   }
 
-  .juego-status {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ficha .ficha-title.is-longer {
+    font-size: 32px;
   }
 
-  .juego-status__opt {
+  .ficha .ficha-facts {
+    gap: 2px 14px;
+    font-size: 14px;
+  }
+
+  .ficha-scores {
+    gap: 10px 20px;
+  }
+
+  .ficha-score {
+    gap: 10px;
     min-height: 44px;
   }
 
-  .juego-mark {
-    min-height: 44px;
+  .ficha-score > b {
+    min-width: 46px;
+    height: 42px;
+    font-size: 19px;
   }
 
-  .juego-lows,
-  .juego-buy__mini {
-    grid-template-columns: minmax(0, 1fr);
+  .ficha-score > span {
+    font-size: 13px;
   }
 
-  .juego-dur__row {
-    grid-template-columns: 96px minmax(0, 1fr) 48px;
+  .ficha-score small {
+    font-size: 12px;
   }
 
-  .juego-panel__actions > * {
+  .ficha-ticket {
+    max-width: none;
+  }
+
+  .ficha-acts > :is(.ficha-btn--inv, .ficha-state, .is-main) {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+
+  .ficha-acts > .ficha-btn--quiet:not(.ficha-btn--icon),
+  .ficha-acts > .ficha-acts__skel:not(.is-main) {
     flex: 1 1 auto;
-    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
   }
 
-  .juego-shots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ficha-acts > .ficha-acts__skel:not(.is-main) {
+    max-width: 31%;
+  }
+
+  .ficha-sec {
+    margin-top: 48px;
+  }
+
+  .ficha-duo h2 {
+    font-size: 24px;
+  }
+
+  /* Los tramos de duración, uno debajo de otro: nombre y horas se leen sin cortar */
+  .ficha-legs--goal {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ficha-legs--goal .ficha-leg {
+    flex: none;
+  }
+
+  .ficha-legs--goal .ficha-leg__bar {
+    width: var(--len, 100%);
+  }
+
+  .ficha-sec__head {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .ficha-rail {
+    grid-auto-columns: 84%;
+  }
+
+  .ficha-dock__cover {
+    display: none;
+  }
+
+  .ficha-dock__acts .ficha-btn {
+    width: 44px;
+    padding: 0;
+  }
+
+  .ficha-dock__acts .ficha-btn span {
+    display: none;
+  }
+
+  .hg-dialog.ficha-viewer {
+    width: calc(100vw - 16px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .juego-shots button,
-  .juego-trailer__play {
-    transition: none;
+  .ficha *,
+  .ficha *::before,
+  .ficha *::after,
+  .ficha-menu * {
+    animation: none !important;
+    transition: none !important;
   }
-}
-
-/* Móvil: objetivos táctiles de 44 px */
-@media (max-width: 768px) {
-  .juego__back {
-    min-height: 44px;
-  }
-
-  .juego-trailer__list button {
-    min-height: 44px;
-  }
-}
-
-/* Prestado por el grupo familiar de Steam (#86) */
-.juego-family {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin: 0 0 0.875rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
