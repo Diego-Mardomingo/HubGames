@@ -943,16 +943,6 @@ kbd.hg-kbd,
   vertical-align: 1px;
 }
 
-.hg-tile__link {
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.hg-tile__link:hover {
-  text-decoration: underline;
-}
-
 
 @media (max-width: 860px) {
   .hg-tiles {
@@ -1192,8 +1182,7 @@ kbd.hg-kbd,
   animation: hg-pop-in 0.26s var(--ease-out);
 }
 
-.hg-chip__icon.is-plant,
-.hg-plant {
+.hg-chip__icon.is-plant {
   transform-origin: 18% 95%;
   animation: hg-plant 0.45s var(--ease-out) 0.12s backwards;
 }
@@ -1211,99 +1200,6 @@ kbd.hg-kbd,
 
 @keyframes hg-fade-in {
   from { opacity: 0; }
-}
-
-/* ── Anillo de progreso de logros (ficha y logros de un juego): se rellena al llegar; al 100 %, verde y con un pulso ── */
-.hg-ring {
-  position: relative;
-  width: var(--ring-size, 140px);
-  height: var(--ring-size, 140px);
-}
-
-.hg-ring svg {
-  width: 100%;
-  height: 100%;
-  rotate: -90deg;
-  overflow: visible;
-}
-
-.hg-ring circle {
-  fill: none;
-  stroke-width: 3.2;
-}
-
-.hg-ring__track {
-  stroke: var(--track);
-}
-
-.hg-ring__fill {
-  stroke: var(--primary);
-  stroke-linecap: round;
-  stroke-dasharray: 100 100;
-  animation: hg-ring-fill 0.7s var(--ease-out) 0.12s backwards;
-}
-
-@keyframes hg-ring-fill {
-  from { stroke-dashoffset: 100; }
-}
-
-.hg-ring.is-done .hg-ring__fill {
-  stroke: var(--success);
-}
-
-.hg-ring.is-done svg {
-  animation: hg-ring-done 0.5s var(--ease-out) 0.82s;
-}
-
-@keyframes hg-ring-done {
-  40% { transform: scale(1.06); }
-}
-
-.hg-ring__text {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  text-align: center;
-}
-
-.hg-ring__text b {
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.hg-ring.is-done .hg-ring__text b {
-  color: var(--success);
-}
-
-.hg-ring__text > span {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-/* Sello «100 %» que salta cuando el anillo se cierra */
-.hg-seal {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 8px 0 6px;
-  border-radius: 999px;
-  background: var(--st-completado);
-  color: var(--on-done);
-  font-size: 0.75rem;
-  font-weight: 700;
-  vertical-align: 1px;
-  animation: hg-pop-in 0.26s var(--ease-out) 0.9s backwards;
-}
-
-.hg-seal svg {
-  width: 12px;
-  height: 12px;
-  stroke-width: 2.8;
 }
 
 @media (prefers-reduced-motion: reduce) {

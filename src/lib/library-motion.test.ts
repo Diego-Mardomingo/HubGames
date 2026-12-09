@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { formatHours } from './format'
-import { hoursCount, markReachedAt, rowChange, statusPatch } from './library-motion'
+import { rowChange, statusPatch } from './library-motion'
 import { libraryGame as game } from './test-utils'
 
 describe('movimiento: qué le pasa a una fila', () => {
@@ -44,23 +43,5 @@ describe('movimiento: cambio de estado desde el menú', () => {
         const unlock = '2026-10-20T18:00:00.000Z'
         assert.equal(statusPatch(game(), 'completado', NOW, unlock).completed_at, unlock)
         assert.equal(statusPatch(game(), 'completado', NOW, null).completed_at, NOW)
-    })
-})
-
-describe('movimiento: horas que cuentan', () => {
-    it('misma unidad y decimales que formatHours', () => {
-        for (const m of [0, 45, 90, 510, 599, 600, 1290, 31200]) {
-            const { value, decimals, suffix } = hoursCount(m)
-            const text = `${value.toLocaleString('es-ES', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${suffix}`
-            assert.equal(text, formatHours(m), `${m} min`)
-        }
-    })
-})
-
-describe('movimiento: metas de la pista', () => {
-    it('la barra alcanza cada meta en proporción a su posición', () => {
-        assert.equal(markReachedAt(1620, 2760), 1620 / 2760)
-        assert.equal(markReachedAt(3000, 2760), 1)
-        assert.equal(markReachedAt(600, 0), 1)
     })
 })

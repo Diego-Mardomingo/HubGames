@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de un juego | HubGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+<style>
+/* avoid-ai-design-ignore-file: SD2 (el verde es de la marca y significa completado o nota alta) */
+/*
+  Mockup de la ficha de un juego (docs/mockups), en la línea de inicio-refract.html y biblioteca-refract.html:
+  blanco, negro y grises puros, sin tarjetas alrededor de cada dato, el cobalto como único acento y la píldora invertida
+  para la acción principal. Una sola idea se repite: el avance se dibuja en tramos que se pueden tocar
+  (los de la duración eligen tu objetivo; los de rareza filtran los logros).
+*/
+:root {
+  --font: 'Golos Text', system-ui, sans-serif;
+  --ease: cubic-bezier(.22,1,.36,1); --r-media: 12px; --r-pill: 999px;
+}
+/* Blanco, negro y grises puros. El color solo aparece donde significa algo, y el acento manda en tres sitios:
+   el título, tu objetivo y el tramo del 100 % (los otros dos van en gris y en blanco o negro) */
+:root {
+  --ground: oklch(.972 0 0); --surface: #fff; --raised: oklch(.922 0 0); --active: oklch(.895 0 0); --rule: oklch(.89 0 0);
+  --text: oklch(.17 0 0); --muted: oklch(.42 0 0); --faint: oklch(.47 0 0);
+  --data-track: oklch(.87 0 0); --step-1: oklch(.58 0 0); --step-2: oklch(.17 0 0); --step-3: var(--data);
+  --inv-bg: oklch(.17 0 0); --inv-ink: #fff;
+  --st-pendiente: oklch(.48 0.115 210); --st-jugando: var(--data); --st-pausado: oklch(.48 0.115 72); --st-rejugable: oklch(.48 0.115 48);
+  --st-completado: oklch(.48 0.115 155); --st-abandonado: oklch(.48 0.115 20); --st-descartado: oklch(.5 0 0); --st-yajugado: oklch(.48 0.115 112); --st-otros: oklch(.48 0.115 325);
+  --st-favorito: oklch(.48 0.115 358); --st-sinfinal: oklch(.48 0.115 298);
+  --sc-top: oklch(.48 0.115 155); --sc-good: oklch(.48 0.115 128); --sc-mid: oklch(.48 0.115 72); --sc-bad: oklch(.48 0.115 20);
+  --rar-comun: oklch(.5 0 0); --rar-poco: oklch(.48 0.115 155); --rar-rara: oklch(.48 0.115 250); --rar-epica: oklch(.48 0.115 298); --rar-leg: oklch(.48 0.115 84); --rar-ink: 100%;
+  --deal: oklch(.88 .17 95); --deal-ink: oklch(.22 .04 90); --title: var(--data);
+  --lift: 0 18px 48px -16px oklch(0 0 0 / .3);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --ground: oklch(.155 0 0); --surface: oklch(.208 0 0); --raised: oklch(.265 0 0); --active: oklch(.3 0 0); --rule: oklch(.27 0 0);
+  --text: oklch(.97 0 0); --muted: oklch(.77 0 0); --faint: oklch(.68 0 0);
+  --data-track: oklch(.3 0 0); --step-1: oklch(.62 0 0); --step-2: oklch(.97 0 0);
+  --inv-bg: #fff; --inv-ink: oklch(.155 0 0);
+  --st-pendiente: oklch(.79 0.115 210); --st-jugando: var(--data); --st-pausado: oklch(.79 0.115 72); --st-rejugable: oklch(.79 0.115 48);
+  --st-completado: oklch(.79 0.115 155); --st-abandonado: oklch(.79 0.115 20); --st-descartado: oklch(.7 0 0); --st-yajugado: oklch(.79 0.115 112); --st-otros: oklch(.79 0.115 325);
+  --st-favorito: oklch(.79 0.115 358); --st-sinfinal: oklch(.79 0.115 298);
+  --sc-top: oklch(.79 0.115 155); --sc-good: oklch(.79 0.115 128); --sc-mid: oklch(.79 0.115 72); --sc-bad: oklch(.79 0.115 20);
+  --rar-comun: oklch(.7 0 0); --rar-poco: oklch(.79 0.115 155); --rar-rara: oklch(.79 0.115 250); --rar-epica: oklch(.79 0.115 298); --rar-leg: oklch(.79 0.115 84); --rar-ink: 100%;
+  --lift: 0 22px 56px -16px oklch(0 0 0 / .85);
+  color-scheme: dark;
+}
+/* Acento: cobalto. «Rara» se aparta hacia el celeste para no confundirse con él */
+:root { --data: oklch(.5 .235 264); --rar-rara: oklch(.5 .12 235); }
+:root[data-theme='dark'] { --data: oklch(.72 .15 264); --rar-rara: oklch(.79 .1 235); }
+:root { caret-color: var(--data); }
+.st-jugando { --c: var(--st-jugando); } .st-pendiente { --c: var(--st-pendiente); } .st-pausado { --c: var(--st-pausado); }
+.st-rejugable { --c: var(--st-rejugable); } .st-completado { --c: var(--st-completado); } .st-abandonado { --c: var(--st-abandonado); }
+.st-ya_jugado { --c: var(--st-yajugado); } .st-descartado { --c: var(--st-descartado); } .st-otros { --c: var(--st-otros); }
+.st-favorito { --c: var(--st-favorito); } .st-sin_final { --c: var(--st-sinfinal); }
+.sc-top { --c: var(--sc-top); } .sc-good { --c: var(--sc-good); } .sc-mid { --c: var(--sc-mid); } .sc-bad { --c: var(--sc-bad); }
+.r-comun { --c: var(--rar-comun); } .r-poco { --c: var(--rar-poco); } .r-rara { --c: var(--rar-rara); } .r-epica { --c: var(--rar-epica); } .r-leg { --c: var(--rar-leg); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--text); overflow-x: clip; }
+html { scrollbar-gutter: stable; scrollbar-color: var(--active) transparent; scroll-padding-top: 88px; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in srgb, var(--data) 35%, transparent); }
+a { color: inherit; text-decoration: none; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
+img { display: block; }
+p, h1, h2, h3, h4, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.link { color: var(--muted); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; transition: color .15s; }
+.link:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* ── Armazón (igual que el Inicio y la Biblioteca) ── */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.side { position: sticky; top: 0; align-self: start; height: 100vh; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 750; font-size: 16px; letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; }
+.nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-weight: 500; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current] { background: var(--active); color: var(--text); font-weight: 600; }
+.nav .n { margin-left: auto; font-size: 12px; color: var(--faint); }
+.side__foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--muted); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--text); }
+.tabbar { display: none; }
+main { position: relative; min-width: 0; }
+/* Ocupa toda la pantalla; solo se frena en monitores enormes */
+.canvas { position: relative; padding: 24px clamp(24px, 2.4vw, 48px) 96px; max-width: 2100px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--r-pill); font-weight: 650; background: var(--raised); color: var(--text); white-space: nowrap; transition: background .15s, transform .15s, color .15s; }
+.btn:hover { background: var(--active); }
+.btn:active { transform: scale(.97); }
+.btn svg.i { width: 15px; height: 15px; }
+.btn--inv { background: var(--inv-bg); color: var(--inv-ink); }
+.btn--inv:hover { background: color-mix(in srgb, var(--inv-bg) 88%, var(--ground)); }
+.btn--sm { height: 32px; padding: 0 14px; font-size: 13px; }
+.btn--quiet { background: color-mix(in srgb, var(--raised) 60%, var(--ground)); color: var(--muted); }
+.btn--quiet:hover { background: var(--raised); color: var(--text); }
+.btn--mark[aria-pressed='true'] { color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--ground)); }
+.btn--mark.st-favorito[aria-pressed='true'] svg { fill: currentColor; }
+.btn--icon { width: 40px; padding: 0; }
+
+/* ── Portada ── */
+main { --art: clamp(420px, 31.5vw, 680px); }
+.art { --fade: linear-gradient(to bottom, #000 0%, #000 34%, rgba(0,0,0,.86) 50%, rgba(0,0,0,.5) 69%, rgba(0,0,0,.16) 86%, transparent 100%);
+  position: absolute; inset: 0 0 auto 0; height: var(--art); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0,0,0,.6) 70px, #000 170px); -webkit-mask-composite: source-in;
+          mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0,0,0,.6) 70px, #000 170px); mask-composite: intersect; }
+/* En claro la imagen se disuelve hacia abajo y hacia la izquierda con una curva suave: el título queda sobre fondo limpio aunque la portada sea negra */
+:root:not([data-theme='dark']) .art { height: calc(var(--art) * 1.08);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,0.009) 8.8%, rgba(0,0,0,0.058) 17.6%, rgba(0,0,0,0.163) 26.4%, rgba(0,0,0,0.317) 35.2%, rgba(0,0,0,0.5) 44%, rgba(0,0,0,0.683) 52.8%, rgba(0,0,0,0.837) 61.6%, rgba(0,0,0,0.942) 70.4%, rgba(0,0,0,0.991) 79.2%, rgba(0,0,0,1) 88%), linear-gradient(to right, rgba(0,0,0,0) 2%, rgba(0,0,0,0.009) 8%, rgba(0,0,0,0.058) 14%, rgba(0,0,0,0.163) 20%, rgba(0,0,0,0.317) 26%, rgba(0,0,0,0.5) 32%, rgba(0,0,0,0.683) 38%, rgba(0,0,0,0.837) 44%, rgba(0,0,0,0.942) 50%, rgba(0,0,0,0.991) 56%, rgba(0,0,0,1) 62%); mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,0.009) 8.8%, rgba(0,0,0,0.058) 17.6%, rgba(0,0,0,0.163) 26.4%, rgba(0,0,0,0.317) 35.2%, rgba(0,0,0,0.5) 44%, rgba(0,0,0,0.683) 52.8%, rgba(0,0,0,0.837) 61.6%, rgba(0,0,0,0.942) 70.4%, rgba(0,0,0,0.991) 79.2%, rgba(0,0,0,1) 88%), linear-gradient(to right, rgba(0,0,0,0) 2%, rgba(0,0,0,0.009) 8%, rgba(0,0,0,0.058) 14%, rgba(0,0,0,0.163) 20%, rgba(0,0,0,0.317) 26%, rgba(0,0,0,0.5) 32%, rgba(0,0,0,0.683) 38%, rgba(0,0,0,0.837) 44%, rgba(0,0,0,0.942) 50%, rgba(0,0,0,0.991) 56%, rgba(0,0,0,1) 62%); }
+@media (max-width: 700px) { :root:not([data-theme='dark']) .art { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 30%, rgba(0,0,0,0.009) 36.8%, rgba(0,0,0,0.058) 43.6%, rgba(0,0,0,0.163) 50.4%, rgba(0,0,0,0.317) 57.2%, rgba(0,0,0,0.5) 64%, rgba(0,0,0,0.683) 70.8%, rgba(0,0,0,0.837) 77.6%, rgba(0,0,0,0.942) 84.4%, rgba(0,0,0,0.991) 91.2%, rgba(0,0,0,1) 98%); mask-image: linear-gradient(to top, rgba(0,0,0,0) 30%, rgba(0,0,0,0.009) 36.8%, rgba(0,0,0,0.058) 43.6%, rgba(0,0,0,0.163) 50.4%, rgba(0,0,0,0.317) 57.2%, rgba(0,0,0,0.5) 64%, rgba(0,0,0,0.683) 70.8%, rgba(0,0,0,0.837) 77.6%, rgba(0,0,0,0.942) 84.4%, rgba(0,0,0,0.991) 91.2%, rgba(0,0,0,1) 98%); } }
+/* Sombra del color del fondo solo detrás del título: la imagen sigue viva en el resto */
+.art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(62% 62% at 8% 78%, color-mix(in srgb, var(--ground) 88%, transparent), color-mix(in srgb, var(--ground) 52%, transparent) 45%, transparent 100%); }
+.art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 25%); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px; border-radius: var(--r-pill); background: rgba(10,11,14,.72); color: #fff; font-size: 13px; font-weight: 600; transition: background .15s; }
+.back:hover { background: rgba(10,11,14,.9); }
+.back svg.i { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.back:hover svg.i { transform: translateX(-2px); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 48px; padding-top: calc(var(--art) - 235px); }
+/* El mismo color en todos los juegos: cobalto liso. Destaca por tamaño, peso y color, sin degradado */
+h1 { font-size: clamp(54px, 4.5vw, 94px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; color: var(--title); }
+h1.is-long { font-size: clamp(44px, 3.7vw, 76px); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 12px; font-size: 16px; color: var(--muted); }
+.facts b { font-weight: 700; color: var(--text); }
+.scores { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 18px; }
+.score { display: flex; align-items: center; gap: 12px; }
+.score > b { display: grid; place-items: center; min-width: 52px; height: 46px; padding: 0 10px; border-radius: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--c) 17%, var(--ground)); }
+.score > b { transition: background .15s; }
+.score:hover > b { background: color-mix(in srgb, var(--c) 30%, var(--ground)); }
+.score:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.score span { display: grid; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.score small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* Lo que manda en cada caso, a la derecha de la cabecera: tu nota o el precio. El resplandor es el de las fichas de la Biblioteca */
+.ticket { position: relative; width: 380px; padding: 20px 22px; border-radius: 20px;
+  background: radial-gradient(95% 120% at 100% 100%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%), radial-gradient(70% 80% at 0 0, color-mix(in srgb, var(--c) 8%, transparent), transparent 70%), var(--surface); }
+:root:not([data-theme='dark']) .ticket { box-shadow: 0 10px 34px -18px rgba(20,24,33,.35); }
+.ticket .rows { margin-top: 12px; --rule: color-mix(in srgb, var(--text) 10%, transparent); }
+.ticket .rows div { padding: 8px 0; }
+.ticket .rows dd.sub, .ticket .price s, .ticket .review--empty { color: var(--muted); }
+.ticket .btn--inv { width: 100%; margin-top: 12px; }
+.ticket .hint { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+.ticket .btn--soft { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.ticket .btn--soft:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.acts__sp { flex: 1; }
+
+/* El estado: la píldora lleva el color de su lista, con el mismo resplandor que las fichas de la Biblioteca */
+.state { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px 0 16px; border-radius: var(--r-pill); font-weight: 650; white-space: nowrap;
+  background: radial-gradient(110% 190% at 100% 100%, color-mix(in srgb, var(--c) 38%, transparent), transparent 75%), color-mix(in srgb, var(--c) 13%, var(--surface)); transition: transform .15s, filter .15s; }
+.state:hover { filter: brightness(1.1); }
+:root:not([data-theme='dark']) .state:hover { filter: brightness(.97); }
+.state:active { transform: scale(.97); }
+.state i, .menu i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.state svg.i { width: 14px; height: 14px; color: var(--muted); transition: transform .25s var(--ease); }
+.state[aria-expanded='true'] svg.i { transform: rotate(180deg); }
+
+.menu { position: fixed; z-index: 40; width: 330px; padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--lift); max-height: calc(100vh - 24px); overflow: auto; transform-origin: 20% 0; animation: pop .18s var(--ease); }
+:root[data-theme='dark'] .menu { background: var(--raised); }
+.menu[hidden] { display: none; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.menu button { display: grid; grid-template-columns: 8px 88px 1fr 16px; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 12px; border-radius: 10px; }
+.menu button:hover, .menu button:focus-visible { background: var(--raised); outline: none; }
+.menu b { font-weight: 600; }
+.menu span { color: var(--faint); font-size: 13px; white-space: nowrap; }
+.menu svg.i { width: 15px; height: 15px; opacity: 0; }
+.menu [aria-checked='true'] svg.i { opacity: 1; }
+.menu [aria-checked='true'] b { font-weight: 750; }
+.menu hr { border: 0; height: 1px; background: var(--rule); margin: 6px 12px; }
+.menu .menu__also { grid-template-columns: 1fr 34px; gap: 12px; padding: 8px 12px; }
+.menu .menu__also > span:first-child { display: grid; color: var(--text); white-space: normal; }
+.menu .menu__also small { color: var(--faint); font-size: 13px; line-height: 1.35; }
+.sw { width: 34px; height: 20px; border-radius: 99px; background: var(--active); position: relative; transition: background .2s; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+[aria-checked='true'] > .sw { background: var(--st-pendiente); }
+[aria-checked='true'] > .sw::after { transform: translateX(14px); }
+
+/* ── Barra que acompaña al bajar ── */
+.dock { position: fixed; z-index: 20; top: 0; left: 232px; right: 0; background: var(--ground); border-bottom: 1px solid var(--rule); transform: translateY(-101%); visibility: hidden; transition: transform .28s var(--ease), visibility 0s .28s; }
+.dock.is-on { transform: none; visibility: visible; transition: transform .28s var(--ease); }
+.dock__in { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 clamp(24px, 2.4vw, 48px); max-width: 2100px; }
+.dock__in > img { width: 28px; height: 42px; border-radius: 5px; object-fit: cover; }
+.dock__name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dock nav { display: flex; gap: 2px; margin-left: 12px; }
+.dock nav a { padding: 6px 12px; border-radius: var(--r-pill); color: var(--muted); font-weight: 600; font-size: 13px; transition: color .15s, background .15s; white-space: nowrap; }
+.dock nav a:hover { color: var(--text); }
+.dock nav a[aria-current] { color: var(--text); background: var(--raised); }
+.dock__acts { margin-left: auto; display: flex; gap: 8px; }
+.dock .state, .dock .btn { height: 36px; font-size: 13px; }
+
+/* ── Secciones ── */
+section { margin-top: 56px; }
+.hero + section { margin-top: 48px; }
+h2 { font-size: 22px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.25; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+.sec-head p { color: var(--faint); }
+.sec-head > :last-child:not(h2):not(p) { margin-left: auto; }
+h3 { font-size: 15px; font-weight: 700; }
+
+/* ── Tu partida ── */
+/* Horas y logros comparten fila a partes iguales; la lista completa se abre debajo, a todo el ancho */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(48px, 4.4vw, 88px); align-items: start; margin-top: 48px; }
+.duo > section { margin-top: 0; }
+.duo > #full { grid-column: 1 / -1; }
+.duo .sec-head { align-items: center; min-height: 36px; margin-bottom: 10px; }
+.duo h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.025em; }
+.duo h2 small { font-size: inherit; font-weight: 500; color: var(--muted); }
+.duo .sec-head p { font-size: 13px; padding-top: 7px; }
+.run__say { margin-top: 4px; color: var(--muted); font-size: 15px; max-width: 66ch; }
+
+/* Tramos: una línea de avance partida; cada tramo se puede pulsar */
+.legs { display: flex; gap: 4px; margin: 0 -12px; }
+.leg { position: relative; display: flex; flex-direction: column; justify-content: flex-start; flex: var(--w, 1) 1 0; min-width: 0; padding: 14px 12px 12px; border-radius: 12px; transition: background .18s; }
+button.leg:hover { background: color-mix(in srgb, var(--surface) 65%, transparent); }
+.leg[aria-checked='true'], .leg[aria-pressed='true'] { background: var(--surface); }
+button.leg:active .leg__bar { transform: scaleY(.8); }
+.leg__bar { display: block; flex: none; height: 8px; border-radius: 99px; background: var(--track, var(--data-track)); overflow: hidden; transition: transform .15s; }
+.leg__bar span { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--data)); transform-origin: 0 50%; animation: fill .7s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
+.still .leg__bar span { animation: none; }
+@keyframes fill { from { transform: scaleX(0); } }
+.leg__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; font-weight: 650; white-space: nowrap; }
+.leg__top > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.leg__top b { font-weight: 750; }
+.leg__sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--faint); font-size: 13px; line-height: 20px; height: 20px; white-space: nowrap; }
+.leg__sub svg.i { width: 13px; height: 13px; }
+.leg__goal { display: inline-flex; align-items: center; gap: 5px; color: var(--data); font-weight: 650; }
+.leg__ok { display: inline-flex; align-items: center; gap: 4px; }
+.run__foot { margin-top: 10px; color: var(--faint); font-size: 13px; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.next p { margin-right: 6px; font-weight: 600; }
+
+/* Últimas partidas */
+.days { display: grid; gap: 2px; margin-top: 10px; }
+.days li { display: grid; grid-template-columns: 56px 1fr 80px; align-items: center; gap: 12px; min-height: 30px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.days i { display: block; height: 6px; min-width: 4px; width: var(--w); border-radius: 99px; background: var(--data); }
+.days b { text-align: right; color: var(--text); font-weight: 650; }
+.aside__foot { margin-top: 10px; color: var(--faint); font-size: 13px; }
+
+/* Tu nota */
+.verdict { display: flex; align-items: center; gap: 18px; }
+.verdict__n { font-size: 104px; font-weight: 780; letter-spacing: -0.04em; line-height: .9; color: var(--c); }
+.verdict p { color: var(--muted); }
+.verdict p b { display: block; color: var(--text); font-size: 15px; font-weight: 700; }
+.review { margin-top: 14px; max-width: 46ch; }
+.review--empty { color: var(--faint); }
+.review + .btn { margin-top: 14px; }
+
+/* Precio */
+.price { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+.price b { font-size: 52px; font-weight: 780; letter-spacing: -0.035em; line-height: 1; }
+.price s { color: var(--faint); font-size: 17px; }
+.off { padding: 5px 11px; border-radius: var(--r-pill); background: var(--deal); color: var(--deal-ink); font-weight: 750; font-size: 13px; }
+.rows { margin-top: 16px; }
+.rows div { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 9px 0; }
+.rows div + div { border-top: 1px solid var(--rule); }
+.rows dt { color: var(--muted); }
+.rows dd { font-weight: 650; text-align: right; }
+.rows dd.sub { grid-column: 1 / -1; text-align: left; color: var(--faint); font-weight: 400; font-size: 13px; }
+
+/* ── Logros ── */
+/* Tres columnas con el mismo formato que Últimas partidas: filas de una línea, nada de bloques */
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px clamp(28px, 2.6vw, 52px); align-items: start; }
+.pair h3 { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tiers { margin: 0 -10px; }
+.tiers button { display: grid; grid-template-columns: 84px 1fr 64px; align-items: center; gap: 12px; width: 100%; min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; transition: background .15s; }
+.tiers button:hover { background: color-mix(in srgb, var(--surface) 65%, transparent); }
+.tiers button[aria-pressed='true'] { background: var(--surface); }
+.tiers span { font-weight: 600; color: color-mix(in srgb, var(--c) var(--rar-ink), var(--text)); }
+.tiers i { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, var(--ground)); overflow: hidden; }
+.tiers i::before { content: ''; display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--c); }
+.tiers b { text-align: right; font-weight: 700; } .tiers small { font-size: 13px; font-weight: 500; color: var(--faint); }
+.all svg.i { transition: transform .25s var(--ease); } .all[aria-expanded='true'] svg.i { transform: rotate(180deg); }
+.tools { display: flex; align-items: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.tools__sp { flex: 1; }
+.seg { display: inline-flex; background: var(--raised); border-radius: var(--r-pill); padding: 3px; }
+.seg button { height: 32px; padding: 0 14px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.seg button span { color: var(--faint); font-weight: 600; }
+.find { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface); color: var(--faint); width: 200px; }
+.find:focus-within { outline: 2px solid var(--data); outline-offset: 1px; }
+.find input { border: 0; background: none; outline: 0; width: 100%; min-width: 0; font-size: 13px; color: var(--text); caret-color: var(--data); }
+.find input::placeholder { color: var(--faint); opacity: 1; }
+.sort { position: relative; display: inline-flex; align-items: center; }
+.sort select { appearance: none; height: 38px; padding: 0 34px 0 16px; border-radius: var(--r-pill); background: var(--raised); font-size: 13px; font-weight: 600; }
+.sort select:hover { background: var(--active); }
+.sort svg.i { position: absolute; right: 13px; width: 13px; height: 13px; pointer-events: none; color: var(--muted); }
+/* Un logro: una fila que se abre para leer la descripción entera y cómo se consigue */
+.achs { margin: 0 -10px; }
+.achs--all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 0 clamp(20px, 2.4vw, 44px); margin-top: 12px; align-items: start; }
+.ach summary { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 46px; padding: 5px 10px; border-radius: 10px; cursor: pointer; list-style: none; transition: background .15s; }
+.ach summary::-webkit-details-marker { display: none; }
+.ach summary:hover, .ach details[open] { background: var(--surface); }
+.ach details { border-radius: 10px; }
+.ach img, .ach__lock { width: 34px; height: 34px; border-radius: 7px; background: var(--raised); }
+.ach__lock { display: grid; place-items: center; color: var(--faint); } .ach__lock svg.i { width: 14px; height: 14px; }
+.ach h4, .ach p.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ach h4 { font-size: 13px; font-weight: 650; line-height: 1.35; }
+.ach p { color: var(--faint); font-size: 13px; line-height: 1.35; }
+.ach details[open] p.one { visibility: hidden; height: 0; }
+.ach__r { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.ach__r b { min-width: 42px; text-align: right; font-weight: 700; color: color-mix(in srgb, var(--c) var(--rar-ink), var(--text)); }
+.ach__more { padding: 0 12px 12px 56px; font-size: 13px; color: var(--muted); display: grid; gap: 8px; justify-items: start; }
+.ach__more p { color: var(--muted); line-height: 1.5; }
+.ach__more b { color: var(--text); }
+.more { display: flex; justify-content: center; margin-top: 16px; }
+.none { padding: 36px 0; color: var(--muted); }
+
+/* ── Tráiler y capturas: el carrusel del Inicio ── */
+.car { display: flex; gap: 6px; align-self: center; }
+.car button { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; transition: background .15s, opacity .15s; }
+.car button:hover { background: var(--active); }
+.car button:disabled { opacity: .3; cursor: default; }
+.car svg.i { width: 14px; height: 14px; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(300px, 25vw, 520px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; transform: translateX(var(--pull, 0px)); }
+@media (pointer: fine) {
+  .rail { scroll-snap-type: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .rail img { pointer-events: none; }
+  .rail.is-grabbing, .rail.is-grabbing * { cursor: grabbing; }
+}
+.shot { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-media); overflow: hidden; background: var(--raised); cursor: inherit; }
+.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.shot:hover img { transform: scale(1.03); }
+.shot:focus-visible { outline-offset: -3px; }
+.shot__play { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px; border-radius: var(--r-pill); background: #fff; color: #0f1115; font-weight: 700; font-size: 13px; }
+
+/* ── El juego ── */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 28vw, 560px); gap: 32px clamp(40px, 4vw, 72px); align-items: start; }
+.about--days { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.about__lead { font-size: 17px; line-height: 1.6; max-width: 62ch; text-wrap: pretty; }
+.about details { margin-top: 14px; }
+.about summary { list-style: none; width: max-content; cursor: pointer; }
+.about summary::-webkit-details-marker { display: none; }
+.about details p { margin-top: 12px; max-width: 68ch; color: var(--muted); line-height: 1.65; }
+.about .rows { margin-top: -9px; }
+.about .rows div { grid-template-columns: 110px 1fr; }
+.about .rows dd { text-align: left; font-weight: 550; }
+
+/* ── Completar ── */
+dialog { border: 0; padding: 0; color: var(--text); background: var(--surface); border-radius: 22px; width: min(460px, calc(100vw - 32px)); box-shadow: var(--lift); }
+dialog::backdrop { background: rgba(8,9,12,.66); }
+dialog[open] { animation: pop .22s var(--ease); }
+.dlg { padding: 24px; display: grid; gap: 18px; }
+.dlg h2 { font-size: 20px; }
+.dlg__n { display: flex; align-items: center; gap: 18px; }
+.dlg__n output { font-size: 52px; font-weight: 780; letter-spacing: -0.04em; line-height: 1; width: 92px; color: var(--c); }
+.dlg input[type=range] { flex: 1; min-width: 0; accent-color: var(--c); height: 28px; cursor: pointer; }
+.dlg label { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+.dlg textarea { border: 0; border-radius: 12px; padding: 11px 14px; background: var(--raised); font-size: 14px; font-weight: 400; resize: vertical; caret-color: var(--data); }
+.dlg footer { display: flex; justify-content: flex-end; gap: 8px; }
+.lb { background: none; width: min(1280px, calc(100vw - 48px)); max-width: none; box-shadow: none; border-radius: var(--r-media); overflow: hidden; }
+.lb img { width: 100%; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: var(--r-pill); background: var(--inv-bg); color: var(--inv-ink); font-size: 13px; transform: translate(-50%, 160%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; white-space: nowrap; }
+.toast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .4s var(--ease); }
+.toast button { height: 30px; padding: 0 14px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--inv-ink) 12%, transparent); font-weight: 650; }
+/* Solo del mockup: para saltar entre casos */
+.mock { position: fixed; right: 12px; bottom: 12px; z-index: 45; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--inv-bg); color: var(--inv-ink); box-shadow: var(--lift); }
+.mock button { height: 28px; padding: 0 12px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.mock button[aria-pressed='true'] { background: color-mix(in srgb, var(--inv-ink) 14%, transparent); }
+
+/* Más estrecho: el enlace a Steam ya está en «De qué va» y la fecha, en la lista completa */
+@media (max-width: 1500px) {
+  .ticket { width: 330px; }
+  .hero { column-gap: 32px; }
+  .acts > .btn--icon { display: none; }
+  .pair .ach__r span { display: none; }
+}
+/* Dos mitades estrechas: del objetivo queda solo la bandera */
+@media (min-width: 1361px) and (max-width: 1640px) { .leg__sub > .leg__goal > span { display: none; } }
+@media (max-width: 1360px) {
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  .duo > #logros { margin-top: 44px; }
+  .about--days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about--days > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1240px) { .dock nav { display: none; } }
+@media (max-width: 980px) {
+  .hero, .about:not(.about--days) { grid-template-columns: minmax(0, 1fr); }
+  .ticket { width: 100%; max-width: 460px; }
+}
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .dock { left: 0; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 64px; background: var(--surface); justify-content: space-around; align-items: center; }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); min-width: 56px; }
+  .tabbar a[aria-current] { color: var(--text); font-weight: 600; }
+  .canvas { padding-bottom: 150px; }
+  .mock, .toast { bottom: 76px; }
+}
+@media (max-width: 760px) {
+  .pair, .about--days { grid-template-columns: minmax(0, 1fr); }
+  .duo .sec-head p { display: none; }
+}
+@media (max-width: 640px) {
+  .canvas { padding: 14px 16px 150px; }
+  main { --art: 370px; }
+  .hero { padding-top: 190px; gap: 22px; }
+  h1, h1.is-long { font-size: 42px; }
+  .facts { gap: 2px 14px; font-size: 14px; }
+  .scores { gap: 10px 20px; }
+  .score > b { min-width: 46px; height: 42px; font-size: 19px; }
+  .score { gap: 10px; }
+  .score span { font-size: 13px; } .score small { font-size: 12px; }
+  .ticket { max-width: none; }
+  .tiers button { min-height: 40px; } .ach summary { min-height: 48px; }
+  .back, .btn, .state { height: 44px; }
+  .btn--icon { width: 44px; }
+  .btn--sm, .dock .state, .dock .btn { height: 40px; }
+  .acts > .btn--inv, .acts > .state { flex: 1 1 40%; justify-content: center; }
+  .acts__sp, .acts > .btn--icon { display: none; }
+  .acts > .btn--quiet:not(.btn--icon) { flex: 1 1 auto; padding: 0 12px; font-size: 13px; }
+  section { margin-top: 48px; }
+  .duo h2 { font-size: 24px; }
+  /* Los tramos de duración, uno debajo de otro: nombre y horas se leen sin cortar */
+  .legs--goal { flex-direction: column; gap: 2px; }
+  .legs--goal .leg { flex: none; }
+  .legs--goal .leg__bar { width: var(--len, 100%); }
+  .sec-head { flex-wrap: wrap; gap: 2px 12px; }
+  .tools .seg { width: 100%; }
+  .tools .seg button { flex: 1; justify-content: center; height: 40px; padding: 0 6px; }
+  .tools__sp { display: none; }
+  .find { flex: 1; width: auto; height: 44px; }
+  .sort select { height: 44px; }
+  .rail { grid-auto-columns: 84%; }
+  .dock__in { padding: 0 16px; }
+  .dock__in > img { display: none; }
+  .dock__acts .btn { width: 40px; padding: 0; }
+  .dock__acts .btn span { display: none; }
+  .mock { left: 12px; right: 12px; justify-content: center; }
+  .mock button { padding: 0 9px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.500c0 2.300 1.500 4 3 5.500l7 7z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.500 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></symbol>
+  <symbol id="i-inf" viewBox="0 0 24 24"><path d="M6.500 8.500C3 8.500 3 15.500 6.500 15.500S11 12 12 12s2 3.500 5.500 3.500S21 8.500 17.500 8.500 13 12 12 12 10 8.500 6.500 8.500z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.500-5 2.500zM9 21h6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.400 11h10.200L20 7H6"/><circle cx="9" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" aria-label="Navegación">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="var(--step-3)"/><path d="M8 7v12M18 7v12M8 13h10" stroke="var(--ground)" stroke-width="2.4" stroke-linecap="round"/></svg>HubGames</a>
+    <nav class="nav">
+      <a href="inicio-refract.html"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+      <a href="biblioteca-refract.html" aria-current="page"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</a>
+      <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Bandeja<span class="n">4 por clasificar</span></a>
+      <a href="#"><svg class="i"><use href="#i-trophy"/></svg>Logros</a>
+      <a href="#"><svg class="i"><use href="#i-heart"/></svg>Wishlist</a>
+      <a href="#"><svg class="i"><use href="#i-chart"/></svg>Estadísticas</a>
+      <a href="#"><svg class="i"><use href="#i-pad"/></svg>JUDI</a>
+      <a href="#"><svg class="i"><use href="#i-rank"/></svg>Ranking</a>
+    </nav>
+    <div class="side__foot"><span class="avatar">A</span>Alex</div>
+  </aside>
+  <main id="main"></main>
+  <nav class="tabbar" aria-label="Navegación">
+    <a href="inicio-refract.html"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+    <a href="biblioteca-refract.html" aria-current="page"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</a>
+    <a href="#"><svg class="i"><use href="#i-trophy"/></svg>Logros</a>
+    <a href="#"><svg class="i"><use href="#i-heart"/></svg>Wishlist</a>
+    <a href="#"><svg class="i"><use href="#i-pad"/></svg>JUDI</a>
+  </nav>
+</div>
+
+<div class="menu" id="menu" role="menu" aria-label="Cambiar de lista" hidden></div>
+<dialog id="complete" aria-labelledby="dlg-t"></dialog>
+<dialog id="lightbox" class="lb" aria-label="Captura"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mock" role="group" aria-label="Casos del mockup">
+  <button type="button" data-case="jugando">Jugando</button><button type="button" data-case="completado">Completado</button><button type="button" data-case="comprar">Sin comprar</button><button type="button" id="theme">Tema claro</button>
+</div>
+
+<script>
+/* ── Datos ── los de las tiendas son reales; partidas, notas, fechas y logros conseguidos son inventados. Logros: [nombre, descripción, icono, icono gris, % de jugadores, oculto, fecha] */
+const ACH = {
+  870780: [
+    ["Elige que te elijan","Consigue el arma de servicio.","6f0314176c570dfbc06c0f532f59eca4420d09e6","274fd6954f0d679f86d4c706ae86df9b5277a727",89.6,0,"2025-03-04"],
+    ["Pueden producirse manifestaciones alteradas",0,"ef4d7d8a40ab441dca81c390a01fd06c1432d6b3","9458bccc1a102ae719f28304943a66983018f280",22.6,1,"2025-03-30"],
+    ["Crecimiento agresivo",0,"22cba86f22c3f3f81373670ee209d23a24398e22","00574a9f4585801655a4788ca22c5f14ee3adfdc",20.9,1],
+    ["Jefe de comunicaciones",0,"460bed87d0faecea8976f7d8a26267945205a6c9","64587808fa51fa2a79a6cf136232c6b94f7f4b2d",15.4,1,"2025-04-12"],
+    ["Arquetipos vivos",0,"74f30622a42f1ae2532c112410af8e46d1aee122","0bcb4ed6a5c2caaecb3dbdcdc8f25b8ef35a73e7",24.9,1,"2025-03-29"],
+    ["Fenómenos astrales",0,"a0d35ff27b79a26d7a876009482f998c32525653","f18ca4e64a604426ca7abeed676ec4a07dc8dceb",31.1,1,"2025-04-11"],
+    ["Bienvenida a la Casa Inmemorial",0,"25bd55f5928e01f0b6b1409c9d061f515a7f96d6","9cc71a42a899042f875658a777ca61c00e85d6d0",79.4,1,"2025-03-03"],
+    ["Oyente desconocido",0,"7089cd9389ee6daea1c31994318cfe3d0e19401e","c0dd89a9663364fd32f0712b369355242f95cee2",64.1,1,"2025-03-05"],
+    ["Anulación manual de director",0,"3c8769de243a101bf997461019200f004985c7df","ad48f7bfedd991a6e78b69854ce860ecc43b5673",52.1,1,"2025-03-09"],
+    ["Club tradicional",0,"73120b304431feb51c2e5ba6f9b466d9041d008e","cdc11c720398507efafdc1b30f476a24e1d817ea",45.2,1,"2025-03-12"],
+    ["Umbral",0,"fa05385239a161c271514aebcdc9dab5b467e369","c7f3fcd969edb28fa69749d1ba3a7f344785372e",41.4,1,"2025-03-16"],
+    ["Guardiana de mi hermano",0,"2b8ea5bf79210b242c5bd0dc4a07cda5ff342599","8ff309dacbf7672372c5e0b35fc01e9518845b3d",38.2,1,"2025-03-25"],
+    ["La cara del enemigo",0,"69d5f21aa029268ab97ba638764141fa1c6e7a2a","a94bd9afa66fb4f8a42beea4b8503d69ddf6a78c",33.8,1,"2025-04-04"],
+    ["Tango finlandés",0,"239b456c801228c51ff1e7a30fcc948571c125cc","ba0e3ae63b2e0d8f7e28a204220481eed24349fe",31.3,1,"2025-03-25"],
+    ["Polaris",0,"8a19ccde6c938413d23b3b620313be0bffa3abfd","61a68833c00a2cc440418f6dd69dffa7edd7a856",30.4,1,"2025-03-23"],
+    ["Asume el control",0,"a0f5be3a009a7ede5e0a962d63939839ef2897e6","a01a45b90fd2498e26b358a0d97d31b8caae34e3",30,1,"2025-04-05"],
+    ["Poder paranormal","Consigue la habilidad Lanzar.","06b2be761f6b3ed75ac477abea14ff464d705507","2e258555a842eecb2ae9116fa1958d139bdfb387",72.1,0,"2025-03-08"],
+    ["Telequinesis aislante","Consigue la habilidad Escudo.","6fb95d49dc9c6447f27533ffa8d0327c0a4d7ce9","66d4044c543f12727c5c85e88e51dff14b963c2b",42.7,0,"2025-03-21"],
+    ["Cambio de posiciones","Consigue la habilidad Evadir.","223408d0cb77330cbfbb4b640014daeaff17f2ca","db406482323054c8d1347c1c0c09e6af662d7f8a",56.6,0,"2025-03-07"],
+    ["Ocupación psíquica","Consigue la habilidad Dominar.","206b7a924719dd44fda81413e7c0febda30c80f4","efaea92c873b6489aba7abb63288cc9b91dce738",39.3,0,"2025-03-21"],
+    ["Pensamientos elevados","Consigue la habilidad Levitar.","c6d5576f0d116ef2872cc70837b9285f9097acce","925dee7d8c6a7132b54764c526a90c444192a7e0",38.4,0,"2025-03-28"],
+    ["Nicho de mercado","Encuentra todos los lugares ocultos en la Fundación.","10e9630c27c84298b077f62f82ca925449acb97d","a47ffd8f7c4108cc5429d6f41262ad44e037afaa",4.2,0],
+    ["Uno de los nuestros",0,"e61a53d1fcdbb095baa12d808735d02b2a39fa50","f2d6623bc6e0b382c9babb6922f7a24d245482c2",4.6,1],
+    ["Actuación estelar",0,"c99a690513b489921a4c52cff2baa9ba46faa5e0","89ddd1c36cd6d2fd3e4bd2575a93dce587d26f40",13.3,1],
+    ["Fontanería astral",0,"c3349ccd10a1c1d08a50424d49601030ddc4831d","048392285bd7034e7c67ec276f22ab89d98315a5",16.4,1,"2025-04-09"],
+    ["Metodologías conocidas",0,"9c9321514c98998331fa2f00b27ca15386019ce5","cb5e06092b77145c44814135545194fea20253eb",21.1,1,"2025-04-13"],
+    ["Investigadora jefa","Encuentra el 80 % de los lugares ocultos del sector de investigaciones","de221e59d5050ed6b6dfe1d7e98d90c4c2981a12","43234bd62fa8cb485b09b5ad90e2a8a39cf428a5",5.3,0],
+    ["Expendedora compulsiva",0,"cb6cb50784a2048e8a011e755858458fffbe4beb","77e749df509af3ca6f08d6b23779325d829ad1c9",3.5,1],
+    ["La tercera cosa",0,"d50977cb60776bb9b8d0b38db8e9a8e243e0450e","76403edc040d43515fe30a4b9ed778e7341d54ec",17.2,1,"2025-04-03"],
+    ["Descanso en el trabajo","Juega una partida en modo Arcade","b567bace57e5d9580488111aa2a985c7dc6e73da","8bcab97505e673077f5a67357f9d4b20e8d1350d",13.5,0,"2025-04-08"],
+    ["Construcción astral","Construye una forma de arma o una mod.","ec3204db5ae84c062cfc88c9207da1a5f6be3a7c","5833975f1c3a322af51da71734073c6556f53399",60.5,0,"2025-03-10"],
+    ["No reglamentario","Mejora cualquier forma de arma a nivel 3.","8bf6a0700e2c0f2192a2706079796a611b46f7c6","0ceba759244384cda56ca519ac4b7c8486d0e200",30.6,0,"2025-03-24"],
+    ["Desarrollo personal","Desbloquea las 3 ranuras de mod. personal.","2038eee5ef7e9c3304d72e46c149764f5ebbdcbc","889f60ce561b7905555e66d76ecd0260a7011c48",38.3,0,"2025-03-14"],
+    ["La importancia de la sinergia","Completa 5 misiones secundarias.","74d19e864269ffc772c5ac431d35fa989b6bd375","6aa97896f3185531d683335d52280dc7cd398df9",36.4,0,"2025-04-03"],
+    ["Cooperación entre departamentos","Completa 10 misiones secundarias.","d1490e4610328f5a20ac42f30b425423736bdcf2","67bc9e0c8e9557cd90d116004ba48f126b240c10",26,0,"2025-04-01"],
+    ["Unidad de respuesta de crisis de la AFC","Completa 15 misiones secundarias.","86800341d7b328f0aa37a36fcdf26e687526c207","ddaeef28a5a121518c8f041d7f55beb1ea03e657",21.1,0,"2025-04-17"],
+    ["Colección paranormal","Consigue más de 100 000 de Origen.","229b7695a24522eb3396a3bdcb5d6ab36693d0b2","97ebc99ce8baaa99dc660c0b77db21a723f0290b",41.5,0,"2025-03-18"],
+    ["Defensa interdimensional","Mata 1000 Hiss.","5c9ddc17cb8b4ef8004a6266494bbfd3f22b8737","1d21ac52cbcb498014034f65829ff62e277ff62a",29.2,0,"2025-03-31"],
+    ["Paracapacidad","Desbloquea 1 mejora de habilidad.","a1b08121a90eca8f83854cd94597c210aac4270e","71ef865dcfdef564c26cba399f0251bf6dca9175",62.2,0,"2025-03-06"],
+    ["Paracapacitado experto","Gasta 50 puntos de habilidad.","e376850d5abdbeceed284c101a52ac63c1759294","8ca76a82cb88ed63893efdcf0469a089d8fff4aa",29.1,0,"2025-03-22"],
+    ["Paracapacitado maestro","Gasta 100 puntos de habilidad.","737b4e526e0a31238096681fd883e83146825363","acad215dce793b4aeb941dd90fc6ee2db2d85406",15.5,0,"2025-04-14"],
+    ["Pensamiento ritual","Purga 5 puntos de control.","a82e73bbe3faa171c43aa3f5a3b4e3790aa1c6a0","5d63b0eb3ca1b98395a3a88cc4f95ab5a7a382bc",58.5,0,"2025-03-14"],
+    ["Intuición de rituales","Purga 10 puntos de control.","b9fcb6a45c674d0582d035d2aa23199badd3d2a7","952c9248def5a54929c4f16f9c1b9f4b983d6ea7",48.1,0,"2025-03-18"],
+    ["Estudiando el patrón","Purga 25 puntos de control.","e5bda62eb34b6e9e43e07a4859e9d682f7684bf3","803626fa24b62136328ad9c6f8cdff2a0d6a9a2d",33.5,0,"2025-04-07"],
+    ["Colección extraña","Consigue 40 coleccionables.","3f278d4d144b7eee1b6772f14b11ed5d47095d79","5264ce489f3f0380de9a32419fc6cb5acd510aaa",64.4,0,"2025-03-07"],
+    ["Registro oficial","Consigue 80 coleccionables.","bed4afbc2bfa42c651da9064d75f3301b1ec2563","2e49d0a9b9f88f642ed8f6435708800e41c169d2",47.4,0,"2025-03-15"],
+    ["Archivista de la Agencia","Consigue 120 coleccionables.","3e2c73d19151d76b3a3bd5a837b00e104a8a9994","a7244e6b551aac8e812bd385b5438c97d1a4ac02",39.5,0,"2025-03-19"],
+    ["Intruso cognitivo","Controla a 10 enemigos con la habilidad Dominar.","ec75519b652905a29dbd48dc17fdc335b4e52b20","547fe74a02f597029a441277659a74825b48e56d",36,0,"2025-03-26"],
+    ["Material inestable","Mata a 50 enemigos con la habilidad Lanzar.","84ea2db55c87bff414449719a9005753fdc35d48","f24054d26f03ad6bc9b728665f81aed704f71693",51.9,0,"2025-03-11"],
+    ["Restos volátiles","Mata a 10 enemigos con la habilidad Estallido de escudo.","3732798f24cc815c029ecdc80a7c8bc9137bf4da","e4523789254277632e6a04526d8329018a143d6f",8.3,0],
+    ["Procedimientos adecuados","Usa Lanzar con una granada o un cohete.","5c2be1b88a62648fb8201d5fb1be1411069e8799","9d8ce5eeeae11006fdcb887e51aba32216f1286e",45.3,0,"2025-03-13"],
+    ["Juegos de guerra","Completa 5 contramedidas del Consejo.","2a5e2a6f6be2d4138d6dbeb97d61f6e64300dc6b","8ff1c1ad6bde8b8f2a1114f79b67248c3c0474c3",23.1,0],
+    ["Estrategia astral","Completa 25 contramedidas del Consejo.","1e9843a32dc5fc0ea3348342c411dd187b4c64af","cc9b2b971062e21823557977daf003b725568ed1",6.3,0],
+    ["Primero en llegar","Completa 1 alerta de la Agencia.","db60dd12d4d7f7b4ec464e7532dbce9850570fe4","1d7d617f115e69dd46ecdd987f28462894c4e8a5",33.3,0,"2025-03-29"],
+    ["Gestión de crisis","Completa 5 alertas de la Agencia.","44e1de9ace79da7406f60d62fbe71e07b756e557","ea672f0661a45bd4d48d51a4170e3e8f1a017b7e",12.6,0],
+    ["< Hacer/Deshacer >","Usa Forma y Fractura 100 veces en total.","37397a49b16ffd7171179384871a134cf0ac4096","48f6fa1c6bae8118883bbbfbfffd38c7f4579beb",18.2,0,"2025-04-09"],
+    ["Ambiente de trabajo hostil","Mata a 50 agentes aguzados por el Hiss.","e39b69b72667579f6bf76a887b51cd2ede5dfd40","d3c2b8a98a30a53188707349470d8884d20c7b34",15.7,0],
+    ["Trabajo apresurado","Mata a 100 enemigos con Acelerón de escudo.","cf937e72d8f0f5f9a2c37b28da7253ae69b23f11","6c4579fd164c925960a9e03659bd6e6e5a02b684",3.9,0],
+    ["Investigación subterránea","Consigue todos los coleccionables en la Fundación.","af37362cbed99de0234652612780e6e6e9e6c5c6","3482ef2527d6d693a0d915ba5a287268e2b3f87f",4.2,0],
+    ["Personal de apoyo","Despliega a un soldado que mate a 5 enemigos.","9e5b8253efaf6758371c64126f6d7daa27c5aa18","40b4e5bef5c9e2cce4e638fbdcea3e931222753a",4.2,0],
+    ["Entereza fundacional","Completa todas las misiones en la Fundación.","e6a9f14cfd3d0dcc1fd1845911728f66da80ef76","93d6409fcc681cfcd630a361899df4e97686b4b2",8.3,0],
+    ["Reventón protector","Mata a 50 enemigos con la Reventadora","ff0040d017e8a00dd671a1b04d9ba00298ba86d9","708ad57e2b99afa8730d9929aebfa05bf8f55b81",6.9,0,"2025-04-16"],
+    ["Mente elevada","Mata a 25 soldados en el aire","1e009cb31f626022aeb28a6b2881643539d08339","69b2c30693da05383761ce0eeb8717f22d3cbd8f",7.2,0,"2025-04-15"],
+    ["Aplicaciones múltiples","Usa Multilanzar para golpear a 3 objetivos","7946c94e6b877284f30909fcb82c5571a128b04c","bb3ea8510acc9d4a1ce2e6b35615c8b8c76d2fc4",19.6,0,"2025-03-31"],
+    ["Investigación a fondo","Encuentra el 80 % de los coleccionables del sector de investigaciones","c5f2ccbc86a979817bed3ff41e6d17b40cabf168","83a1ff043dd337890a0741cc46ea29fab1bd52ba",15.8,0,"2025-04-06"],
+    ["Ingenio tecnológico",0,"302cb73d5a0f86b6daaaa67be30f80ac84086cee","e35a24dc1092454842fd6f26c42ada1531208b3a",5.2,1],
+    ["Reventón de poder",0,"7ab239c3022fe83c46cbee1662149a610b786bf6","b4f7d1e234e99aee794adaf3b1a88d421ef3e7ff",10.7,1,"2025-04-11"],
+  ],
+  883710: [
+    ["Bienvenido a la ciudad de los muertos",0,"61eab059da93026fdff6dd4597ee87c5939f0929","16cfc49d01344913528c25ea11df2bfcd1b1f1cf",94.9,1],
+    ["El camino de la diosa",0,"a5d811701a15e70663870ba8090ba3edd839c2db","344901183389ff857a45107de3db2392a78c54df",73.4,1],
+    ["Lluvia interminable",0,"ab84120df2eba29bccf04126ae964cc78156d800","daa3a064dbc6ad8df91428abef1f24381a824e91",61.7,1],
+    ["Pirateo completado",0,"336e45714c8663d4ffe536c81a127176f520af48","72e3001bd2d83d6b1d48eb84fd0bbfd707bf7d42",56.4,1],
+    ["Juguemos al escondite",0,"9d01963c061a56e39036f76183402229289eb38a","68137cf8f35ea7d33adf9c030d5e43be66149bdc",39,1],
+    ["Necesitas una ducha",0,"ab7edacd0e7478f1338800d50034798edbf94f68","f70fb485b16f860001f46b601010274e6e77203f",57.7,1],
+    ["Nace un héroe","Completa el escenario de Leon.","6fd6449a3aa8909f9760cd5899e78b00846357c3","aec9f3abc08a82e4c9fef76857cc4c24a2816bf8",51.9,0],
+    ["Nace una heroína","Completa el escenario de Claire.","2873cc97e0f7b05fa24f09c60cc64156a170f506","de5f3ab49300507accbc11e6d9e12916d38a2d13",36.2,0],
+    ["Paraguas con agujeros",0,"d8eb06689661e95b79fc5c63ac5c43269f680000","8c5e050107b73a7fface6abb85313c67bced0b25",28.1,1],
+    ["Manual de supervivencia","Combina dos objetos.","d2d4e533f6e7a3cfb8542de5861ff63a60ca7bb6","bfd40eddd6e65342e2e6dc4f6e2560c7da82bf93",86.4,0],
+    ["Bolsillos extra","Aumenta los espacios del inventario.","bdfb992554bb57f830f2e43e26abd3d12f9446b7","349f8fda66b0c0da8408af3217349175694c6701",83.1,0],
+    ["Esto es personal","Personaliza un arma.","7d9dc81dd117b596a8ec59ea4effd8b3f2e513b0","ac81d1aac560967fa91f6ecde8c6bb642481ca4f",80.4,0],
+    ["Ni pistola ni pistolo","Derrota a un enemigo con un cuchillo.","7468ff9d6c6df2343d3d0b8f8c3344520c98d97c","5109ef152d19b00fa88fbeb388b4e8f7580330d7",61.4,0],
+    ["¡Llévate esto!","Contraataca con un arma secundaria.","bbd4b9a77110bb46a086094efd26e0f1ba264b35","097e7946db247778282a711f9a57d3425f9c0b7e",85.2,0],
+    ["En lista de espera","Tapa una ventana con tablas de madera.","d7570d2b0804260afde59a5e004b1ab94dcb711f","00656d288d73778ddebd815daae2788afed1d492",83,0],
+    ["Mapachicidio","Rompe un Mr. Raccoon.","548c76314fd3d707f1ca32857115eec89d4e4c90","66adfa87b4ffbcd3f4d6a6a425399d9f08545e15",65.5,0],
+    ["Una mente abierta","Abre una caja fuerte portátil.","ded65e5f81af37b77079efc0f8ec2f44be2082c2","a0c881a8a273caa266584ebc3975489731240066",78.7,0],
+    ["Aprendiz de ladrón","Abre una caja fuerte.","be77cb4504a04bf791bca1d7c3582467cdd3f406","18e5df7c9912c633d8924b3715f96e60fdc32686",82.8,0],
+    ["¡Que aproveche!","Activa la granada que se trague un enemigo.","c731f2e9235b77b2ec34f5e4fc885b3ee7f716c2","1ff1d42c3309c53047a08350ed5ad23916e994d1",60.1,0],
+    ["Redada zombi","Elimina a 3 enemigos a la vez con un arma secundaria.","a28fe7c7cde4f333383a69ed3477f4bdfa51f5fe","c7b4314571a1c614e8a2f3c29e017f13e55ca70b",28.1,0],
+    ["Tiro al plato","Dispara a un perro zombi o a un licker en el aire.","108335d6cdae6fc845edf8faf513f91fcf6c13d0","72675097b49fed60864ddd72c9cdd81312059003",55.4,0],
+    ["¿Oyes ese pitido?","Deja sordo a un licker.","f329c20eafa527a3bf8c77c3918211bcd598b91b","965afd7e7c5821b3bec4b3363e304ef01cea574e",56.9,0],
+    ["No te va a hacer falta","Quítale el sombrero a Tyrant de un disparo a la cabeza.","6479ac999f7cb4a3d10e80240d83db9c8861db14","e7fce93b9307da94bf3cdec4aa330722917131dc",57.6,0],
+    ["¡Te tengo!",0,"accff53e7dbe2f97c447411908076769736935f2","5e27260933ccfc6183ba611409e6c235f9ab150a",25.8,1],
+    ["Cazatesoros","Encuentra 2 objetos ocultos con pistas fotográficas.","6bc490e1107d1e2f1e781774ece1a792fd0d605a","d387aef7bc4e443dd4f3c3443bfd1a51a346973d",21.7,0],
+    ["Insondable","Expande al máximo los espacios del inventario.","829617605cf477626436968af3c5be33f25671c8","0add6a31c17727ae1ebdcc6c0df771a40e8664ab",40.7,0],
+    ["Espía escurridiza",0,"0d5cda069c33a54d3958ed80fc21baa4e74d477a","70cf4a9bff07139ea79b950d1665a94271b8a5c1",6.8,1],
+    ["Joven prófuga",0,"dfdbe396ad83b084385fcbcf2270623faa34184e","faefbe4a5aef0a6015a114cd79fcc88ebe6ad5f1",7.2,1],
+    ["El tiempo es oro",0,"71efb8d837583a0c3779f56773270e3d36181244","b446f35861802cccb1ecf335aed58434f47e5724",24.3,1],
+    ["En un santiamén",0,"41c00e9b358ed649503ece2a6150b26003ed06dc","b1095159ee98ebb69ebb698d4911cffbb66d509a",30.7,1],
+    ["Bibliotecario","Lee todos los archivos.","9297e09446a0c9f2ad4b4c3ac910d3127175b042","b910c560e396641ff09e3b2b2629495fa13955e1",6,0],
+    ["Mapachicidio total","Destruye todos los Mr. Raccoons.","950ab842956f9669977c27d42f6374b317f67ed3","7543a0625ae4498e329fb5ccf65c09d9fa9672e2",6.7,0],
+    ["\"Master of Unlocking\"","Abre todas las cajas y cerraduras del juego.","d6a6a438dbe5ff0d1c75d0299414de979ba26f32","6548f725c0025e4cec6991d4df41df107972213a",39,0],
+    ["Leon \"S.\" Kennedy",0,"5512bb72e6be423c0c054c9e492319af551176fa","e81a9e434fc6e8f53cf0a4abab4ee3eb36f4cbca",10,1],
+    ["La heroína escarlata",0,"eb13234e4deee05d1a3eb59426c094cfe0efb624","41aa26da4c071e0304e1909825b37f65c347d394",9.7,1],
+    ["Un primer día nefasto","Completa el escenario de Leon en modo \"Hardcore\".","3f3e8c925b26bf25f001735fb47156f25153cd2f","d9c56351538306dc368f9a250fc119f8514aca75",10.3,0],
+    ["Viaje de ida y vuelta","Completa el escenario de Claire en modo \"Hardcore\".","f49b48aad16e4c04e5bac039384382b437dc9f8d","4f0e0ef7c51c05d55bd4196bbb35417d7e709181",9.5,0],
+    ["Frugal","Completa una partida sin usar ningún objeto de recuperación.","72a9c3e37a3ee233d657a92dcca035cf2b955cac","bfba97631e333d538db38113a82a4b90716112f4",9.6,0],
+    ["Minimalista","Completa una partida sin abrir el baúl de objetos.","babb5dd99fb2ddb5220d5b37397d573e54d83f0d","e2fdda8b697cd92c82f44bd7472f5f9ab51e6ff4",6.5,0],
+    ["Pasito a pasito","Da 14000 pasos o menos en una partida.","8b7c1834f8eb6b25d53cfab4ff6ae7b117821ea6","af08b9421fc2af325aa702174d87180b0810aa10",7.8,0],
+    ["Mr. Death",0,"d91350129de16ad6c5b2161bfcb5c49fbb1324b8","aedad9eaf7c9dfaadafc2abab3cdd5d4742a5c69",9.5,1],
+    ["Un sheriff de primera",0,"90310066ed37e94d8b7fe95e52244060690bf58a","85369651e191f64f3163877a08bbbef430b3e97d",6.7,1],
+    ["Pillados","Destruye todos los Mr. Raccoon escondidos en el modo \"Los otros supervivientes\".","939c1dddd3582d05e6dee2881dad587c88ef87c3","9ae15224c7efbffa4d4c51648e2a51628f76ee05",4.1,0],
+    ["Firmado, Jill","Lee un mensaje escrito por Jill.","98d9495184eb012891ca6d25064ae9a5bcb5956d","7957f02f3bf90479ac3425c86de117764a67a6c9",51,0],
+  ],
+  1105670: [
+    ["Curri de arpía",0,"efe45004959728532840a4c3bb1231ea1b21b144","5fc4179fdbdca216c17b953f17357042c6d184aa",42.4,1,"2026-10-13"],
+    ["Cazadores de mitos",0,"bdb93fcc1a43cc03daf99066776480e237af4665","4ba80206c1cb5c8696403b60267046dc9573c346",25.2,1,"2026-09-29"],
+    ["Deforestación",0,"3abadca42b96ff556362d74237a61e3866a733e3","3191973018ef018e0b786f7bf73fc81b20cb0ac2",16.2,1],
+    ["Regicidio",0,"973407d64305c03806017c7b9829641fc158f7b8","6533163d2911853a5d0b9f8c9b1b70d67e01bda8",7.7,1],
+    ["The Last Spell",0,"4279177d195aae1963974fdfc9cfb3d7a66b5442","49925d22b799452a8f59527bc4f28b3a1adafa79",4.7,1],
+    ["Preparado para la batalla","Desbloquea todos los tipos de armas","449182c945078d2fdcc6dabd5178709b0625ca00","105a6121be0745b41f69df93bc1b529ad385ddad",31.8,0,"2026-10-08"],
+    ["Devoto","Desbloquea tu primer favor de una diosa","026681918468c680a6f94f54c55af6717f855a05","a9fe65bc409884ce32c79e1ebe3e9457c1880285",66.4,0,"2026-09-02"],
+    ["Destello de oscuridad",0,"ff134a94c2e623b23c02528193ac21c5da952885","1844be18f5142a96eb866454a7bc448c2368e781",36.7,1,"2026-09-16"],
+    ["Centelleo de luz",0,"c3b2a8d72ba5f5b1bb90cd91304fc3361d145ea7","8743ac1a78b3707b93e643de650dea5a9eed9b20",37.7,1,"2026-09-14"],
+    ["Barra libre","Construye tu primera posada","080b52264becd6830ce043f07082571c919678c3","938efd42c64dfe03ba0d946477bfe30f99d9cb37",52.4,0,"2026-09-06"],
+    ["En ocasiones veo muertos","Construye tu primer edificio de la vidente","e5979fa2c30b01e183cd0b8aee39ea0eb1f3ffc3","78b12b3365ad0fc8d10d308efb201d9c3ec6490d",36.1,0,"2026-09-19"],
+    ["Arquitecto","Construye al menos un edificio de cada tipo","8dc489cfc8695c3d22abcb99465cc73b7a2013d7","1718b28cae6cbfdf4f5fa1a704c583c9bbc5fca2",2.3,0],
+    ["Visionario","Rompe sellos con 50 presagios distintos (sin usar el modo desatado)","6fa30bf442af3e4006e9e4e2ce4d34f4cfca4632","d8e7d872d1b9b94b8e939957b1ed8056e6b46012",0.3,0],
+    ["Equipo de ensueño","Consigue 6 héroes en tu equipo","5ee05316cfa59b42ab4343099434120cb224edb7","d8d01c2d07d80fe5046f03856f1e67fde3a14d5a",30.8,0,"2026-10-30"],
+    ["Sindicalizaos","Consigue 12 héroes en tu refugio","7f09a49f66f1c2234a0ae613d867a4c66398f665","86485f947f2f86d7e29d3d19a8e15b6a7fe78fa4",40.4,0,"2026-09-26"],
+    ["Dulces sueños","Rompe un sello sin que el pánico descienda de nivel A","f2be4172707cc8f6fdf6ce25f7a3b2315f686185","917215c11d448b6e25a93dde35c72964c8530638",34.5,0,"2026-09-23"],
+    ["Vórtice mágico","Usa 500 de maná en una sola partida","2d828a22ac0a78f997c633d627dc40cd56a4ed23","38fae448ae6b9302782d7d3b14b49d87565f90c5",37.5,0,"2026-09-17"],
+    ["Liquidación de mercancía","Vende un objeto de rareza épica","7794ac948b63d310541fc061cf93993c4ebb2c1f","3dfabd520fea69660fb319516d4e6686538a30d6",31.1,0,"2026-11-10"],
+    ["Miedica","Usando a la vidente, repele la niebla hasta la distancia más alejada del refugio","a76776d39f6589ea6008622fa00e2305117df6f9","c7b2b692b6f4852dde584cd3ff0f7e782a224198",11,0,"2026-11-24"],
+    ["Solo en el refugio","Prepara 40 trampas activas para el comienzo de una noche","0cbc1e1adb1cdd68839ec592d6b5f4ab51753f65","74b31872ea8eeed46d60e4ae2dc8ab8878546acd",15.9,0,"2026-11-27"],
+    ["Fábrica de guerra","Fabrica 40 objetos con los edificios de producción en una sola partida","6d0acf68aec89843cdeeb8257edcd753bd7baee0","3b246685a67db9fa4988eba87eb18f64d4f901ff",19.5,0,"2026-10-16"],
+    ["Bricomanía","Construye 60 muros de piedra reforzados en una partida","d15985a6fa3c245e59123826f8b1561e0196ce39","04895ffbfa27b970e88a8594c3eec8bf58d2353d",10.1,0,"2026-11-15"],
+    ["Defensa de la torre","Construye 20 balistas en una partida","9bf4f037ca753a359dcb546c37fd96c5eb8addf4","17fe24a842d46d8f2ac9acd9b626d01823f0594a",31.5,0,"2026-11-01"],
+    ["Lluvia de peñascos","Construye 10 catapultas en una partida","a7d4a12226bad337a1f9414a06958e5a010d18bf","af0e207c0cb326f6d4b7c9a62e6288334c119d8f",16.9,0,"2026-11-17"],
+    ["Borgia","Envenena a 400 enemigos en un solo turno","a4de019e69bf65d29a2b8c8671e5f65abc8ed13f","20fe4ead66f86f14ca214903cc1b710d08e721c6",14.8,0,"2026-10-28"],
+    ["Aturde como puedas","Aturde 50 enemigos en una noche","d2ef2d4705930515009f6ba2398d34f9af57c6c5","aa92e4b32fb58e32761c0ff54efcf82289504ef9",17.9,0,"2026-11-02"],
+    ["Eficiencia crítica","Ejecuta un golpe crítico a 20 enemigos en el turno de un héroe","46f6ff7b6219f389e3dd57f8054551dfe6093c90","fca7f0db94ba6de85512146400881b4f90e2d59c",23.4,0,"2026-10-24"],
+    ["Todos a la vez","Consigue que un héroe o edificio alcance a 12 enemigos con un golpe","6baa2676e2696f9afe5808696770e96c69b286bc","34059bf96382a1367ae0f9f448eed43bbcd72a15",29.5,0,"2026-10-13"],
+    ["Divide y vencerás","Consigue que un héroe mate a 200 enemigos aislados en una partida","6462124f517e3120abb3cf11852935a059761f69","918992ce53ec98ad6152130a71d736c15909c234",11,0,"2026-11-06"],
+    ["Sádico empedernido","Mata a 300 enemigos afectados por alteraciones negativas en una partida","3153c5686e3e4a9eb536229b2d3e1833d7f14b82","4c7a5dd16152fb710289f6cf28eb8980af5371a3",25.1,0,"2026-10-04"],
+    ["Embestida devastadora","Consigue que un héroe realice un ataque con impulso con la bonificación máxima","c79ee755717a8df951780f5bdf166478d5dedc9b","8d361d254dcc194c8577b2a453d29f97b4c22018",32.3,0,"2026-10-19"],
+    ["Punch Out","Mata a un enemigo usando la habilidad Puñetazo","fcc2b9c71e76bb7249b69372ebe868c31293ef68","eae0b3cd3b1d42303951916a73086ea45dfe6283",53,0,"2026-09-10"],
+    ["Fatality","Usa el golpe de gracia en un enemigo de élite","b2d2e432481b7d6427392253f1c8db871fb694ef","c4d38355a5ff3e241dd512ce2ac74841c1d639a8",4.9,0,"2026-12-02"],
+    ["Yo invito","Consigue que un héroe use una poción con otro héroe","2eaf5f69ff3e775b6195934b1ae25b1d940282c2","dfd2f9e188a15a5ace6be82549d04ec729966b1b",25.3,0,"2026-11-06"],
+    ["Superpoblando el infierno","Mata a 6666 enemigos","dbc20829356caf01f6e94a79e12154455a13784f","fbac4394c51dcca87eaceb6c67583b443332ebb0",19.3,0],
+    ["De buen beber","Usa pociones 100 veces","5e66081ead29d38c7d05b75434d055e3cef6451a","98a2931586fc5173d864050c326c81605f5c5dff",12.7,0],
+    ["Ratón de biblioteca","Usa pergaminos 50 veces","98259a39fa0345de747d4e825142e7101a2eb7b2","356f846540d2f7ecc0bf49d063c126acff4e5bb5",17.3,0,"2026-11-22"],
+    ["Perseverancia","Comienza 20 partidas","d26ccca438f97e348d723e2c4d10bb9f72407543","7d7bb6be24e690f314049b8e076e2b431c17e4f1",7.6,0],
+    ["Reciclando","Saquea 50 ruinas y cadáveres","bcaa47e947d1bb7d810d7096b400c1a5602e90b3","3142df43fa56bee4b126585d9bebd3fec78bcea3",33.5,0,"2026-09-12"],
+    ["Saboreando el dolor","Alcanza la 3.ª noche en apocalipsis 1 en cualquier ciudad (sin usar el modo desatado)","c937110b936adf5d0bdea1b8b70166e3842f38e7","e3c2ee9f9eb57aa49a354296e692aaa22c9202c6",16.4,0,"2026-11-14"],
+    ["Enfrentándose al dolor","Rompe un sello en apocalipsis 1 en cualquier ciudad (sin usar el modo desatado)","6181c03d3cc712773230051a0dfbaa92b5cba5f3","c495754172c29d7a055897a94f5627fc489f83f9",12.5,0,"2026-11-12"],
+    ["Aceptando el dolor","Rompe un sello en apocalipsis 12 o más (sin usar el modo Sin ataduras).","2c34235e4344a3a8d3c9f6107c8004d8ff6e77dd","4ce01a554d1ede789f9fb57ea815909b85f46248",3.3,0,"2026-12-04"],
+    ["Sweet Home Gildenberg","Rompe el sello de Gildenberg en apocalipsis 6 o más (sin usar el modo Sin ataduras).","41b71143474b142ac3c4a2ff50bd5f7b4448ae82","a3626e7340e3d634e6f9f67e23f028149114d62e",5.2,0],
+    ["Fear of the Lake","Rompe el sello de Lakeburg en apocalipsis 6 o más (sin usar el modo Sin ataduras).","0c3942a7ece62b6b7bdf69c103b123d85718c5c4","1ee76769db6d9a6e47c99c1d910dd3524d39e130",3.4,0],
+    ["Glenwald Calling","Rompe el sello de Glenwald en apocalipsis 6 o más (sin usar el modo Sin ataduras).","80ad898a833bd58637e2181d2f7f6c1abce3ae83","e5c7aff645f8b6d4af05bfd652bb9056d056f27b",2.2,0],
+    ["Highway to Elderlicht","Rompe el sello de Elderlich en apocalipsis 6 o más (sin usar el modo Sin ataduras).","ee807452287c41e203ba24acadb4b6b6b25b0051","cc1dc1fbec5c6e10775866da172a1e29abd154a5",1.3,0],
+    ["Comandante",0,"74024bb0a37e1f01952ef195380a7b138c5cc246","950178e0e3a4cc915500fc651e15a695c40306a0",0.2,1],
+    ["Todo el mundo se equivoca","Consigue que un héroe golpee a su amigo","fc633d1e59c04017109e662c3c063e67845fc7f2","62944242f328cd2188ab596ab54046139deffe38",47.1,0,"2026-09-22"],
+    ["Tunea tu héroe","Personaliza un héroe","f7f7e95ce3fd95ca7aa84b92ebf07f6c1f8350b6","9147c17301d694b01ed326bc678b8300b31ee03b",24.6,0,"2026-10-05"],
+    ["¡Lo conseguimos, Patricio! ¡Hemos salvado la ciudad!","Acaba una noche con el nivel de pánico al máximo","189e1f7c1f52eccead9a6ef151d157195c1bb0a2","3603a3a0d76c8177775a40f731a8e9cb2a652928",26.3,0,"2026-11-20"],
+    ["Ya te llamaremos","Haz una nueva selección de héroes en la posada","e97fafdd09131b98b75c5b7b908f805a4ec60af0","462da1bd86f614aa24c397b15c3a2da5ba68d131",32.4,0,"2026-10-20"],
+    ["Distancia social","Consigue que un héroe mate a un enemigo a 14 casillas","b9bccf812ad83b3d1372de467c71eb05a935dcc7","c8afde44cb8dd98ae7fe4bc234bebbe374924e32",38.8,0,"2026-09-30"],
+    ["Volvemos a encontrarnos",0,"514f26f939e525220342bf26179a468d3dc4ac4b","4af6186e1092a3b00de35b64833e6cd029c3b608",28.6,1,"2026-10-09"],
+    ["¿Pero cuántos hay?",0,"c1e3ba885ee54997f51b003aedcc567d320f0ffc","124609b0589d8fe65471a10a760d842965054912",16.8,1,"2026-10-23"],
+    ["The Last Spell..?","Consigue que un héroe alcance 0 de maná","b0c3126f67ac88ac7f97db476c295f29f075ba4e","fb54a86ebd41e101f9de3f9759858a63c7a72cc2",52.7,0,"2026-09-08"],
+    ["Glint in the dark","Rompe el sello de Glintfein en apocalipsis 6 o más (sin usar el modo Sin ataduras).","af451b5034cbd225eccae041359a7efb731c05eb","e39168a3f904aee1a3d26310fa8d765ccc250693",0.9,0],
+    ["Minas olvidadas",0,"f8259fb7d14a327651923ed9c25fd73a642fc276","22ee467431cd0c764e493c7b79eee07de37bf441",3,1],
+    ["Artesanía enana","Desbloquea todas las armas y baratijas del DLC Dwarves of Runenberg (requiere el DLC Dwarves of Runenberg)","ffe86714dc7b32130af910761bbaf7e45d8be636","bf645e9097a37879e2a3810dc8d174570b115416",6.4,0],
+    ["Like a Runestone","Rompe el sello de Runenberg en apocalipsis 6 o más (sin usar el modo Sin ataduras). Se necesita el DLC Dwarves of Runenberg.","1b2f8ef678c8cc56c1d98c133d3b70e9a2627224","d58216f6805eeb04e7cc589a236b1d9ead734e56",0.9,0],
+    ["Fortaleza enana","Recluta a 7 enanos en la posada (requiere el DLC Dwarves of Runenberg)","d327fe3f530b5bc83cd43bda9f273f3657a36119","8ab435150146567c64ca239b75e2557f3ca2f4d6",4.3,0],
+    ["Minerales a raudales","Destruye 10 piedras rúnicas en una partida (requiere el DLC Dwarves of Runenberg)","5cbb167d2a70d6c7abf0c557c50945c0208d7155","0a1dd01b930a48569690426fcc4333cde57e22aa",4.6,0],
+    ["¡Traga! ¡Traga!","Usa 50 cervezas en una partida (requiere el DLC Dwarves of Runenberg)","464653fb58bb65f373b75cd6f7cb464760e3fe6c","4f2d38e55923007edb5e7e5f5e4c7b90b70f7141",0.2,0],
+    ["Houston, tenemos un problema",0,"359d0e0e351cd207944760d57a09380635b13ae8","b9251e0c2046d22fdc9998c6c7c17f707cfc73a4",2.3,1],
+    ["Cavar, cavar y no menoscabar","Haz que un héroe enano atraviese 14 casillas con un solo uso de la habilidad Túnel de emergencia (requiere el DLC Dwarves of Runenberg)","9e428552229b198f5be222004abbe0709b26580e","6123a2915f94135502b98de396006174a5f04888",2.2,0],
+    ["Reforestación",0,"c8718451b7fa38f565d6c9d2ac2290e0aa1652dd","8cde27b9fa88a720f4a073d93e29737fd2071dbf",1.9,1],
+    ["Artesanía élfica","Desbloquea todas las armas del DLC Elves of Amberwald (se necesita el DLC Elves of Amberwald).","11f1b577a78bc7f2dffde56b23d3a7d3ddd6a1f9","81c41d26fc223b9c7b317a5ee2539ccac5abda21",5.7,0],
+    ["Oled Zepelín","Rompe el sello de Amberwald en apocalipsis 6 o más (sin usar el modo Sin ataduras). Se necesita el DLC Elves of Amberwald.","eaf0f7f52c3b8f1c8d26d8e9d7b201cfa982d303","dfa4bede0cce61b44ab30fc39ea498c7eded134b",0.6,0],
+    ["Plant VS Zombies","Rompe el sello de Amberwald en apocalipsis 20 o más (sin usar el modo Sin ataduras). Se necesita el DLC Elves of Amberwald.","ae94d374e075dbdaf4d462688e891469f7e6562a","2670fb169b8dcbda2fab9c95aadb980671744be1",0.3,0],
+    ["Concilio élfico","Recluta a 8 elfos en la posada (se necesita el DLC Elves of Amberwald).","7eecd4a647547ab6d5b60d6559f0bbbabc281a6a","8dbeb96ef2c833a9cb8b07912deb3444b506ec0a",1.8,0],
+    ["Naturaleza recuperada","Crea 12 semillas en una partida (se necesita el DLC Elves of Amberwald).","f5e031e686a18a98a9fecbbdae0e946146fcc42e","2d9d73a2e0cd1898fdebad1391979e1030bbed5d",0.7,0],
+    ["Fiesta del café en Amberwald","Utiliza el café élfico 10 veces en una partida (se necesita el DLC Elves of Amberwald).","d3003c9dc43d15a2560a1cd93df062b83b557693","8132dac5c197d32189d5f5c0c9b27ce3d31afd73",0.6,0],
+    ["Raíces profundas",0,"fa8559c85126033e02c245ff4bec4eb317987a18","762641b43b8057231fea9f4d1e2bb97bd92c5d6a",1.4,1],
+    ["Sintiendo el dolor","Rompe un sello en apocalipsis 20 o más (sin usar el modo Sin ataduras).","009eccb879566fe0ff812fd6185aecadb177360c","535a99294050ab4a5c6d17f9cae94ec8b25034f4",1.4,0],
+    ["Superando el dolor","Rompe un sello en apocalipsis 32 o más (sin usar el modo Sin ataduras).","48dadf538f8af310b642c8fbe7e8df255e080017","0fb58dacc97a5c4a8b4c485d7fe4ae185b0f9c33",1.2,0],
+    ["Misty Mountain Hop","Rompe el sello de Gildenberg en apocalipsis 20 o más (sin usar el modo Sin ataduras).","4cd70745d88319be0543d996d4d8bb3832d2b9e9","fff7e475da426b5a4fd8dbb3cad05985530e5ad2",1,0],
+    ["Axe Smashed Glenwald","Rompe el sello de Glenwald en apocalipsis 20 o más (sin usar el modo Sin ataduras).","1e1655312d2533a4dea6779b6c752ee59b7efddc","5efdd730109d06fa717d42e21831ddeefa498757",0.5,0],
+    ["Smoke on the Water","Rompe el sello de Lakeburg en apocalipsis 20 o más (sin usar el modo Sin ataduras).","be0fb085b87cbefe9e870b408d0bde0931648247","5ad29500ea52b980ad618a89a9577a54bdcb21b4",0.6,0],
+    ["Bring Elderlicht to Life","Rompe el sello de Elderlich en apocalipsis 20 o más (sin usar el modo Sin ataduras).","7f4cb270ac46ec35e4404df1b93a4b64b1ae42f5","e48618d4e377aa47727888575dcf9d3e224321c9",0.4,0],
+    ["Glintfein's Heaven and Hell","Rompe el sello de Glintfein en apocalipsis 20 o más (sin usar el modo Sin ataduras).","3e2b3ebed6e0707ff42c9943c28e7cb792d3a5c9","4a580844a2a3c3f601cb2ad58aa314c734b65b57",0.3,0],
+    ["Gold and Thunder","Rompe el sello de Runenberg en apocalipsis 20 o más (sin usar el modo Sin ataduras). Se necesita el DLC Dwarves of Runenberg.","de7820dbebda544e94a99de91271a09b14944bb4","d35642071638360a486f595555ef2f08234d3285",0.3,0],
+    ["Prueba de fuego","Completa un calvario.","750fb44bfba7f73076c43504125f66f4bbf04398","cb459aa29f304cda0db02872c87378e3b5642330",3.9,0],
+    ["Ecos en las sombras","Completa una noche con divergencia.","65cf630caac444778ff6206ba769bd5c93ca776b","dc056c07b02c4b1d368b9e8ba32953fd576ae436",3.7,0,"2026-12-03"],
+    ["Despertar","Completa una epifanía.","dbbafce77ed685ad3d5ed6d5e58a1ac9d9ebdf34","1982c8bbfe29cdab82d1c0b2aca98d1323ab4987",3.7,0],
+    ["Leyenda en ciernes","Completa una gesta.","bcb3571d5d5ebbb63970a8fcc417b9a4d04959c0","6df5b50bcb9ac3c27cd5d6cf083fa983daa54641",2.9,0],
+    ["Iluminación","Desbloquea todas las ranuras de epifanía del altar.","9b6dccdabe6953ce974f7a7963562003a895e0f6","f8928464c08f9152102c290c32f2d47061371563",0.2,0],
+    ["Recuerdos del pasado","Descubre la verdadera identidad de Weltschmerz.","eefb89f99ca68be084376e3bed0efbc84e009f13","74a54171ce2a85842a202ad0e9d758ec9cc89969",2.8,0],
+    ["Larga noche","Completa 6 pactos en una misma partida.","9df7825438b242d7a72802437bd9582e429147a1","2bd8d36e5b40fff886044140494b3d085dc62f6a",1.9,0],
+    ["Peregrinaje por la niebla","Completa 3 noches con divergencia seguidas.","c7214431e4e770dda97f528b02295924b8f86797","1770e8855e81e494ed2496cc4e22f5d3c0d24ea7",3.1,0],
+    ["Recuerdos recuperados","Gasta 3000 recuerdos.","8fae2db7c5d46e9d74061107497f6bc09f8ee6c2","1a1bd8b0ee8fc4b6757ac655c14e35e7465b0381",2.3,0,"2026-11-29"],
+    ["Comandante de Prestigio","Completa 6 gestas de veterano o comandante.","16b710e99221cafffd8a730e52a766ca37f6bce6","2fb21336037d200cd18751d646c61849adfe54c2",0.3,0],
+    ["¿Sigues cuerdo, Comandante?","Completa todas las gestas.","e84f4cc43d26167e48ab06ef3cf02dfe6948d9b3","35fa9e41c4686343abd09b6bdc5ef6c611ccb30c",0.1,0],
+    ["Aliados insólitos","Mata a 20 enemigos con alma aprisionada que se hayan invocado a través de la epifanía Comandante de Elderlicht.","a96e51073a876f1aa56e928e41119d52256e3566","863fb3067a9446bb982f081604434c8c1beb73e0",0.1,0],
+    ["Aperitivo nocturno","Ejecuta a un desgarrador con Antojo nocturno.","8e8bb6532a6c4bef8596fa7a4469500a07c1b2f2","d2cb3de643d171261ee3acf181c9dee3c2267d68",0.4,0],
+    ["Los corruptos","Comienza la noche con 3 héroes equipados con objetos corruptos.","9c83a76217bce434cffba96263b29a68d5b5adf9","6963354ab26fe6b7655424f0445f4b03a5bd7b22",0.4,0],
+  ],
+};
+const TODAY = '2026-12-09';
+const CASES = {
+  jugando: {
+    id: 1105670, name: 'The Last Spell', own: true, st: 'jugando', fav: true, endless: false, goal: 'extras', backlog: false,
+    studio: 'Ishtar Games', publisher: 'Nacon', date: '9 mar 2023', ago: 'hace 3 años', genres: 'Acción, indie, rol y estrategia', mc: 82, mcUrl: 'https://www.metacritic.com/game/pc/the-last-spell', rev: 92, pos: '50% 30%',
+    min: 3140, dur: [2439, 3961, 5579], since: '2 de septiembre',
+    days: [['2026-12-07', 65], ['2026-12-04', 130], ['2026-11-29', 40], ['2026-11-22', 95], ['2026-11-15', 210]],
+    lead: 'Defiende el último bastión de la humanidad con tu tropa de héroes: de noche exterminas monstruos con magia o a golpes; de día reconstruyes las defensas de la ciudad. RPG táctico con mecánicas roguelite.',
+    about: ['En un intento desesperado por poner fin a las guerras, los magos liberaron el Cataclismo. Arrasó casi todo a su paso y dejó una niebla púrpura de la que, por la noche, salen mutantes.', 'La única esperanza es erradicar la magia con el Conjuro Final, que hay que recitar sin descanso durante varios días mientras tus héroes protegen a quienes lo invocan.'],
+    extra: [['Modos', 'Un jugador'], ['Mando', 'Compatibilidad parcial']],
+    trailers: 3,
+    shots: ['997cf165b7ef317148e5c0835c4c0a831f3473f0', '9379ffc91f53bb564c96f78676ddd1f6044504f6', 'f9f2f753294fdbbbe637e8b3060fd3272ed13d37', '9345e9879dbc6e4804d3d29566686c272b76de1e', 'f2d29924d2146b6c300e76ba094208ad9f1fee5e', '21707800309517fb614cc65d26ff322f608da2c8', '5317bfd418c28d47f71993d131f2195238a3b855', '96706c0e921c4211a898e09736f493b6012cc99c'],
+  },
+  completado: {
+    id: 870780, name: 'CONTROL Ultimate Edition', own: true, st: 'completado', fav: false, endless: false, goal: 'historia', backlog: false,
+    studio: 'Remedy Entertainment', publisher: 'Remedy Entertainment', date: '27 ago 2020', ago: 'hace 6 años', genres: 'Acción y aventura', mc: 85, mcUrl: 'https://www.metacritic.com/game/pc/control', rev: 87, pos: '50% 30%',
+    min: 1870, dur: [765, 1514, 2324], rating: 8.5, done: '18 de abril de 2025', review: '', days: [],
+    lead: 'Juego de acción y aventuras en tercera persona con gráficos espectaculares, ganador de más de 80 premios.',
+    about: ['La edición completa incluye el juego principal y sus dos expansiones.'],
+    extra: [],
+    trailers: 1,
+    shots: ['8376498631b089e52fb5c75ffe119e0de5e6aed1', '5a16ce565951479e142c56a23f19d88333d84945', 'c038bb7b20d72ba5d33cc95f7235aefa0b84a706', '949cf39deee737fec3aadff903ec5311dd22bdab', '455ab81ea90f5668ff384d60d68baef1e2e74e55', '165fb4ca28f4db79b878e8c56ba6502e782c0bb2'],
+  },
+  comprar: {
+    id: 883710, name: 'Resident Evil 2', own: false, wish: true, backlog: false, goal: null,
+    studio: 'CAPCOM', publisher: 'CAPCOM', date: '24 ene 2019', ago: 'hace 7 años', genres: 'Acción', mc: 89, mcUrl: 'https://www.metacritic.com/game/pc/resident-evil-2', rev: 97, pos: '50% 20%',
+    min: 0, dur: [532, 933, 2200],
+    price: { now: 7.99, was: 39.99, off: 80, low: 7.99, lowAt: '4 jun 2026', all: 6.17, shop: 'Gamer Thor', allAt: '27 nov 2024' },
+    lead: 'Uno de los juegos más icónicos de todos los tiempos, publicado originalmente en 1998, vuelve completamente reinventado.',
+    about: ['Sigue a Leon S. Kennedy y Claire Redfield en una Raccoon City tomada por un virus, ahora con cámara en tercera persona.'],
+    extra: [['En tu wishlist', 'Desde el 3 feb 2025']],
+    trailers: 1,
+    shots: ['1392581cd29817e44099cf05416b70ffb159c58b', '153bd5afa0b45e74b0242a3805dc29aab9f1685e', 'cb998634747b70bbcf2dba34a2aef34808d039bf', 'cd289d2e809b3fcb236a4f193a43a16787c6bc87', 'bfbd61cde09efcfa36f6bc0b976b1ce5fda77bfe', '2a5d36713b40b27d1b8ed68ddcbf408af76ec1a1', '3d6d32d7e17c139e81a6fc64954ef35c73e5478d'],
+  },
+};
+const STATES = [
+  ['jugando', 'Jugando', 'Estás con él ahora'], ['pendiente', 'Pendiente', 'En la cola para jugarlo'], ['pausado', 'Pausado', 'Lo retomarás'], ['rejugable', 'Rejugable', 'Vuelves de vez en cuando'], null,
+  ['completado', 'Completado', 'Terminado y con nota'], ['ya_jugado', 'Ya jugado', 'De hace tiempo, sin nota'], ['abandonado', 'Abandonado', 'No lo vas a terminar'], null,
+  ['descartado', 'Descartado', 'No te interesa'], ['otros', 'Otros', 'Demos, programas…'],
+];
+const LABEL = Object.fromEntries(STATES.filter(Boolean).map(s => [s[0], s[1]]));
+const NO_QUEUE = ['pendiente', 'jugando', 'descartado'];
+const GOALS = ['historia', 'extras', 'completo'];
+const RAR = [['comun', 'Común', 40], ['poco', 'Poco común', 15], ['rara', 'Rara', 5], ['epica', 'Épica', 1], ['leg', 'Legendaria', 0]];
+
+/* ── Utilidades ── */
+const $ = (s, r = document) => r.querySelector(s);
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CDN = 'https://shared.akamai.steamstatic.com';
+const app = (id, f) => `${CDN}/store_item_assets/steam/apps/${id}/${f}`;
+const icon = (id, h) => `${CDN}/community_assets/images/apps/${id}/${h}.jpg`;
+const num = (n, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = n => `${num(n, 2)} €`;
+const exact = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; };
+const hours = m => m < 60 ? `${Math.round(m)} min` : m < 600 ? `${num(m / 60, Math.round(m / 6) % 10 ? 1 : 0)} h` : `${num(m / 60)} h`;
+const pct = p => `${num(p, p < 10 ? 1 : 0)} %`;
+const tier = p => RAR.find(r => p >= r[2])[0];
+const tone = n => n >= 85 ? 'sc-top' : n >= 70 ? 'sc-good' : n >= 50 ? 'sc-mid' : 'sc-bad';
+const fmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtY = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const day = iso => { const d = Math.round((Date.parse(TODAY) - Date.parse(iso)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : (iso.slice(0, 4) === TODAY.slice(0, 4) ? fmt : fmtY).format(new Date(iso)); };
+const up = s => s[0].toUpperCase() + s.slice(1);
+
+/* ── Estado de la vista ── */
+let G, V;
+const list = () => ACH[G.id];
+const got = () => list().filter(a => a[6]).length;
+const left = () => list().length - got();
+
+function open(k) {
+  G = structuredClone(CASES[k]);
+  V = { show: G.own ? 'no' : 'todos', rar: null, sort: 'facil', q: '', all: false, open: false };
+  render(); scrollTo(0, 0);
+  document.querySelectorAll('[data-case]').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === k));
+}
+
+/* ── Piezas ── */
+const statePill = () => `<button type="button" class="state st-${G.st}" data-menu aria-haspopup="menu" aria-expanded="false" aria-label="Lista: ${LABEL[G.st]}. Cambiar"><i></i>${LABEL[G.st]}${ic('down')}</button>`;
+
+const store = `<a class="btn btn--quiet btn--icon" href="#" aria-label="Ver en la tienda de Steam" title="Ver en la tienda de Steam">${ic('ext')}</a>`;
+const critics = n => n >= 90 ? 'Aclamado' : n >= 75 ? 'Favorable' : n >= 50 ? 'Variado' : 'Desfavorable';
+const users = n => n >= 95 ? 'Extremadamente positivas' : n >= 80 ? 'Muy positivas' : n >= 70 ? 'Mayormente positivas' : n >= 40 ? 'Variadas' : 'Negativas';
+function actions() {
+  if (!G.own) return `
+    <button type="button" class="btn btn--quiet btn--mark st-favorito" aria-pressed="${G.wish}" data-wish>${ic('heart')}${G.wish ? 'En tu wishlist' : 'Añadir a la wishlist'}</button>
+    <button type="button" class="btn btn--quiet btn--mark st-pendiente" aria-pressed="${G.backlog}" data-backlog>${ic('book')}${G.backlog ? 'En Pendientes' : 'Añadir a Pendientes'}</button>${store}`;
+  const second = G.st === 'completado' ? '' : G.st === 'jugando' ? `<button type="button" class="btn btn--quiet" data-complete>${ic('flag')}Completar</button>` : `<button type="button" class="btn btn--quiet" data-set="jugando">Pasar a Jugando</button>`;
+  return `
+    <a class="btn btn--inv" href="#">${ic('play')}Jugar</a>
+    ${statePill()}${second}
+    <button type="button" class="btn btn--quiet btn--mark st-favorito" aria-pressed="${G.fav}" data-flag="fav">${ic('heart')}Favorito</button>
+    <button type="button" class="btn btn--quiet btn--mark st-sin_final" aria-pressed="${G.endless}" data-flag="endless">${ic('inf')}Sin final</button>
+    ${store}`;
+}
+
+/* La duración, en tres tramos. Si el juego es tuyo, cada uno es una opción de objetivo */
+function legs() {
+  const [a, b, c] = G.dur, m = G.min, total = list().length, u = got();
+  const L = [
+    ['historia', 'Historia', a, m / a, m >= a ? null : `Faltan ${hours(a - m)}`],
+    ['extras', 'Con extras', b, (m - a) / (b - a), m >= b ? null : m > a ? `Faltan ${hours(b - m)}` : `${hours(b - a)} más`],
+    ['completo', '100 %', c, u / total, u === total ? null : `${u} de ${total} logros`],
+  ];
+  return `<div class="legs legs--goal" ${G.own ? 'role="radiogroup" aria-label="Tu objetivo"' : ''}>${L.map(([g, name, min, f, rest], i) => {
+    const on = G.own && G.goal === g, w = Math.max(0, Math.min(1, f)) * 100;
+    const sub = G.own
+      ? on && !rest ? `<span class="leg__goal">${ic('flag')}Objetivo cumplido</span>` : `<span>${rest ?? `<span class="leg__ok">${ic('check')}Superado</span>`}</span>${on ? `<span class="leg__goal">${ic('flag')}<span>Tu objetivo</span></span>` : ''}`
+      : `<span>${['Solo lo principal', 'Con secundarias', `Los ${total} logros`][i]}</span>`;
+    const inner = `<span class="leg__bar"><span style="width:${G.own ? w : 100}%"></span></span><span class="leg__top"><span>${name}</span><b>${hours(min)}</b></span><span class="leg__sub">${sub}</span>`;
+    return G.own
+      ? `<button type="button" class="leg" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-goal="${g}" style="--i:${i};--c:var(--step-${i + 1})">${inner}</button>`
+      : `<div class="leg" style="--i:${i};--c:var(--step-${i + 1});--w:${[a, b - a, c - b][i] / c + .34};--len:${min / c * 100}%">${inner}</div>`;
+  }).join('')}</div>`;
+}
+
+/* Lo que manda a la derecha de la cabecera */
+function ticket() {
+  if (!G.own) {
+    const p = G.price;
+    return `<aside class="ticket" style="--c:var(--deal)" id="precio" aria-label="Precio">
+      <div class="price"><b>${eur(p.now)}</b><s>${eur(p.was)}</s><span class="off">-${p.off} %, mínimo histórico</span></div>
+      <dl class="rows">
+        <div><dt>Mínimo en Steam</dt><dd>${eur(p.low)}</dd><dd class="sub">Visto el ${p.lowAt} e igualado hoy</dd></div>
+        <div><dt>Mínimo en otras tiendas</dt><dd>${eur(p.all)}</dd><dd class="sub">${p.shop}, ${p.allAt}. <a class="link" href="#">Historial</a></dd></div>
+      </dl>
+      <a class="btn btn--inv" href="#">${ic('cart')}Comprar en Steam</a>
+      <p class="hint">Sale a ${eur(p.now / (G.dur[0] / 60))} por hora de historia</p></aside>`;
+  }
+  if (G.st !== 'completado') return '';
+  return `<aside class="ticket ${tone(G.rating * 10)}" aria-label="Tu nota">
+      <div class="verdict"><span class="verdict__n">${num(G.rating, G.rating % 1 ? 1 : 0)}</span><p><b>Tu nota</b>Completado el<br>${G.done}</p></div>
+      ${G.review ? `<p class="review">${esc(G.review)}</p>` : ''}
+      <button type="button" class="btn btn--sm btn--soft" style="margin-top:14px" data-complete>${G.review ? 'Editar nota y reseña' : 'Escribir reseña'}</button></aside>`;
+}
+
+function run() {
+  const met = G.own && G.st !== 'completado' && !G.endless && G.goal === 'completo' && !left();
+  const title = G.own ? `${exact(G.min)} <small>jugadas</small>` : `Unas ${hours(G.dur[0])} <small>de historia</small>`;
+  return `<section id="partida" aria-labelledby="t-run">
+      <div class="sec-head"><h2 id="t-run">${title}</h2></div>
+      ${G.endless ? '<p class="run__say">Lo juegas por jugar. Con la marca Sin final no hay objetivo ni horas que cumplir.</p>' : `${legs()}
+      <p class="run__foot">${G.own ? 'Pulsa un tramo para ponerlo como objetivo. ' : ''}Duraciones de HowLongToBeat.</p>
+      ${met ? '<div class="next"><p>Tienes todos los logros. ¿Lo das por terminado?</p><button type="button" class="btn btn--sm" data-complete>Completar</button></div>' : ''}`}
+    </section>`;
+}
+/* Va abajo, junto a los datos del juego */
+const hasDays = () => G.own && G.st !== 'completado' && G.days.length > 0;
+function lastDays() {
+  const max = Math.max(...G.days.map(d => d[1]));
+  return `<div><h3>Últimas partidas</h3>
+      <ul class="days">${G.days.map(([d, m]) => `<li><span>${up(day(d))}</span><i style="--w:${m / max * 100}%"></i><b>${exact(m)}</b></li>`).join('')}</ul>
+      <p class="aside__foot">Jugando desde el ${G.since}.</p></div>`;
+}
+
+/* ── Logros ── */
+function filtered() {
+  let l = list().filter(a => (V.show === 'todos' || (V.show === 'si') === !!a[6]) && (!V.rar || tier(a[4]) === V.rar));
+  const q = V.q.trim().toLowerCase();
+  if (q) l = l.filter(a => (a[0] + ' ' + (a[1] || '')).toLowerCase().includes(q) && !(a[5] && !a[6]));
+  const by = { facil: (a, b) => b[4] - a[4], raro: (a, b) => a[4] - b[4], fecha: (a, b) => String(b[6] || '').localeCompare(String(a[6] || '')), nombre: (a, b) => a[0].localeCompare(b[0], 'es') };
+  return l.sort(by[V.sort]);
+}
+function achRow(a) {
+  const [name, desc, ico, gray, p, hidden, date] = a, t = tier(p), secret = hidden && !date;
+  const text = desc ? esc(desc) : 'Steam no da la descripción.';
+  return `<li class="ach r-${t}"><details><summary>
+      ${secret ? `<span class="ach__lock">${ic('lock')}</span>` : `<img src="${icon(G.id, date || !G.own ? ico : gray)}" alt="" loading="lazy">`}
+      <div><h4>${secret ? 'Logro oculto' : esc(name)}</h4>${secret ? '<p class="one">Pulsa para ver cuál es</p>' : desc ? `<p class="one">${esc(desc)}</p>` : ''}</div>
+      <div class="ach__r">${date ? `<span>${up(day(date))}</span>` : ''}<b title="${RAR.find(r => r[0] === t)[1]}">${pct(p)}</b></div>
+    </summary><div class="ach__more">${secret ? `<p><b>${esc(name)}</b></p>` : ''}<p>${text}</p>
+      ${date ? '' : `<a class="link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${G.name} ${name} logro`)}" target="_blank" rel="noreferrer">Cómo conseguirlo, en YouTube</a>`}</div></details></li>`;
+}
+const STEP = 30, TOP = 3;
+function achList() {
+  const l = filtered(), shown = V.all ? l : l.slice(0, STEP), rest = l.length - shown.length;
+  if (!l.length) return `<p class="none">Ningún logro con estos filtros. <button type="button" class="link" data-clear>Quitar filtros</button></p>`;
+  return `<ul class="achs achs--all">${shown.map(achRow).join('')}</ul>${rest ? `<div class="more"><button type="button" class="btn" data-all>Ver ${rest === 1 ? 'el que queda' : `los otros ${rest}`}</button></div>` : ''}`;
+}
+/* La lista completa, con sus filtros: se abre debajo, sin cambiar de página */
+function full() {
+  if (!V.open) return '';
+  const total = list().length, u = got();
+  return `<div class="tools">
+      ${G.own ? `<div class="seg" role="group" aria-label="Filtrar logros">${[['no', 'Te faltan', total - u], ['si', 'Conseguidos', u], ['todos', 'Todos', total]].map(([v, t, n]) => `<button type="button" aria-pressed="${V.show === v}" data-show="${v}">${t} <span>${n}</span></button>`).join('')}</div>` : ''}
+      <span class="tools__sp"></span><a class="link" style="margin-right:10px" href="#">Guías en Steam</a>
+      <label class="find">${ic('search')}<span class="sr">Buscar logro</span><input type="search" placeholder="Buscar logro" value="${esc(V.q)}" id="find"></label>
+      <span class="sort"><select aria-label="Ordenar" id="sort">${[['facil', 'Más fáciles primero'], ['raro', 'Más raros primero'], ...(G.own ? [['fecha', 'Más recientes primero']] : []), ['nombre', 'Por nombre']].map(([v, t]) => `<option value="${v}" ${V.sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${ic('down')}</span>
+    </div><div id="achs" aria-live="polite">${achList()}</div>`;
+}
+const allLabel = () => `${V.open ? 'Cerrar' : 'Ver todos'}${ic('down')}`;
+function achievements() {
+  const l = list(), u = got(), total = l.length, easy = l.filter(a => !a[6]).sort((a, b) => b[4] - a[4]), done = l.filter(a => a[6]), rare = [...l].sort((a, b) => a[4] - b[4]);
+  const pts = a => Math.max(1, Math.round(10 * Math.log10(100 / Math.min(Math.max(a[4], .1), 100)))), sum = x => num(x.reduce((s, a) => s + pts(a), 0));
+  const col = (title, x) => `<div><h3>${title}</h3><ul class="achs">${x.slice(0, TOP).map(achRow).join('')}</ul></div>`;
+  const tiers = RAR.map(([t, name]) => { const x = l.filter(a => tier(a[4]) === t), g = x.filter(a => a[6]).length; return x.length ? `
+      <button type="button" class="r-${t}" aria-pressed="${V.rar === t}" data-rar="${t}" title="Ver solo los de rareza ${name.toLowerCase()}"><span>${name}</span><i style="--w:${(G.own ? g / x.length : x.length / total) * 100}%"></i>${G.own ? `<b>${g} <small>de ${x.length}</small></b>` : `<b>${x.length}</b>`}</button>` : ''; }).join('');
+  return `<section id="logros" aria-labelledby="t-ach">
+    <div class="sec-head"><h2 id="t-ach">${G.own ? `${u} <small>de ${total} logros</small>` : `${total} <small>logros</small>`}</h2><p title="Cuanto más raro es un logro, más puntos vale">${G.own ? `${sum(done)} de ${sum(l)}` : sum(l)} puntos</p>
+      <button type="button" class="btn btn--sm all" data-full aria-expanded="${V.open}" aria-controls="full">${allLabel()}</button></div>
+    <div class="pair">
+      <div><h3>Por rareza</h3><div class="tiers" role="group" aria-label="Filtrar por rareza">${tiers}</div></div>
+      ${easy.length ? col(G.own ? 'Los más fáciles que te faltan' : 'Los más fáciles', easy) : col('Los más raros que tienes', rare)}
+    </div>
+  </section>`;
+}
+
+function media() {
+  const n = G.trailers;
+  return `<section id="capturas" aria-labelledby="t-media">
+    <div class="sec-head"><h2 id="t-media">Tráiler y capturas</h2><div class="car"><button type="button" data-car="-1" aria-label="Anteriores">${ic('prev')}</button><button type="button" data-car="1" aria-label="Siguientes">${ic('next')}</button></div></div>
+    <div class="rail" id="rail">
+      ${G.shots.map((s, i) => `<button type="button" class="shot" data-shot="${app(G.id, `ss_${s}.1920x1080.jpg`)}" aria-label="${i ? `Ampliar la captura ${i}` : 'Ver el tráiler'}"><img src="${app(G.id, `ss_${s}.600x338.jpg`)}" alt="" ${i > 2 ? 'loading="lazy"' : ''}>${i ? '' : `<span class="shot__play">${ic('play')}${n > 1 ? `Ver los ${n} tráileres` : 'Ver el tráiler'}</span>`}</button>`).join('')}
+    </div></section>`;
+}
+const about = () => `<section id="juego" aria-labelledby="t-about">
+    <div class="sec-head"><h2 id="t-about">De qué va</h2></div>
+    <div class="about ${hasDays() ? 'about--days' : ''}"><div><p class="about__lead">${esc(G.lead)}</p><details><summary class="link">Leer la descripción completa</summary>${G.about.map(p => `<p>${esc(p)}</p>`).join('')}</details></div>${hasDays() ? lastDays() : ''}
+    <dl class="rows">${[['Estudio', G.studio], ...(G.publisher !== G.studio ? [['Editora', G.publisher]] : []), ['Lanzamiento', G.date], ['Géneros', G.genres], ...G.extra, ['En Steam', '<a class="link" href="#">Abrir la tienda</a>']].map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></div></section>`;
+
+function render(still) {
+  const body = [`<div class="duo">${run()}${achievements()}<div id="full">${full()}</div></div>`, media(), about()];
+  const anchors = [['partida', G.own ? 'Partida y logros' : 'Duración y logros'], ['capturas', 'Capturas'], ['juego', 'De qué va']];
+  const rx = still ? $('#rail')?.scrollLeft ?? 0 : 0;
+  $('#main').classList.toggle('still', !!still);
+  $('#main').innerHTML = `
+    <div class="art" style="--pos:${G.pos}"><img src="${app(G.id, 'library_hero.jpg')}" alt=""></div>
+    <div class="dock" id="dock" inert><div class="dock__in"><img src="${app(G.id, 'library_600x900.jpg')}" alt=""><span class="dock__name">${G.name}</span>
+      <nav aria-label="Secciones de la ficha">${anchors.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>
+      <div class="dock__acts">${G.own ? `${statePill()}<a class="btn btn--inv" href="#" aria-label="Jugar">${ic('play')}<span>Jugar</span></a>` : `<a class="btn btn--inv" href="#" aria-label="Comprar">${ic('cart')}<span>Comprar por ${eur(G.price.now)}</span></a>`}</div></div></div>
+    <div class="canvas">
+      <a class="back" href="biblioteca-refract.html">${ic('prev')}${G.own ? 'Biblioteca' : 'Wishlist'}</a>
+      <header class="hero"><div><h1 class="${G.name.length > 20 ? 'is-long' : ''}">${G.name}</h1>
+        <p class="facts"><span><b>${G.date}</b>, ${G.ago}</span><span>${G.genres}</span></p>
+        <div class="scores"><a class="score ${G.mc >= 75 ? 'sc-top' : tone(G.mc)}" href="${G.mcUrl}" target="_blank" rel="noreferrer" title="Abrir en Metacritic"><b>${G.mc}</b><span>Metacritic<small>${critics(G.mc)}</small></span></a><a class="score ${G.rev >= 80 ? 'sc-top' : tone(G.rev)}" href="https://store.steampowered.com/app/${G.id}/#app_reviews_hash" target="_blank" rel="noreferrer" title="Leer las reseñas en Steam"><b>${G.rev} %</b><span>Reseñas de Steam<small>${users(G.rev)}</small></span></a></div>
+        <div class="acts" id="acts">${actions()}</div></div>${ticket()}</header>
+      ${body.join('')}
+    </div>`;
+  watch(); rail = makeRail($('#rail')); $('#rail').scrollLeft = rx; syncCar();
+}
+
+/* ── Barra que acompaña y sección actual ── */
+let io = [];
+function watch() {
+  io.forEach(o => o.disconnect());
+  const a = new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; $('#dock').classList.toggle('is-on', on); $('#dock').inert = !on; });
+  a.observe($('#acts'));
+  const b = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('.dock nav a').forEach(l => l.hash === '#' + e.target.id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('section[id]:not(#logros)').forEach(s => b.observe(s));
+  io = [a, b];
+}
+
+/* ── Menú de lista ── */
+const menu = $('#menu'); let opener = null;
+function openMenu(btn) {
+  opener = btn; btn.setAttribute('aria-expanded', 'true');
+  menu.innerHTML = STATES.map(s => s ? `<button type="button" role="menuitemradio" class="st-${s[0]}" aria-checked="${G.st === s[0]}" data-set="${s[0]}"><i></i><b>${s[1]}</b><span>${s[2]}</span>${ic('check')}</button>` : '<hr>').join('')
+    + (NO_QUEUE.includes(G.st) ? '' : `<hr><button type="button" role="menuitemcheckbox" class="menu__also" aria-checked="${G.backlog}" data-backlog><span><b>También en Pendientes</b><small>Sigue como ${LABEL[G.st]} y entra en tu cola</small></span><span class="sw"></span></button>`);
+  menu.hidden = false;
+  const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = `${Math.max(12, Math.min(r.left, innerWidth - w - 12))}px`;
+  menu.style.top = `${Math.max(12, Math.min(r.bottom + 8, innerHeight - h - 12))}px`;
+  (menu.querySelector('[aria-checked=true]') ?? menu.firstElementChild).focus({ preventScroll: true });
+}
+function closeMenu(focus) { if (menu.hidden) return; menu.hidden = true; opener?.setAttribute('aria-expanded', 'false'); if (focus) opener?.focus({ preventScroll: true }); }
+menu.addEventListener('keydown', e => {
+  const b = [...menu.querySelectorAll('button')], i = b.indexOf(document.activeElement);
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: b.length - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); b[(to + b.length) % b.length].focus(); }
+  if (e.key === 'Escape' || e.key === 'Tab') closeMenu(true);
+});
+
+/* ── Aviso con deshacer ── */
+let undo = null, tt = 0;
+function toast(html, back) {
+  undo = back;
+  $('#toast').innerHTML = `<span>${html}</span><button type="button" data-undo>Deshacer</button>`;
+  $('#toast').classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('is-on'), 5000);
+}
+function repaint(next) { const y = scrollY; G = next; render(true); scrollTo(0, y); }
+function change(patch, msg) { const before = structuredClone(G); repaint({ ...structuredClone(G), ...patch }); if (msg) toast(msg, () => repaint(before)); }
+function setState(s) { if (s === G.st) return; if (s === 'completado') return completeDialog(); change({ st: s, backlog: NO_QUEUE.includes(s) ? false : G.backlog }, `Ahora está en <b>${LABEL[s]}</b>`); $('#acts .state').focus({ preventScroll: true }); }
+
+/* ── Completar (el diálogo de ahora, simplificado) ── */
+function completeDialog() {
+  const d = $('#complete'), r = G.rating ?? 8, was = G.st === 'completado';
+  d.innerHTML = `<form method="dialog" class="dlg"><h2 id="dlg-t">${was ? 'Tu nota de' : 'Completar'} ${G.name}</h2>
+    <div class="dlg__n ${tone(r * 10)}"><output>${num(r, r % 1 ? 1 : 0)}</output><input type="range" min="0" max="10" step="0.5" value="${r}" aria-label="Tu nota, de 0 a 10"></div>
+    <label>Reseña, si quieres<textarea rows="3" placeholder="Qué te ha parecido">${esc(G.review ?? '')}</textarea></label>
+    <footer><button type="button" class="btn btn--quiet" data-cancel>Cancelar</button><button class="btn btn--inv" value="si">Guardar</button></footer></form>`;
+  const range = $('input[type=range]', d);
+  range.oninput = () => { const n = +range.value; $('output', d).textContent = num(n, n % 1 ? 1 : 0); $('.dlg__n', d).className = `dlg__n ${tone(n * 10)}`; };
+  d.onclose = () => {
+    if (d.returnValue !== 'si') return;
+    change({ st: 'completado', rating: +range.value, review: $('textarea', d).value.trim(), done: G.done ?? '9 de diciembre de 2026' }, was ? 'Nota guardada' : `<b>${G.name}</b> está completado`);
+    if (!was) scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  d.returnValue = ''; d.showModal(); range.focus();
+}
+
+/* ── Clics ── */
+const redo = () => { $('#achs').innerHTML = achList(); };
+function toggleFull(on) { V.open = on; $('#full').innerHTML = full(); const b = $('[data-full]'); b.setAttribute('aria-expanded', on); b.innerHTML = allLabel(); }
+const press = (attr, on) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === on));
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if (!t) { if (!menu.contains(e.target)) closeMenu(); return; }
+  const d = t.dataset;
+  if (t.getAttribute('href') === '#') e.preventDefault();
+  if ('menu' in d) { menu.hidden ? openMenu(t) : closeMenu(); return; }
+  if (!menu.contains(t)) closeMenu();
+  if (d.set) { closeMenu(true); setState(d.set); }
+  else if ('backlog' in d) { const on = !G.backlog; closeMenu(); change({ backlog: on }, on ? 'Añadido a <b>Pendientes</b>' : 'Quitado de <b>Pendientes</b>'); }
+  else if ('wish' in d) change({ wish: !G.wish }, G.wish ? 'Quitado de la wishlist' : 'Añadido a la wishlist');
+  else if (d.flag) { change({ [d.flag]: !G[d.flag] }); $(`[data-flag=${d.flag}]`).focus({ preventScroll: true }); }
+  else if (d.goal) { change({ goal: d.goal }); $(`[role=radio][data-goal=${d.goal}]`)?.focus({ preventScroll: true }); }
+  else if ('complete' in d) completeDialog();
+  else if ('cancel' in d) $('#complete').close('no');
+  else if (d.rar) { V.rar = V.rar === d.rar ? null : d.rar; V.all = false; V.show = G.own && V.rar && !V.open ? 'todos' : V.show; press('rar', V.rar); toggleFull(V.open || !!V.rar); }
+  else if ('full' in d) { if (V.open) { V.rar = null; press('rar', null); } toggleFull(!V.open); }
+  else if (d.show) { V.show = d.show; V.all = false; V.sort = d.show === 'si' ? 'fecha' : V.sort === 'fecha' ? 'facil' : V.sort; $('#sort').value = V.sort; press('show', V.show); redo(); }
+  else if ('all' in d) { V.all = true; redo(); }
+  else if ('clear' in d) { Object.assign(V, { rar: null, q: '', show: 'todos' }); $('#find').value = ''; press('rar', null); press('show', 'todos'); redo(); }
+  else if (d.car) rail(+d.car);
+  else if (d.shot) { $('#lightbox').innerHTML = `<img src="${d.shot}" alt="">`; $('#lightbox').showModal(); }
+  else if ('undo' in d) { undo?.(); undo = null; $('#toast').classList.remove('is-on'); }
+  else if (d.case) open(d.case);
+  else if (t.id === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; t.textContent = r.dataset.theme === 'dark' ? 'Tema claro' : 'Tema oscuro'; }
+});
+$('#lightbox').addEventListener('click', () => $('#lightbox').close());
+document.addEventListener('input', e => { if (e.target.id === 'find') V.q = e.target.value; else if (e.target.id === 'sort') V.sort = e.target.value; else return; V.all = false; redo(); });
+document.addEventListener('keydown', e => {
+  if (e.target.getAttribute?.('role') !== 'radio' || !/^Arrow/.test(e.key)) return;
+  e.preventDefault(); const g = GOALS[(GOALS.indexOf(G.goal) + (/Right|Down/.test(e.key) ? 1 : 2)) % 3];
+  change({ goal: g }); $(`[role=radio][data-goal=${g}]`).focus({ preventScroll: true });
+});
+addEventListener('scroll', () => closeMenu(), { passive: true });
+
+/* ── Carrusel: el mismo arrastre del Inicio ── */
+let rail;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function syncCar() { const r = $('#rail'); if (!r) return; $('[data-car="-1"]').disabled = r.scrollLeft < 4; $('[data-car="1"]').disabled = r.scrollLeft >= r.scrollWidth - r.clientWidth - 4; }
+const drag = { down: false };
+function makeRail(r) {
+  let raf = 0, pull = 0;
+  const max = () => r.scrollWidth - r.clientWidth, stop = () => cancelAnimationFrame(raf);
+  const setPull = v => { pull = v; r.style.setProperty('--pull', `${v.toFixed(2)}px`); };
+  const nearest = x => [...r.children].map(c => Math.min(c.offsetLeft - r.firstElementChild.offsetLeft, max())).reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a, 0);
+  const glide = (to, ms = 520) => { stop(); const from = r.scrollLeft, d = to - from, t0 = performance.now(); if (reduced || Math.abs(d) < 1) { r.scrollLeft = to; return; } const tick = now => { const t = Math.min(1, (now - t0) / ms); r.scrollLeft = from + d * (1 - Math.pow(1 - t, 4)); if (t < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
+  const spring = () => { let v = 0; const tick = () => { v = (v - pull * .14) * .74; setPull(pull + v); if (Math.abs(pull) > .3 || Math.abs(v) > .3) raf = requestAnimationFrame(tick); else setPull(0); }; raf = requestAnimationFrame(tick); };
+  let moved = false, x0 = 0, s0 = 0, lx = 0, lt = 0, vel = 0;
+  const move = e => {
+    const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 4) return;
+    if (!moved) { moved = true; r.classList.add('is-grabbing'); }
+    const want = s0 - dx, m = max(), over = want < 0 ? want : want > m ? want - m : 0;
+    r.scrollLeft = Math.max(0, Math.min(m, want)); setPull(over ? -Math.sign(over) * 140 * (1 - Math.exp(-Math.abs(over) / 220)) : 0);
+    const now = performance.now(), dt = Math.max(1, now - lt); vel = .7 * ((e.clientX - lx) / dt) * 16 + .3 * vel; lx = e.clientX; lt = now;
+  };
+  const done = () => {
+    if (!moved) return; r.classList.remove('is-grabbing'); if (performance.now() - lt > 80) vel = 0; if (pull) return spring();
+    const to = nearest(Math.max(0, Math.min(max(), r.scrollLeft - Math.max(-1.4, Math.min(1.4, vel * 20 / r.clientWidth)) * r.clientWidth)));
+    glide(to, Math.max(380, Math.min(900, 300 + Math.abs(to - r.scrollLeft) * .9)));
+  };
+  r.addEventListener('dragstart', e => e.preventDefault());
+  r.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; stop(); Object.assign(drag, { down: true, move, up: done }); moved = false; x0 = lx = e.clientX; s0 = r.scrollLeft; lt = performance.now(); vel = 0; });
+  r.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  r.addEventListener('scroll', syncCar, { passive: true });
+  return dir => glide(nearest(Math.max(0, Math.min(max(), r.scrollLeft + dir * r.clientWidth * .9))), 640);
+}
+addEventListener('pointermove', e => { if (drag.down) drag.move(e); });
+['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { if (drag.down) { drag.down = false; drag.up(); } }));
+
+const qs = new URLSearchParams(location.search);
+if (qs.get('tema') === 'claro') $('#theme').click();
+open(CASES[qs.get('caso')] ? qs.get('caso') : 'jugando');
+</script>
+</body>
+</html>

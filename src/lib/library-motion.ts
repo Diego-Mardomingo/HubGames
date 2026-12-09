@@ -1,6 +1,6 @@
 /**
- * Lógica pura del movimiento de la biblioteca y la ficha: qué le pasa a una fila al cambiar un juego (sale de la lista,
- * cambia de puesto o se queda), el cambio que se guarda al elegir un estado y cómo cuenta una cifra de horas.
+ * Lógica pura del movimiento de la biblioteca: qué le pasa a una fila al cambiar un juego (sale de la lista,
+ * cambia de puesto o se queda) y el cambio que se guarda al elegir un estado.
  */
 import { canMarkBacklog } from './library'
 import type { GameStatus, LibraryGame } from './tracker'
@@ -37,21 +37,4 @@ export function statusPatch(game: LibraryGame, status: GameStatus, now: string, 
         // Como el trigger de la base de datos: en Pendiente, Jugando o Descartado pierde la marca de Pendientes (#140).
         ...(game.in_backlog && !canMarkBacklog(status) && { in_backlog: false }),
     }
-}
-
-/**
- * Cifra de horas para contar (`CountUp`) con la misma unidad que `formatHours`: minutos por debajo de 1 h, horas con
- * un decimal por debajo de 10 h y horas enteras a partir de ahí. Cuenta en la unidad del valor final.
- */
-export function hoursCount(minutes: number): { value: number; decimals: number; suffix: string } {
-    if (minutes < 60) return { value: Math.max(0, Math.round(minutes)), decimals: 0, suffix: minutes === 0 ? 'h' : 'min' }
-    const hours = minutes / 60
-    if (hours < 10) return { value: Math.round(hours * 10) / 10, decimals: 1, suffix: 'h' }
-    return { value: Math.round(hours), decimals: 0, suffix: 'h' }
-}
-
-/** Posición (0–1) de una meta dentro del relleno de la pista: cuándo la alcanza la barra al rellenarse. */
-export function markReachedAt(markMinutes: number, played: number): number {
-    if (played <= 0) return 1
-    return Math.min(1, Math.max(0, markMinutes / played))
 }

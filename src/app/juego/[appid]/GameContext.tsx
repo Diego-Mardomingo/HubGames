@@ -1,18 +1,18 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Flag, Play } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { supabase, safeGetSession } from '@/lib/supabase/client'
-import type { LibraryGame } from '@/lib/tracker'
+import { statusSnapshot, type LibraryGame, type StatusSnapshot } from '@/lib/tracker'
 import type { WishlistGame } from '@/lib/wishlist'
-import { Button } from '@/components/ui/button'
+import type { GameDuration } from '@/lib/library'
 import CompleteDialog from '@/components/tracker/CompleteDialog'
 import type { PriceData } from '@/components/wishlist/PriceInfo'
 import type { StorePrice } from '@/lib/store-price'
+import { useGameActions, type GameActions } from './useGameActions'
 
 /**
  * Lo tuyo de un juego en su ficha: lo tienes (`ok`), no lo tienes (`no_lo_tienes`: quizá en Pendientes sin comprar o en
- * la wishlist) o no hay sesión. Lo comparten la cabecera (Jugar, Completar), el panel y la sección de logros.
+ * la wishlist) o no hay sesión. Lo comparten la cabecera (acciones, tu nota o el precio), las horas y los logros.
  */
 export type GameState =
     | { kind: 'cargando' }
@@ -20,18 +20,28 @@ export type GameState =
     | { kind: 'no_lo_tienes'; userId: string; pending: LibraryGame | null; wish: WishlistGame | null; price: PriceData | null }
     | { kind: 'ok'; userId: string; game: LibraryGame }
 
-interface GameContextValue {
+/** Lo que ya viene del servidor con la ficha. */
+export interface GameInfo {
     appid: number
     name: string
+    storeUrl: string
+    /** Precio de la tienda guardado con la ficha: sin sesión o mientras no haya otro. */
+    store: StorePrice | null
+    isFree: boolean
+    comingSoon: boolean
+    /** Duraciones de HowLongToBeat o, si no hay, la mediana de SteamSpy (#23). */
+    duration: GameDuration
+    /** Logros según la tienda, para los que no tienes (null = no se sabe). */
+    achievementsTotal: number | null
+}
+
+interface GameContextValue extends GameInfo {
     state: GameState
-    /** Aplica cambios ya guardados al juego que tienes. */
-    update: (patch: Partial<LibraryGame>) => void
-    /** Vuelve a leer todo (tras añadir o quitar de Pendientes o de la wishlist). */
-    reload: () => Promise<void>
+    actions: GameActions
     openComplete: () => void
     /**
      * Cuántas veces se ha completado el juego en esta visita. Sube al cerrarse el diálogo (no al guardar): es entonces
-     * cuando la ficha «aterriza» (el selector pasa a Completado y la bandera se planta, la nota cuenta…).
+     * cuando la ficha «aterriza» (la píldora pasa a Completado y tu nota cuenta en la cabecera).
      */
     landed: number
 }
@@ -46,8 +56,6 @@ export function useGame(): GameContextValue {
 
 const PRICE_COLUMNS =
     'price_initial, price_final, discount_percent, itad_id, steam_low, steam_low_at, all_low, all_low_shop, all_low_at'
-
-export type { StorePrice }
 
 /** Lo tuyo de un juego (la carga de la ficha). También lo usa el resultado de JUDI. */
 export async function loadGameState(appid: number, store: StorePrice | null, isFree: boolean, comingSoon: boolean): Promise<GameState> {
@@ -89,26 +97,13 @@ export async function loadGameState(appid: number, store: StorePrice | null, isF
     return { kind: 'no_lo_tienes', userId, pending: game, wish: (wish as WishlistGame | null) ?? null, price }
 }
 
-export function GameProvider({
-    appid,
-    name,
-    store,
-    isFree,
-    comingSoon,
-    children,
-}: {
-    appid: number
-    name: string
-    store: StorePrice | null
-    isFree: boolean
-    comingSoon: boolean
-    children: ReactNode
-}) {
+export function GameProvider({ info, children }: { info: GameInfo; children: ReactNode }) {
+    const { appid, name, store, isFree, comingSoon } = info
     const [state, setState] = useState<GameState>({ kind: 'cargando' })
     const [completing, setCompleting] = useState(false)
     const [landed, setLanded] = useState(0)
     // Lo guardado en el diálogo: se aplica a la ficha al cerrarse, tras la celebración (no debajo de ella).
-    const landing = useRef<Partial<LibraryGame> | null>(null)
+    const landing = useRef<{ patch: Partial<LibraryGame>; before: StatusSnapshot } | null>(null)
 
     const reload = useCallback(async () => {
         setState(await loadGameState(appid, store, isFree, comingSoon))
@@ -126,58 +121,50 @@ export function GameProvider({
         setState((s) => (s.kind === 'ok' ? { ...s, game: { ...s.game, ...patch } } : s))
     }, [])
 
+    const openComplete = useCallback(() => setCompleting(true), [])
+    const actions = useGameActions({ appid, state, update, reload, openComplete })
+
     const game = state.kind === 'ok' ? state.game : null
+    const value = useMemo(() => ({ ...info, state, actions, openComplete, landed }), [info, state, actions, openComplete, landed])
 
     return (
-        <Ctx.Provider value={{ appid, name, state, update, reload, openComplete: () => setCompleting(true), landed }}>
+        <Ctx.Provider value={value}>
             {children}
             <CompleteDialog
                 games={completing && game ? [{ ...game, name }] : null}
                 onClose={() => {
                     setCompleting(false)
-                    const patch = landing.current
+                    const saved = landing.current
                     landing.current = null
-                    if (!patch) return
+                    if (!saved) return
+                    update(saved.patch)
                     // Editar uno ya completado no aterriza: solo cambian sus datos.
-                    if (game?.status !== 'completado') setLanded((n) => n + 1)
-                    update(patch)
+                    const lands = saved.before.status !== 'completado'
+                    if (lands) {
+                        setLanded((n) => n + 1)
+                        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+                    }
+                    actions.notifyRestorable(lands ? { text: 'Ahora está en', strong: 'Completado' } : { text: 'Cambios guardados' }, saved.before)
                 }}
                 onSaved={([{ completion }]) => {
+                    if (!game) return
                     // Se aplica al cerrarse el diálogo, cuando ya se ve la ficha (al terminar o cortar la celebración).
                     landing.current = {
-                        status: 'completado',
-                        status_source: 'manual',
-                        suggestion: null,
-                        rating: completion.rating,
-                        completed_at: completion.completedAt,
-                        review: completion.review,
-                        favorite: completion.favorite,
-                        endless: completion.endless,
+                        before: statusSnapshot(game),
+                        patch: {
+                            status: 'completado',
+                            status_source: 'manual',
+                            suggestion: null,
+                            rating: completion.rating,
+                            completed_at: completion.completedAt,
+                            review: completion.review,
+                            favorite: completion.favorite,
+                            endless: completion.endless,
+                        },
                     }
                 }}
             />
         </Ctx.Provider>
-    )
-}
-
-/** Jugar y Completar, junto al título. Solo con el juego en tu biblioteca de Steam. */
-export function GameHeaderActions() {
-    const { appid, state, openComplete, landed } = useGame()
-    if (state.kind !== 'ok') return null
-    const done = state.game.status === 'completado'
-    return (
-        <>
-            <Button asChild>
-                <a href={`steam://run/${appid}`}>
-                    <Play aria-hidden /> Jugar
-                </a>
-            </Button>
-            <Button variant="secondary" onClick={openComplete}>
-                {/* Al aterrizar, «Completar» pasa a «Editar nota» con un fundido */}
-                <span key={done ? 'edit' : 'complete'} className={`juego__act-swap${landed ? ' hg-swap-in' : ''}`}>
-                    <Flag aria-hidden /> {done ? 'Editar nota' : 'Completar'}
-                </span>
-            </Button>
-        </>
     )
 }

@@ -16,8 +16,6 @@ import {
     perfectGames,
     rarestUnlocked,
     formatPercent,
-    matchesAchievementFilter,
-    sortAchievements,
     youtubeSearchUrl,
     type Achievement,
 } from './achievements'
@@ -45,45 +43,6 @@ describe('formatPercent', () => {
         assert.equal(formatPercent(4.25), '4,3 %')
         assert.equal(formatPercent(42.6), '43 %')
         assert.equal(formatPercent(null), '—')
-    })
-})
-
-describe('matchesAchievementFilter', () => {
-    it('filtra bloqueados, desbloqueados y ocultos', () => {
-        const locked = ach()
-        const unlocked = ach({ achieved: true })
-        const hidden = ach({ hidden: true })
-        assert.ok(matchesAchievementFilter(locked, 'bloqueados'))
-        assert.ok(!matchesAchievementFilter(unlocked, 'bloqueados'))
-        assert.ok(matchesAchievementFilter(unlocked, 'desbloqueados'))
-        assert.ok(matchesAchievementFilter(hidden, 'ocultos'))
-        assert.ok(!matchesAchievementFilter(locked, 'ocultos'))
-        assert.ok(matchesAchievementFilter(hidden, 'todos'))
-    })
-})
-
-describe('sortAchievements', () => {
-    it('rareza: más raros primero y sin dato al final', () => {
-        const a = ach({ display_name: 'A', global_percent: 30 })
-        const b = ach({ display_name: 'B', global_percent: 2 })
-        const c = ach({ display_name: 'C', global_percent: null })
-        assert.deepEqual(sortAchievements([a, c, b], 'rareza').map((x) => x.display_name), ['B', 'A', 'C'])
-    })
-
-    it('fecha: recientes primero y bloqueados al final por nombre', () => {
-        const old = ach({ display_name: 'Viejo', achieved: true, unlocktime: '2025-01-01T00:00:00Z' })
-        const recent = ach({ display_name: 'Nuevo', achieved: true, unlocktime: '2026-01-01T00:00:00Z' })
-        const lockedB = ach({ display_name: 'b' })
-        const lockedA = ach({ display_name: 'a' })
-        assert.deepEqual(
-            sortAchievements([lockedB, old, lockedA, recent], 'fecha').map((x) => x.display_name),
-            ['Nuevo', 'Viejo', 'a', 'b'],
-        )
-    })
-
-    it('nombre: orden alfabético en español', () => {
-        const list = [ach({ display_name: 'Ñandú' }), ach({ display_name: 'Nube' }), ach({ display_name: 'Árbol' })]
-        assert.deepEqual(sortAchievements(list, 'nombre').map((x) => x.display_name), ['Árbol', 'Nube', 'Ñandú'])
     })
 })
 

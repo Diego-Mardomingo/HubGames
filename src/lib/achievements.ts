@@ -1,4 +1,4 @@
-// Logros (#25, #26, #27): tipos de la vista hubgames_achievements, filtros, dificultad, vistas de cazador,
+// Logros (#25, #26, #27): tipos de la vista hubgames_achievements, dificultad, vistas de cazador,
 // puntos e hitos. La rareza vive en rarity.ts. Sin acceso a la base de datos, con tests en achievements.test.ts.
 import type { Database } from './supabase/database.types'
 import type { LibraryGame } from './tracker'
@@ -19,47 +19,6 @@ export const ACHIEVEMENT_COLUMNS = 'appid, apiname, achieved, unlocktime, displa
 export function formatPercent(percent: number | null): string {
     if (percent === null) return '—'
     return `${percent < 10 ? percent.toFixed(1).replace('.', ',') : Math.round(percent)} %`
-}
-
-export type AchievementFilter = 'todos' | 'bloqueados' | 'desbloqueados' | 'ocultos'
-export type AchievementSort = 'rareza' | 'fecha' | 'nombre'
-
-export const ACHIEVEMENT_FILTER_LABELS: Record<AchievementFilter, string> = {
-    todos: 'Todos',
-    bloqueados: 'Bloqueados',
-    desbloqueados: 'Desbloqueados',
-    ocultos: 'Ocultos',
-}
-
-export const ACHIEVEMENT_SORT_LABELS: Record<AchievementSort, string> = {
-    rareza: 'Más raros primero',
-    fecha: 'Desbloqueados recientemente',
-    nombre: 'Nombre',
-}
-
-export function matchesAchievementFilter(a: Pick<Achievement, 'achieved' | 'hidden'>, filter: AchievementFilter): boolean {
-    switch (filter) {
-        case 'bloqueados':
-            return !a.achieved
-        case 'desbloqueados':
-            return a.achieved
-        case 'ocultos':
-            return a.hidden
-        default:
-            return true
-    }
-}
-
-const byName = (a: Achievement, b: Achievement) => (a.display_name ?? a.apiname).localeCompare(b.display_name ?? b.apiname, 'es')
-
-/** Sin % global, al final en "rareza". En "fecha", los bloqueados van detrás de los desbloqueados. */
-export function sortAchievements(list: Achievement[], sort: AchievementSort): Achievement[] {
-    const cmp: Record<AchievementSort, (a: Achievement, b: Achievement) => number> = {
-        rareza: (a, b) => (a.global_percent ?? Infinity) - (b.global_percent ?? Infinity) || 0,
-        fecha: (a, b) => (b.unlocktime ? Date.parse(b.unlocktime) : -Infinity) - (a.unlocktime ? Date.parse(a.unlocktime) : -Infinity) || 0,
-        nombre: () => 0,
-    }
-    return [...list].sort((a, b) => cmp[sort](a, b) || byName(a, b))
 }
 
 export type Difficulty = 'facil' | 'asequible' | 'exigente' | 'dificil' | 'muy_dificil'

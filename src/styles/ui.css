@@ -425,17 +425,16 @@
   cursor: progress;
 }
 
-/* Grupos de opciones (estado, marcas, menú de la biblioteca): mientras una se guarda, las demás se apagan un poco. */
-:is(.juego-status__opt, .juego-mark, .game-menu__opt):disabled:not([aria-busy='true']) {
+/* Menú de la biblioteca (estado y marcas): mientras una se guarda, las demás se apagan un poco. */
+.game-menu__opt:disabled:not([aria-busy='true']) {
   opacity: 0.55;
 }
-:is(.juego-status__opt, .juego-mark, .game-menu__opt)[aria-busy='true'] {
+.game-menu__opt[aria-busy='true'] {
   cursor: progress;
 }
 
 /* Spinner suelto junto a un control que no es botón (interruptor, selector). */
-.pf-switch-spin,
-.juego-goal__spin {
+.pf-switch-spin {
   width: 16px;
   height: 16px;
   color: var(--muted);

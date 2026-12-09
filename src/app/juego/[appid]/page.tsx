@@ -1,21 +1,25 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, CalendarDays, ExternalLink, Hourglass, ThumbsUp } from 'lucide-react'
 import { getCatalogGame, getHltb, parseAppid, type CatalogGame } from '@/lib/catalog'
 import { gameDuration } from '@/lib/library'
-import { formatHours } from '@/lib/format'
-import { metacriticScore, steamReviewScore } from '@/lib/scores'
+import { genreSentence, madridToday, releaseInfo, storeDate, type ReleaseInfo } from '@/lib/game-page'
+import { metacriticScore, steamReviewScore, type Score } from '@/lib/scores'
 import { htmlToParagraphs, parseGenres, parseScreenshots, parseTrailers } from '@/lib/steam-text'
-import { Button } from '@/components/ui/button'
-import GamePanel from './GamePanel'
-import GameAchievementsSummary from './GameAchievementsSummary'
-import { GameHeaderActions, GameProvider } from './GameContext'
 import { storePrice } from '@/lib/store-price'
 import { jsonLd, SITE_NAME, SITE_URL } from '@/lib/seo'
-import { HeroImage, Screenshots, Trailers } from './Media'
+import { GameProvider } from './GameContext'
+import GameActions, { BackLink } from './GameActions'
+import GameTicket from './GameTicket'
+import GameDock from './GameDock'
+import GameHours from './GameHours'
+import GameAchievements from './GameAchievements'
+import { LastDays, WishlistSince } from './GameActivity'
+import GameToast from './GameToast'
+import GameMedia, { HeroImage } from './Media'
 import '@/styles/lists.css'
 import './juego.css'
+import './logros.css'
 
 interface Props {
     params: Promise<{ appid: string }>
@@ -56,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Datos estructurados del juego (schema.org/VideoGame). Sin `aggregateRating`: no guardamos el número de reseñas. */
 function gameJsonLd(game: CatalogGame, genres: string[], description: string): string {
     const org = (name: string) => ({ '@type': 'Organization', name })
+    const published = storeDate(game.release_date_text) ?? game.release_date
     return jsonLd({
         '@type': 'VideoGame',
         '@id': `${SITE_URL}/juego/${game.steam_appid}#game`,
@@ -67,147 +72,196 @@ function gameJsonLd(game: CatalogGame, genres: string[], description: string): s
         gamePlatform: 'PC',
         operatingSystem: 'Windows',
         applicationCategory: 'Game',
-        ...(game.release_date && { datePublished: game.release_date }),
+        ...(published && { datePublished: published }),
         ...(game.developers?.length && { author: game.developers.map(org) }),
         ...(game.publishers?.length && { publisher: game.publishers.map(org) }),
         sameAs: `https://store.steampowered.com/app/${game.steam_appid}/`,
     })
 }
 
-/** Ficha de un juego (#22): datos de Steam en el servidor y, en el cliente, los tuyos (estado, horas, logros). */
+/** Una nota de la cabecera, que lleva a su fuente en una pestaña nueva (sin dirección, solo la nota). */
+function ScoreBadge({ value, name, score, href, title }: { value: string; name: string; score: Score; href: string | null; title: string }) {
+    const className = `ficha-score sc-${score.tier}`
+    const body = (
+        <>
+            <b>{value}</b>
+            <span>
+                {name}
+                <small>{score.label}</small>
+            </span>
+        </>
+    )
+    if (!href) return <span className={className}>{body}</span>
+    return (
+        <a className={className} href={href} target="_blank" rel="noreferrer" title={title}>
+            {body}
+        </a>
+    )
+}
+
+/** Datos del juego: solo las filas que el catálogo sabe. */
+function GameFacts({ game, release, genres, storeUrl }: { game: CatalogGame; release: ReleaseInfo | null; genres: string; storeUrl: string }) {
+    const studio = (game.developers ?? []).join(', ')
+    const publisher = (game.publishers ?? []).join(', ')
+    const website = game.website && /^https?:\/\//i.test(game.website) && URL.canParse(game.website) ? game.website : null
+    const rows: [string, ReactNode][] = [
+        ['Estudio', studio],
+        ['Editora', publisher !== studio && publisher],
+        ['Lanzamiento', release && (release.soon ? `Próximamente, ${release.date}` : release.date)],
+        ['Géneros', genres],
+        ['Precio', game.is_free && 'Gratis'],
+    ]
+    return (
+        <dl className="ficha-rows ficha-rows--facts">
+            {rows.map(
+                ([label, value]) =>
+                    value && (
+                        <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                        </div>
+                    ),
+            )}
+            <WishlistSince />
+            {website && (
+                <div>
+                    <dt>Web oficial</dt>
+                    <dd>
+                        <a className="ficha-link" href={website} target="_blank" rel="noreferrer">
+                            {new URL(website).hostname.replace(/^www\./, '')}
+                        </a>
+                    </dd>
+                </div>
+            )}
+            <div>
+                <dt>En Steam</dt>
+                <dd>
+                    <a className="ficha-link" href={storeUrl} target="_blank" rel="noreferrer">
+                        Abrir la tienda
+                    </a>
+                </dd>
+            </div>
+        </dl>
+    )
+}
+
+/** Clase del título: los nombres largos van más pequeños para no comerse la portada. */
+function titleClass(name: string): string {
+    return `ficha-title${name.length > 44 ? ' is-longer' : name.length > 20 ? ' is-long' : ''}`
+}
+
+/** Ficha de un juego (#22): datos de Steam en el servidor y, en el cliente, los tuyos (estado, horas, logros, precio). */
 export default async function JuegoPage({ params }: Props) {
     const appid = parseAppid((await params).appid)
     if (!appid) notFound()
     const [game, hltb] = await Promise.all([getCatalogGame(appid), getHltb(appid)])
     if (!game) notFound()
-    const duration = gameDuration({
-        hltb_main: hltb?.main ?? null,
-        hltb_main_extra: hltb?.main_extra ?? null,
-        hltb_completionist: hltb?.completionist ?? null,
-        steamspy_median_forever: game.steamspy_median_forever,
-    })
 
     const genres = parseGenres(game.genres)
+    const genreText = genreSentence(genres)
+    const release = releaseInfo(game, madridToday())
     const screenshots = parseScreenshots(game.screenshots)
-    const trailers = parseTrailers(game.movies)
+    const trailers = parseTrailers(game.movies).slice(0, 4)
+    const hasMedia = trailers.length + screenshots.length > 0
+    const lead = htmlToParagraphs(game.short_description).join(' ')
     const about = htmlToParagraphs(game.about_the_game)
-    const studios = [...new Set([...(game.developers ?? []), ...(game.publishers ?? [])])]
     const storeUrl = `https://store.steampowered.com/app/${appid}/`
-    const metacritic = game.metacritic_score !== null ? metacriticScore(game.metacritic_score) : null
-    const reviews = game.steamspy_userscore !== null ? steamReviewScore(game.steamspy_userscore) : null
 
     return (
-        <GameProvider appid={appid} name={game.name} store={storePrice(game.price_overview)} isFree={game.is_free ?? false} comingSoon={game.coming_soon ?? false}>
-            <div className="juego">
+        <GameProvider
+            info={{
+                appid,
+                name: game.name,
+                storeUrl,
+                store: storePrice(game.price_overview),
+                isFree: game.is_free ?? false,
+                comingSoon: game.coming_soon ?? false,
+                duration: gameDuration({
+                    hltb_main: hltb?.main ?? null,
+                    hltb_main_extra: hltb?.main_extra ?? null,
+                    hltb_completionist: hltb?.completionist ?? null,
+                    steamspy_median_forever: game.steamspy_median_forever,
+                }),
+                achievementsTotal: game.achievements_total,
+            }}
+        >
+            <div className="ficha">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: gameJsonLd(game, genres, metaDescription(game)) }} />
-                <Link href="/biblioteca" className="juego__back">
-                    <ArrowLeft size={14} aria-hidden /> Biblioteca
-                </Link>
-
-                <header className="juego__head">
-                    <HeroImage appid={appid} headerImage={game.header_image} />
-                    <div className="juego__heading">
-                        <div className="juego__title-row">
-                            <div className="juego__title">
-                                <h1 className="page-title">{game.name}</h1>
-                                {studios.length > 0 && <p className="juego__studios">{studios.join(' · ')}</p>}
-                            </div>
-                            <div className="juego__actions">
-                                <GameHeaderActions />
-                                <Button variant="secondary" asChild>
-                                    <a href={storeUrl} target="_blank" rel="noreferrer">
-                                        <ExternalLink aria-hidden /> Ver en Steam
-                                    </a>
-                                </Button>
-                            </div>
-                        </div>
-                        <ul className="juego__facts">
-                            {(game.release_date_text || game.release_date) && (
-                                <li className="juego-fact">
-                                    <CalendarDays size={14} aria-hidden />
-                                    {game.coming_soon ? 'Próximamente: ' : ''}
-                                    {game.release_date_text ?? game.release_date}
-                                </li>
-                            )}
-                            {metacritic && (
-                                <li className={`juego-fact juego-fact--score sc-${metacritic.tier}`}>
-                                    <span className="juego-fact__num hg-tint">{game.metacritic_score}</span>
-                                    {game.metacritic_url ? (
-                                        <a className="juego__metacritic" href={game.metacritic_url} target="_blank" rel="noreferrer">
-                                            <b>Metacritic</b> · {metacritic.label}
-                                        </a>
-                                    ) : (
+                <div className="ficha-art">
+                    <HeroImage appid={appid} headerImage={game.header_image} sizes="100vw" />
+                </div>
+                <div className="ficha-canvas">
+                    <BackLink />
+                    <header className="ficha-hero">
+                        <div>
+                            <h1 className={titleClass(game.name)}>{game.name}</h1>
+                            {(release || genreText) && (
+                                <p className="ficha-facts">
+                                    {release && (
                                         <span>
-                                            <b>Metacritic</b> · {metacritic.label}
+                                            {release.soon && 'Próximamente, '}
+                                            <b>{release.date}</b>
+                                            {release.ago && `, ${release.ago}`}
                                         </span>
                                     )}
-                                </li>
+                                    {genreText && <span>{genreText}</span>}
+                                </p>
                             )}
-                            {reviews && (
-                                <li className={`juego-fact juego-fact--score sc-${reviews.tier}`} title="Reseñas positivas en Steam (SteamSpy)">
-                                    <span className="juego-fact__num hg-tint">
-                                        <ThumbsUp size={14} aria-hidden />
-                                    </span>
-                                    <span>
-                                        <b>{game.steamspy_userscore} %</b> · {reviews.label}
-                                    </span>
-                                </li>
+                            {(game.metacritic_score !== null || game.steamspy_userscore !== null) && (
+                                <div className="ficha-scores">
+                                    {game.metacritic_score !== null && (
+                                        <ScoreBadge
+                                            value={String(game.metacritic_score)}
+                                            name="Metacritic"
+                                            score={metacriticScore(game.metacritic_score)}
+                                            href={game.metacritic_url}
+                                            title="Abrir en Metacritic"
+                                        />
+                                    )}
+                                    {game.steamspy_userscore !== null && (
+                                        <ScoreBadge
+                                            value={`${game.steamspy_userscore} %`}
+                                            name="Reseñas de Steam"
+                                            score={steamReviewScore(game.steamspy_userscore)}
+                                            href={`${storeUrl}#app_reviews_hash`}
+                                            title="Leer las reseñas en Steam"
+                                        />
+                                    )}
+                                </div>
                             )}
-                            {duration.main !== null && (
-                                <li className="juego-fact" title="Duración de la historia">
-                                    <Hourglass size={14} aria-hidden /> Historia <b>{formatHours(duration.main)}</b>
-                                </li>
-                            )}
-                            {game.is_free && <li className="juego-fact">Gratis</li>}
-                        </ul>
-                        {genres.length > 0 && (
-                            <ul className="juego__genres" aria-label="Géneros">
-                                {genres.map((g) => (
-                                    <li key={g}>{g}</li>
-                                ))}
-                            </ul>
-                        )}
+                            <GameActions />
+                        </div>
+                        <GameTicket />
+                    </header>
+                    <GameDock headerImage={game.header_image} hasMedia={hasMedia} />
+
+                    <div className="ficha-duo">
+                        <GameHours />
+                        <GameAchievements />
                     </div>
-                </header>
 
-                <GamePanel duration={duration} achievementsTotal={game.achievements_total} storeUrl={storeUrl} />
+                    {hasMedia && <GameMedia trailers={trailers} screenshots={screenshots} name={game.name} storeUrl={storeUrl} />}
 
-                <GameAchievementsSummary catalogTotal={game.achievements_total} />
-
-                {trailers.length > 0 && (
-                    <section className="juego__section" aria-labelledby="juego-trailer">
-                        <h2 id="juego-trailer" className="juego__section-title">
-                            Tráiler
-                        </h2>
-                        <Trailers trailers={trailers.slice(0, 4)} storeUrl={storeUrl} />
+                    <section id="juego" className="ficha-sec" aria-labelledby="ficha-about">
+                        <h2 id="ficha-about">De qué va</h2>
+                        <div className="ficha-about">
+                            <div>
+                                <p className="ficha-lead">{lead || about[0] || 'Steam no da la descripción de este juego.'}</p>
+                                {about.length > (lead ? 0 : 1) && (
+                                    <details>
+                                        <summary className="ficha-link">Leer la descripción completa</summary>
+                                        {about.map((p, i) => (
+                                            <p key={i}>{p}</p>
+                                        ))}
+                                    </details>
+                                )}
+                            </div>
+                            <LastDays />
+                            <GameFacts game={game} release={release} genres={genreText} storeUrl={storeUrl} />
+                        </div>
                     </section>
-                )}
-
-                {screenshots.length > 0 && (
-                    <section className="juego__section" aria-labelledby="juego-capturas">
-                        <h2 id="juego-capturas" className="juego__section-title">
-                            Capturas
-                        </h2>
-                        <Screenshots screenshots={screenshots} name={game.name} />
-                    </section>
-                )}
-
-                {(game.short_description || about.length > 0) && (
-                    <section className="juego__section juego__about glass" aria-labelledby="juego-about">
-                        <h2 id="juego-about" className="juego__section-title">
-                            Acerca del juego
-                        </h2>
-                        {game.short_description && <p className="juego__lead">{htmlToParagraphs(game.short_description).join(' ')}</p>}
-                        {about.length > 0 && (
-                            <details>
-                                <summary>Descripción completa</summary>
-                                {about.map((p, i) => (
-                                    <p key={i}>{p}</p>
-                                ))}
-                            </details>
-                        )}
-                    </section>
-                )}
+                </div>
+                <GameToast />
             </div>
         </GameProvider>
     )

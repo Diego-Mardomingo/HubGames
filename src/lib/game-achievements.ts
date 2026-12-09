@@ -1,39 +1,99 @@
-// Logros de un juego (/juego/[appid]/logros): filtro de estado combinado con el de rareza, recuentos que tienen en
-// cuenta el otro filtro, resumen por rareza y fecha del último logro. Puro, con tests en game-achievements.test.ts.
-import {
-    achievementPoints,
-    matchesAchievementFilter,
-    sortAchievements,
-    type Achievement,
-    type AchievementFilter,
-    type AchievementSort,
-    type Difficulty,
-} from './achievements'
+// Logros de un juego en su ficha (/juego/[appid]#logros): lo que se ve con cada pestaña, rareza, búsqueda y orden, los
+// recuentos, los más fáciles que te faltan, el resumen por rareza y la fecha del último logro. Puro, con tests en
+// game-achievements.test.ts.
+import { achievementPoints, type Achievement, type Difficulty } from './achievements'
 import { RARITY_TIERS, rarityTier, type RarityTier } from './rarity'
 
-export const ACHIEVEMENT_FILTERS: readonly AchievementFilter[] = ['todos', 'bloqueados', 'desbloqueados', 'ocultos']
+/** Pestañas de la lista completa. */
+export type AchievementShow = 'faltan' | 'conseguidos' | 'todos'
+export const ACHIEVEMENT_SHOWS: readonly AchievementShow[] = ['faltan', 'conseguidos', 'todos']
+export const ACHIEVEMENT_SHOW_LABELS: Record<AchievementShow, string> = { faltan: 'Te faltan', conseguidos: 'Conseguidos', todos: 'Todos' }
 
-/** Con un filtro de rareza, solo los de esa rareza; los que no tienen dato de Steam solo salen sin filtro («Todas»). */
+export type AchievementOrder = 'facil' | 'raro' | 'fecha' | 'nombre'
+export const ACHIEVEMENT_ORDERS: readonly AchievementOrder[] = ['facil', 'raro', 'fecha', 'nombre']
+export const ACHIEVEMENT_ORDER_LABELS: Record<AchievementOrder, string> = {
+    facil: 'Más fáciles primero',
+    raro: 'Más raros primero',
+    fecha: 'Más recientes primero',
+    nombre: 'Por nombre',
+}
+
+/** Lo elegido en la lista completa. */
+export interface AchievementView {
+    show: AchievementShow
+    rarity: RarityTier | null
+    query: string
+    order: AchievementOrder
+}
+
+/** Oculto y sin conseguir: no se enseña su nombre hasta que lo pides. */
+export function isSecret(a: Pick<Achievement, 'hidden' | 'achieved'>): boolean {
+    return a.hidden && !a.achieved
+}
+
+/** Con una rareza, solo los de esa rareza; los que no tienen dato de Steam solo salen sin filtro. */
 export function matchesRarity(a: Pick<Achievement, 'global_percent'>, rarity: RarityTier | null): boolean {
     return rarity === null || rarityTier(a.global_percent) === rarity
 }
 
-/** Lo que se ve: los dos filtros a la vez y el orden elegido. */
-export function filterAchievements(list: Achievement[], filter: AchievementFilter, rarity: RarityTier | null, sort: AchievementSort): Achievement[] {
+function matchesShow(a: Pick<Achievement, 'achieved'>, show: AchievementShow): boolean {
+    return show === 'todos' || a.achieved === (show === 'conseguidos')
+}
+
+/** Sin mayúsculas ni tildes, para buscar. */
+const plain = (text: string) =>
+    text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+
+const byName = (a: Achievement, b: Achievement) => (a.display_name ?? a.apiname).localeCompare(b.display_name ?? b.apiname, 'es')
+
+/** Los que no tienen % global van al final, tanto del más fácil al más raro como al revés. */
+const COMPARE: Record<AchievementOrder, (a: Achievement, b: Achievement) => number> = {
+    facil: (a, b) => (b.global_percent ?? -1) - (a.global_percent ?? -1),
+    raro: (a, b) => (a.global_percent ?? 101) - (b.global_percent ?? 101),
+    fecha: (a, b) => (b.unlocktime ? Date.parse(b.unlocktime) : 0) - (a.unlocktime ? Date.parse(a.unlocktime) : 0),
+    nombre: () => 0,
+}
+
+export function sortAchievements(list: Achievement[], order: AchievementOrder): Achievement[] {
+    return [...list].sort((a, b) => COMPARE[order](a, b) || byName(a, b))
+}
+
+/** Lo que se ve: pestaña, rareza y búsqueda a la vez. Buscar no encuentra los ocultos (daría pistas de cuáles son). */
+export function achievementsIn(list: Achievement[], { show, rarity, query, order }: AchievementView): Achievement[] {
+    const q = plain(query.trim())
     return sortAchievements(
-        list.filter((a) => matchesAchievementFilter(a, filter) && matchesRarity(a, rarity)),
-        sort,
+        list.filter(
+            (a) =>
+                matchesShow(a, show) &&
+                matchesRarity(a, rarity) &&
+                (!q || (!isSecret(a) && plain(`${a.display_name ?? a.apiname} ${a.description ?? ''}`).includes(q))),
+        ),
+        order,
     )
 }
 
-/** Recuento de cada filtro de estado dentro de la rareza elegida (o de todos, sin rareza). */
-export function stateCounts(list: Pick<Achievement, 'achieved' | 'hidden' | 'global_percent'>[], rarity: RarityTier | null): Record<AchievementFilter, number> {
-    const counts: Record<AchievementFilter, number> = { todos: 0, bloqueados: 0, desbloqueados: 0, ocultos: 0 }
-    for (const a of list) {
-        if (!matchesRarity(a, rarity)) continue
-        for (const f of ACHIEVEMENT_FILTERS) if (matchesAchievementFilter(a, f)) counts[f]++
-    }
-    return counts
+/** Recuento de cada pestaña dentro de la rareza elegida (o de todos, sin rareza). */
+export function showCounts(list: Pick<Achievement, 'achieved' | 'global_percent'>[], rarity: RarityTier | null): Record<AchievementShow, number> {
+    const inRarity = list.filter((a) => matchesRarity(a, rarity))
+    const conseguidos = inRarity.filter((a) => a.achieved).length
+    return { faltan: inRarity.length - conseguidos, conseguidos, todos: inRarity.length }
+}
+
+/** Orden al cambiar de pestaña: los conseguidos, por fecha; fuera de ellos la fecha no dice nada. */
+export function orderForShow(show: AchievementShow, current: AchievementOrder): AchievementOrder {
+    if (show === 'conseguidos') return 'fecha'
+    return current === 'fecha' ? 'facil' : current
+}
+
+/** Los que te faltan y más jugadores tienen. */
+export function easiestMissing(list: Achievement[], limit: number): Achievement[] {
+    return sortAchievements(
+        list.filter((a) => !a.achieved),
+        'facil',
+    ).slice(0, limit)
 }
 
 export interface RarityColumn {
@@ -86,6 +146,3 @@ export const DIFFICULTY_TIERS: Record<Difficulty, RarityTier> = {
     dificil: 'epica',
     muy_dificil: 'leg',
 }
-
-/** Por encima de este número de logros, la lista no se recoloca con desplazamiento al filtrar: solo funde. */
-export const LAYOUT_ANIMATION_LIMIT = 150

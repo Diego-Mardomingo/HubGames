@@ -1,0 +1,374 @@
+/* Logros en la ficha: el resumen (por rareza y los más fáciles) y la lista completa. Filas de una línea, sin bloques. */
+
+.ficha-all {
+  margin-left: auto;
+}
+
+.ficha-all svg {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.ficha-all[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.ficha-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: 24px clamp(28px, 2.6vw, 52px);
+}
+
+.ficha-pair--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ficha .ficha-pair h3 {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Por rareza: cada barra filtra la lista ── */
+.ficha-tiers {
+  margin: 0 -10px;
+}
+
+.ficha-tiers > :is(button, .ficha-tiers__skel) {
+  display: grid;
+  grid-template-columns: 84px 1fr 64px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ficha-tiers > button {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ficha-tiers > button:hover {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+
+.ficha-tiers > button[aria-pressed='true'] {
+  background: var(--surface);
+}
+
+.ficha-tiers button > span {
+  color: color-mix(in srgb, var(--c) var(--rar-ink), var(--foreground));
+  font-weight: 600;
+}
+
+.ficha-tiers i {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 22%, var(--background));
+}
+
+.ficha-tiers i::before {
+  content: '';
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c);
+}
+
+.ficha-tiers b {
+  font-weight: 700;
+  text-align: right;
+}
+
+.ficha-tiers small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ficha-tiers__skel > :last-child {
+  justify-self: end;
+}
+
+/* ── Un logro ── Fila que se abre para leer la descripción entera y cómo se consigue */
+.ficha .ficha-achs {
+  margin: 0 -10px;
+}
+
+.ficha .ficha-achs--all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+  align-items: start;
+  gap: 0 clamp(20px, 2.4vw, 44px);
+  margin-top: 12px;
+}
+
+.ficha-ach summary,
+.ficha-ach__skel {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+
+.ficha-ach summary {
+  list-style: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ficha-ach summary::-webkit-details-marker {
+  display: none;
+}
+
+.ficha-ach details {
+  border-radius: 10px;
+}
+
+.ficha-ach summary:hover,
+.ficha-ach details[open] {
+  background: var(--surface);
+}
+
+.ficha-ach summary > img,
+.ficha-ach__lock {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.ficha-ach__lock {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.ficha-ach__lock svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ficha-ach__text {
+  display: grid;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ficha-ach__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ficha-ach__text b {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+/* Abierto, el nombre se lee entero y la descripción pasa abajo */
+.ficha-ach details[open] .ficha-ach__text b {
+  white-space: normal;
+}
+
+.ficha-ach details[open] .ficha-ach__text span {
+  display: none;
+}
+
+.ficha-ach__end {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ficha-ach__end b {
+  min-width: 42px;
+  color: color-mix(in srgb, var(--c) var(--rar-ink), var(--foreground));
+  font-weight: 700;
+  text-align: right;
+}
+
+.ficha-ach__more {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 0 12px 12px 56px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ficha-ach__more b {
+  color: var(--foreground);
+}
+
+/* ── La lista completa ── */
+.ficha-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.ficha-full > div {
+  padding-top: 36px;
+}
+
+.ficha-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.ficha-tools__guides {
+  margin-inline: 8px auto;
+  font-size: 13px;
+}
+
+.ficha-find {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.ficha-find:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.ficha-find svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ficha-find input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  caret-color: var(--primary);
+}
+
+.ficha-find input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ficha-tools .ficha-sort {
+  width: auto;
+  height: 38px;
+  font-size: 13px;
+}
+
+.ficha-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.ficha .ficha-none {
+  padding: 36px 0;
+  color: var(--muted);
+}
+
+/* ── Anchos ── */
+/* Más estrecho: la fecha se queda en la lista completa */
+@media (max-width: 1500px) {
+  .ficha-pair .ficha-ach__end time {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .ficha-tiers > :is(button, .ficha-tiers__skel) {
+    min-height: 44px;
+  }
+
+  .ficha-ach summary,
+  .ficha-ach__skel {
+    min-height: 48px;
+  }
+
+  .ficha-find,
+  .ficha-tools .ficha-sort {
+    height: 44px;
+  }
+
+  .ficha-find input {
+    font-size: 16px; /* con menos, iOS hace zoom al enfocarlo */
+  }
+
+  .ficha-tools__guides,
+  .ficha-ach__more .ficha-link,
+  .ficha-none .ficha-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ficha-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ficha-tools .ficha-seg {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .ficha-seg .hg-seg__opt {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  .ficha-tools__guides {
+    margin-inline: 4px auto;
+    order: 1;
+  }
+
+  .ficha-find {
+    flex: 1 1 100%;
+  }
+
+  .ficha-tools .ficha-sort {
+    order: 1;
+  }
+}
