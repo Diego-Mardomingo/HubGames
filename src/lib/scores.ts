@@ -36,6 +36,11 @@ export function ratingTier(rating: number): ScoreTier {
     return 'bad'
 }
 
+/** Tu nota con coma y sin «,0»: 9,5 · 10. */
+export function formatRating(rating: number): string {
+    return Number.isInteger(rating) ? String(rating) : rating.toFixed(1).replace('.', ',')
+}
+
 /** Palabra de cada nivel de tu nota: va siempre junto a la cifra y su color. */
 export const RATING_LABELS: Record<ScoreTier, string> = {
     top: 'Imprescindible',

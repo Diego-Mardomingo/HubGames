@@ -40,12 +40,12 @@ export const SORT_LABELS: Record<SortKey, string> = {
 export function sortsFor(tab: LibraryTab): SortKey[] {
     switch (tab) {
         case 'pendiente':
-            return ['manual', 'duracion', 'descuento', 'nombre', 'horas', 'cambio']
+            return ['manual', 'duracion', 'descuento', 'nombre', 'horas', 'nota', 'cambio']
         case 'jugando':
-            return ['reciente', 'horas', 'logros', 'nombre', 'cambio']
+            return ['reciente', 'horas', 'nota', 'logros', 'nombre', 'cambio']
         case 'rejugable':
-            // Sin final ni nota (se pone al completar): lo que importa es a cuál has vuelto hace poco y cuánto lo juegas.
-            return ['reciente', 'horas', 'nombre', 'logros', 'cambio']
+            // Sin final: lo que importa es a cuál has vuelto hace poco y cuánto lo juegas.
+            return ['reciente', 'horas', 'nota', 'nombre', 'logros', 'cambio']
         case 'completado':
             return ['completado', 'nota', 'horas', 'logros', 'nombre']
         default:
@@ -265,7 +265,7 @@ export function sortGames(games: LibraryGame[], key: SortKey): LibraryGame[] {
 }
 
 /** Valores presentes en la biblioteca, para rellenar los desplegables de filtros. */
-export function filterOptions(games: LibraryGame[]): { genres: string[]; years: number[] } {
+export function filterOptions(games: LibraryGame[]): { genres: string[]; years: number[]; rated: boolean } {
     const genres = new Set<string>()
     const years = new Set<number>()
     for (const g of games) {
@@ -276,6 +276,8 @@ export function filterOptions(games: LibraryGame[]): { genres: string[]; years: 
     return {
         genres: [...genres].sort((a, b) => a.localeCompare(b, 'es')),
         years: [...years].sort((a, b) => b - a),
+        // Cualquier lista puede tener juegos con nota: el filtro sale si hay alguno.
+        rated: games.some((g) => g.rating !== null),
     }
 }
 

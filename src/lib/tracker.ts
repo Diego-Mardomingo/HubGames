@@ -187,7 +187,7 @@ export interface Completion {
     endless: boolean
 }
 
-/** Guarda el diálogo de completar (#19). También sirve para editar la nota, la fecha, la reseña o las marcas después. */
+/** Guarda el diálogo de completar (#19). También sirve para editar sus datos después. Sin completar, la nota va con `setGameVerdict`. */
 export async function saveCompletion(appid: number, completion: Completion): Promise<void> {
     const { error } = await supabase
         .from('hubgames_user_games')
@@ -201,6 +201,15 @@ export async function saveCompletion(appid: number, completion: Completion): Pro
             endless: completion.endless,
         })
         .eq('appid', appid)
+    if (error) throw new Error(error.message)
+    notifyChanged()
+}
+
+/** Tu nota y tu reseña sin completar el juego: se quedan con él en cualquier lista y no tocan nada más. */
+export type Verdict = Pick<Completion, 'rating' | 'review'>
+
+export async function setGameVerdict(appid: number, { rating, review }: Verdict): Promise<void> {
+    const { error } = await supabase.from('hubgames_user_games').update({ rating, review }).eq('appid', appid)
     if (error) throw new Error(error.message)
     notifyChanged()
 }

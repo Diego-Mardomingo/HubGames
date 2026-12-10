@@ -336,7 +336,7 @@ function NotesPanel({ v }: { v: YearData }) {
     return (
         <Panel id="st-notes" tone={avg !== null ? `sc-${ratingTier(avg)}` : ''} icon={<Star />} title="Notas" count={avg !== null ? `Media ${decimal(avg)}` : undefined}>
             {rated.length === 0 ? (
-                <p className="st-empty">Sin notas en {v.year}: se ponen al completar un juego.</p>
+                <p className="st-empty">Ningún juego completado en {v.year} tiene nota.</p>
             ) : (
                 <div>
                     <Columns

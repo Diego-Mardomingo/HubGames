@@ -1,5 +1,6 @@
 // Lógica pura del diálogo «Completar juego»: la nota con puntos (teclado, ratón y toque) y el avance de un lote desde la
 // bandeja. Sin dependencias del navegador ni de Supabase, con tests.
+import { formatRating } from './scores'
 
 /** Redondea a medios puntos entre 0 y 10. */
 export function clampRating(value: number): number {
@@ -70,6 +71,17 @@ export function newlyLitDots(from: number | null, to: number | null, stepMs = 22
         if (dotFill(to, p) !== 'off' && dotFill(from, p) === 'off') out.set(p, j++ * stepMs)
     }
     return out
+}
+
+/** Aviso tras guardar tu nota o tu reseña desde la ficha: «De 8 a **9**», «Nota quitada», «Reseña guardada». */
+export function verdictNotice(
+    before: { rating: number | null; review: string | null },
+    after: { rating: number | null; review: string | null },
+): { text: string; strong?: string } {
+    if (before.rating === after.rating) return { text: after.review ? 'Reseña guardada' : 'Reseña borrada' }
+    if (after.rating === null) return { text: 'Nota quitada' }
+    if (before.rating === null) return { text: 'Le has puesto un', strong: formatRating(after.rating) }
+    return { text: `De ${formatRating(before.rating)} a`, strong: formatRating(after.rating) }
 }
 
 // ── Lote (bandeja → Completado con varios seleccionados) ──

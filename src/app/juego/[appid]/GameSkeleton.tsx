@@ -127,6 +127,7 @@ export default function GameSkeleton() {
                             </div>
                             <ActionsSkeleton />
                         </div>
+                        <Skeleton className="ficha-ticket__skel" />
                     </div>
                     <div className="ficha-duo">
                         <HoursSkeleton />

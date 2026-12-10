@@ -9,6 +9,7 @@ import {
     restoreGames,
     setGameGoal,
     setGameMark,
+    setGameVerdict,
     setGamesStatus,
     setInBacklog,
     statusSnapshot,
@@ -16,8 +17,10 @@ import {
     type GameStatus,
     type LibraryGame,
     type StatusSnapshot,
+    type Verdict,
 } from '@/lib/tracker'
 import { canMarkBacklog, inBacklog } from '@/lib/library'
+import { verdictNotice } from '@/lib/completion'
 import type { GameGoal } from '@/lib/game-goal'
 import { WISHLIST_CHANGED_EVENT } from '@/lib/nav-status'
 import { addToWishlist, removeFromWishlist, restoreToWishlist } from '@/lib/wishlist'
@@ -44,6 +47,8 @@ export interface GameActions {
     /** «También en Pendientes» de un juego que tienes (#140). */
     toggleBacklog: () => void
     setGoal: (goal: GameGoal) => void
+    /** Tu nota y tu reseña sin cambiarlo de lista. Devuelve si se guardó: si no, el editor sigue abierto y lo dice él. */
+    setVerdict: (verdict: Verdict) => Promise<boolean>
     /** De un juego que no tienes: Pendientes sin comprar y wishlist de HubGames. */
     togglePending: () => void
     toggleWish: () => void
@@ -178,6 +183,27 @@ export function useGameActions({
                 void save(`goal:${goal}`, () => setGameGoal(appid, goal), { goal })
             },
 
+            async setVerdict(verdict) {
+                if (!game || saving.current) return false
+                const before: Verdict = { rating: game.rating, review: game.review }
+                saving.current = true
+                setPending('verdict')
+                setError('')
+                setNotice(null)
+                try {
+                    await setGameVerdict(appid, verdict)
+                } catch {
+                    return false
+                } finally {
+                    saving.current = false
+                    setPending(null)
+                }
+                update(verdict)
+                const { text, strong } = verdictNotice(before, verdict)
+                notify(text, strong, () => void save('verdict', () => setGameVerdict(appid, before), before))
+                return true
+            },
+
             togglePending() {
                 if (state.kind !== 'no_lo_tienes') return
                 // Uno que sigues sin tenerlo (salió del grupo familiar) puede no estar en Pendientes: se añade con su
@@ -213,5 +239,5 @@ export function useGameActions({
                 )
             },
         }
-    }, [appid, state, pending, error, warning, notice, dismissNotice, notify, save, openComplete])
+    }, [appid, state, pending, error, warning, notice, dismissNotice, notify, save, update, openComplete])
 }
