@@ -4,21 +4,21 @@ import { ShoppingCart } from 'lucide-react'
 import CountUp from '@/components/CountUp'
 import type { PriceData } from '@/components/wishlist/PriceInfo'
 import type { LibraryGame } from '@/lib/tracker'
-import { euroPerHour, priceVerdict, ratingTier } from '@/lib/scores'
+import { Skeleton } from '@/components/ui/skeleton'
+import { euroPerHour, priceVerdict, ratingLabel, ratingTier } from '@/lib/scores'
 import { formatPrice, itadUrl } from '@/lib/wishlist'
 import { shortDate } from '@/lib/game-page'
 import { useGame } from './GameContext'
+import RatingEditor from './RatingEditor'
 
 const LONG_DATE = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** Lo que manda en cada caso, a la derecha de la cabecera: tu nota o, si no lo tienes, el precio. */
 export default function GameTicket() {
     const { state, store, isFree, comingSoon } = useGame()
-    if (state.kind === 'cargando') return null
-    if (state.kind === 'ok') {
-        // Uno que completaste y ahora está en otra lista (Rejugable…) conserva su nota.
-        return state.game.status === 'completado' || state.game.rating !== null ? <RatingTicket game={state.game} /> : null
-    }
+    // En una columna ocupa su sitio desde el principio; al lado del título sube por la portada y no mueve nada.
+    if (state.kind === 'cargando') return <Skeleton className="ficha-ticket__skel" />
+    if (state.kind === 'ok') return <RatingTicket game={state.game} />
     const price = state.kind === 'no_lo_tienes' ? state.price : null
     return <PriceTicket price={price ?? storeOnly(store, isFree, comingSoon)} />
 }
@@ -40,12 +40,19 @@ function storeOnly(store: ReturnType<typeof useGame>['store'], isFree: boolean, 
     }
 }
 
+/** Tu nota, esté en la lista que esté. Si aún no tiene nada tuyo, una línea discreta para ponérsela. */
 function RatingTicket({ game }: { game: LibraryGame }) {
     const { openComplete, landed } = useGame()
     const { rating, review, completed_at } = game
+    const completed = game.status === 'completado'
+    const blank = !completed && rating === null && !review && !completed_at
     return (
         // Al aterrizar tras completar se vuelve a montar: la nota cuenta.
-        <aside key={landed} className={`ficha-ticket ficha-in${rating !== null ? ` sc-${ratingTier(rating)}` : ''}`} aria-label="Tu nota">
+        <aside
+            key={landed}
+            className={`ficha-ticket ficha-in${blank ? ' ficha-ticket--blank' : ''}${rating !== null ? ` sc-${ratingTier(rating)}` : ''}`}
+            aria-label="Tu nota"
+        >
             <div className="ficha-verdict">
                 {rating !== null && (
                     <span className="ficha-verdict__n">
@@ -54,18 +61,24 @@ function RatingTicket({ game }: { game: LibraryGame }) {
                 )}
                 <p>
                     <b>{rating !== null ? 'Tu nota' : 'Sin nota'}</b>
-                    {completed_at && (
+                    {completed_at ? (
                         <>
                             Completado el <span>{LONG_DATE.format(new Date(completed_at))}</span>
                         </>
+                    ) : rating !== null ? (
+                        ratingLabel(rating)
+                    ) : (
+                        blank && 'Puntúalo cuando quieras'
                     )}
                 </p>
             </div>
             {review && <p className="ficha-review">{review}</p>}
-            {game.status === 'completado' && (
+            {completed ? (
                 <button type="button" className="ficha-btn ficha-btn--sm ficha-btn--soft" onClick={openComplete}>
                     {rating === null ? 'Poner nota' : review ? 'Editar nota y reseña' : 'Escribir reseña'}
                 </button>
+            ) : (
+                <RatingEditor game={game} />
             )}
         </aside>
     )

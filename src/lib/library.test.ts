@@ -131,6 +131,8 @@ describe('filtros', () => {
         ])
         assert.deepEqual(opts.genres, ['Acción', 'RPG'])
         assert.deepEqual(opts.years, [2026, 2024])
+        assert.equal(opts.rated, false)
+        assert.equal(filterOptions([game(), game({ rating: 0 })]).rated, true)
     })
 })
 
@@ -182,9 +184,10 @@ describe('lista de inicio', () => {
         assert.equal(parseLibraryHome({ tab: 'inventada' })?.tab, 'todos')
         assert.equal(parseLibraryHome({ tab: 'ya_jugado' })?.tab, 'ya_jugado')
         assert.equal(parseLibraryHome({ tab: 'otros' })?.tab, 'otros')
-        // Rejugables: por defecto, el jugado más recientemente; la nota no tiene sentido (se pone al completar).
+        // Rejugables: por defecto, el jugado más recientemente; también se ordenan por nota (no hace falta completarlos).
         assert.deepEqual(parseLibraryHome({ tab: 'rejugable' }), { tab: 'rejugable', sort: 'reciente', view: 'lista', filters: NO_FILTERS })
-        assert.equal(parseLibraryHome({ tab: 'rejugable', sort: 'nota' })?.sort, 'reciente')
+        assert.equal(parseLibraryHome({ tab: 'rejugable', sort: 'nota' })?.sort, 'nota')
+        assert.equal(parseLibraryHome({ tab: 'rejugable', sort: 'manual' })?.sort, 'reciente')
         // La vista compacta se guarda; «por listas» solo existe en Todos (en otra lista, portadas).
         assert.equal(parseLibraryHome({ tab: 'pausado', view: 'compacta' })?.view, 'compacta')
         assert.equal(parseLibraryHome({ tab: 'todos', view: 'listas' })?.view, 'listas')

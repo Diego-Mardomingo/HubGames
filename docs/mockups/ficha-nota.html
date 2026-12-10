@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nota sin completar | HubGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+<style>
+/* avoid-ai-design-ignore-file: SD2 (el verde es de la marca y significa completado o nota alta) */
+/*
+  Mockup: poner, cambiar o quitar tu nota de un juego esté en la lista que esté (docs/mockups), sobre la ficha de
+  ficha-refract.html. Arriba, la cabecera de verdad con el editor funcionando; debajo, todos los estados a la vez.
+  A (recomendada): la nota vive donde ya sale la de los completados. B: una más junto a Metacritic y Steam.
+*/
+:root {
+  --font: 'Golos Text', system-ui, sans-serif;
+  --ease: cubic-bezier(.22,1,.36,1); --r-media: 12px; --r-pill: 999px;
+}
+/* Blanco, negro y grises puros. El color solo aparece donde significa algo, y el acento manda en tres sitios:
+   el título, tu objetivo y el tramo del 100 % (los otros dos van en gris y en blanco o negro) */
+:root {
+  --ground: oklch(.972 0 0); --surface: #fff; --raised: oklch(.922 0 0); --active: oklch(.895 0 0); --rule: oklch(.89 0 0);
+  --text: oklch(.17 0 0); --muted: oklch(.42 0 0); --faint: oklch(.47 0 0);
+  --data-track: oklch(.87 0 0); --step-1: oklch(.58 0 0); --step-2: oklch(.17 0 0); --step-3: var(--data);
+  --inv-bg: oklch(.17 0 0); --inv-ink: #fff;
+  --st-pendiente: oklch(.48 0.115 210); --st-jugando: var(--data); --st-pausado: oklch(.48 0.115 72); --st-rejugable: oklch(.48 0.115 48);
+  --st-completado: oklch(.48 0.115 155); --st-abandonado: oklch(.48 0.115 20); --st-descartado: oklch(.5 0 0); --st-yajugado: oklch(.48 0.115 112); --st-otros: oklch(.48 0.115 325);
+  --st-favorito: oklch(.48 0.115 358); --st-sinfinal: oklch(.48 0.115 298);
+  --sc-top: oklch(.48 0.115 155); --sc-good: oklch(.48 0.115 128); --sc-mid: oklch(.48 0.115 72); --sc-bad: oklch(.48 0.115 20);
+  --rar-comun: oklch(.5 0 0); --rar-poco: oklch(.48 0.115 155); --rar-rara: oklch(.48 0.115 250); --rar-epica: oklch(.48 0.115 298); --rar-leg: oklch(.48 0.115 84); --rar-ink: 100%;
+  --deal: oklch(.88 .17 95); --deal-ink: oklch(.22 .04 90); --title: var(--data);
+  --lift: 0 18px 48px -16px oklch(0 0 0 / .3);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --ground: oklch(.155 0 0); --surface: oklch(.208 0 0); --raised: oklch(.265 0 0); --active: oklch(.3 0 0); --rule: oklch(.27 0 0);
+  --text: oklch(.97 0 0); --muted: oklch(.77 0 0); --faint: oklch(.68 0 0);
+  --data-track: oklch(.3 0 0); --step-1: oklch(.62 0 0); --step-2: oklch(.97 0 0);
+  --inv-bg: #fff; --inv-ink: oklch(.155 0 0);
+  --st-pendiente: oklch(.79 0.115 210); --st-jugando: var(--data); --st-pausado: oklch(.79 0.115 72); --st-rejugable: oklch(.79 0.115 48);
+  --st-completado: oklch(.79 0.115 155); --st-abandonado: oklch(.79 0.115 20); --st-descartado: oklch(.7 0 0); --st-yajugado: oklch(.79 0.115 112); --st-otros: oklch(.79 0.115 325);
+  --st-favorito: oklch(.79 0.115 358); --st-sinfinal: oklch(.79 0.115 298);
+  --sc-top: oklch(.79 0.115 155); --sc-good: oklch(.79 0.115 128); --sc-mid: oklch(.79 0.115 72); --sc-bad: oklch(.79 0.115 20);
+  --rar-comun: oklch(.7 0 0); --rar-poco: oklch(.79 0.115 155); --rar-rara: oklch(.79 0.115 250); --rar-epica: oklch(.79 0.115 298); --rar-leg: oklch(.79 0.115 84); --rar-ink: 100%;
+  --lift: 0 22px 56px -16px oklch(0 0 0 / .85);
+  color-scheme: dark;
+}
+/* Acento: cobalto. «Rara» se aparta hacia el celeste para no confundirse con él */
+:root { --data: oklch(.5 .235 264); --rar-rara: oklch(.5 .12 235); }
+:root[data-theme='dark'] { --data: oklch(.72 .15 264); --rar-rara: oklch(.79 .1 235); }
+:root { caret-color: var(--data); }
+.st-jugando { --c: var(--st-jugando); } .st-pendiente { --c: var(--st-pendiente); } .st-pausado { --c: var(--st-pausado); }
+.st-rejugable { --c: var(--st-rejugable); } .st-completado { --c: var(--st-completado); } .st-abandonado { --c: var(--st-abandonado); }
+.st-ya_jugado { --c: var(--st-yajugado); } .st-descartado { --c: var(--st-descartado); } .st-otros { --c: var(--st-otros); }
+.st-favorito { --c: var(--st-favorito); } .st-sin_final { --c: var(--st-sinfinal); }
+.sc-top { --c: var(--sc-top); } .sc-good { --c: var(--sc-good); } .sc-mid { --c: var(--sc-mid); } .sc-bad { --c: var(--sc-bad); }
+.r-comun { --c: var(--rar-comun); } .r-poco { --c: var(--rar-poco); } .r-rara { --c: var(--rar-rara); } .r-epica { --c: var(--rar-epica); } .r-leg { --c: var(--rar-leg); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--text); overflow-x: clip; }
+html { scrollbar-gutter: stable; scrollbar-color: var(--active) transparent; scroll-padding-top: 88px; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in srgb, var(--data) 35%, transparent); }
+a { color: inherit; text-decoration: none; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
+img { display: block; }
+p, h1, h2, h3, h4, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.link { color: var(--muted); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; transition: color .15s; }
+.link:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* ── Armazón (igual que el Inicio y la Biblioteca) ── */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.side { position: sticky; top: 0; align-self: start; height: 100vh; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 750; font-size: 16px; letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; }
+.nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-weight: 500; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current] { background: var(--active); color: var(--text); font-weight: 600; }
+.nav .n { margin-left: auto; font-size: 12px; color: var(--faint); }
+.side__foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--muted); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--text); }
+.tabbar { display: none; }
+main { position: relative; min-width: 0; }
+/* Ocupa toda la pantalla; solo se frena en monitores enormes */
+.canvas { position: relative; padding: 24px clamp(24px, 2.4vw, 48px) 96px; max-width: 2100px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--r-pill); font-weight: 650; background: var(--raised); color: var(--text); white-space: nowrap; transition: background .15s, transform .15s, color .15s; }
+.btn:hover { background: var(--active); }
+.btn:active { transform: scale(.97); }
+.btn svg.i { width: 15px; height: 15px; }
+.btn--inv { background: var(--inv-bg); color: var(--inv-ink); }
+.btn--inv:hover { background: color-mix(in srgb, var(--inv-bg) 88%, var(--ground)); }
+.btn--sm { height: 32px; padding: 0 14px; font-size: 13px; }
+.btn--quiet { background: color-mix(in srgb, var(--raised) 60%, var(--ground)); color: var(--muted); }
+.btn--quiet:hover { background: var(--raised); color: var(--text); }
+.btn--mark[aria-pressed='true'] { color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--ground)); }
+.btn--mark.st-favorito[aria-pressed='true'] svg { fill: currentColor; }
+.btn--icon { width: 40px; padding: 0; }
+
+/* ── Portada ── */
+main { --art: clamp(420px, 31.5vw, 680px); }
+.art { --fade: linear-gradient(to bottom, #000 0%, #000 34%, rgba(0,0,0,.86) 50%, rgba(0,0,0,.5) 69%, rgba(0,0,0,.16) 86%, transparent 100%);
+  position: absolute; inset: 0 0 auto 0; height: var(--art); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0,0,0,.6) 70px, #000 170px); -webkit-mask-composite: source-in;
+          mask-image: var(--fade), linear-gradient(to right, transparent 0, rgba(0,0,0,.6) 70px, #000 170px); mask-composite: intersect; }
+/* En claro la imagen se disuelve hacia abajo y hacia la izquierda con una curva suave: el título queda sobre fondo limpio aunque la portada sea negra */
+:root:not([data-theme='dark']) .art { height: calc(var(--art) * 1.08);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,0.009) 8.8%, rgba(0,0,0,0.058) 17.6%, rgba(0,0,0,0.163) 26.4%, rgba(0,0,0,0.317) 35.2%, rgba(0,0,0,0.5) 44%, rgba(0,0,0,0.683) 52.8%, rgba(0,0,0,0.837) 61.6%, rgba(0,0,0,0.942) 70.4%, rgba(0,0,0,0.991) 79.2%, rgba(0,0,0,1) 88%), linear-gradient(to right, rgba(0,0,0,0) 2%, rgba(0,0,0,0.009) 8%, rgba(0,0,0,0.058) 14%, rgba(0,0,0,0.163) 20%, rgba(0,0,0,0.317) 26%, rgba(0,0,0,0.5) 32%, rgba(0,0,0,0.683) 38%, rgba(0,0,0,0.837) 44%, rgba(0,0,0,0.942) 50%, rgba(0,0,0,0.991) 56%, rgba(0,0,0,1) 62%); mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,0.009) 8.8%, rgba(0,0,0,0.058) 17.6%, rgba(0,0,0,0.163) 26.4%, rgba(0,0,0,0.317) 35.2%, rgba(0,0,0,0.5) 44%, rgba(0,0,0,0.683) 52.8%, rgba(0,0,0,0.837) 61.6%, rgba(0,0,0,0.942) 70.4%, rgba(0,0,0,0.991) 79.2%, rgba(0,0,0,1) 88%), linear-gradient(to right, rgba(0,0,0,0) 2%, rgba(0,0,0,0.009) 8%, rgba(0,0,0,0.058) 14%, rgba(0,0,0,0.163) 20%, rgba(0,0,0,0.317) 26%, rgba(0,0,0,0.5) 32%, rgba(0,0,0,0.683) 38%, rgba(0,0,0,0.837) 44%, rgba(0,0,0,0.942) 50%, rgba(0,0,0,0.991) 56%, rgba(0,0,0,1) 62%); }
+@media (max-width: 700px) { :root:not([data-theme='dark']) .art { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 30%, rgba(0,0,0,0.009) 36.8%, rgba(0,0,0,0.058) 43.6%, rgba(0,0,0,0.163) 50.4%, rgba(0,0,0,0.317) 57.2%, rgba(0,0,0,0.5) 64%, rgba(0,0,0,0.683) 70.8%, rgba(0,0,0,0.837) 77.6%, rgba(0,0,0,0.942) 84.4%, rgba(0,0,0,0.991) 91.2%, rgba(0,0,0,1) 98%); mask-image: linear-gradient(to top, rgba(0,0,0,0) 30%, rgba(0,0,0,0.009) 36.8%, rgba(0,0,0,0.058) 43.6%, rgba(0,0,0,0.163) 50.4%, rgba(0,0,0,0.317) 57.2%, rgba(0,0,0,0.5) 64%, rgba(0,0,0,0.683) 70.8%, rgba(0,0,0,0.837) 77.6%, rgba(0,0,0,0.942) 84.4%, rgba(0,0,0,0.991) 91.2%, rgba(0,0,0,1) 98%); } }
+/* Sombra del color del fondo solo detrás del título: la imagen sigue viva en el resto */
+.art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(62% 62% at 8% 78%, color-mix(in srgb, var(--ground) 88%, transparent), color-mix(in srgb, var(--ground) 52%, transparent) 45%, transparent 100%); }
+.art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 25%); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px; border-radius: var(--r-pill); background: rgba(10,11,14,.72); color: #fff; font-size: 13px; font-weight: 600; transition: background .15s; }
+.back:hover { background: rgba(10,11,14,.9); }
+.back svg.i { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.back:hover svg.i { transform: translateX(-2px); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 48px; padding-top: calc(var(--art) - 235px); }
+/* El mismo color en todos los juegos: cobalto liso. Destaca por tamaño, peso y color, sin degradado */
+h1 { font-size: clamp(54px, 4.5vw, 94px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; color: var(--title); }
+h1.is-long { font-size: clamp(44px, 3.7vw, 76px); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 12px; font-size: 16px; color: var(--muted); }
+.facts b { font-weight: 700; color: var(--text); }
+.scores { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 18px; }
+.score { display: flex; align-items: center; gap: 12px; }
+.score > b { display: grid; place-items: center; min-width: 52px; height: 46px; padding: 0 10px; border-radius: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--c) 17%, var(--ground)); }
+.score > b { transition: background .15s; }
+.score:hover > b { background: color-mix(in srgb, var(--c) 30%, var(--ground)); }
+.score:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.score span { display: grid; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.score small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* Lo que manda en cada caso, a la derecha de la cabecera: tu nota o el precio. El resplandor es el de las fichas de la Biblioteca */
+.ticket { position: relative; width: 380px; padding: 20px 22px; border-radius: 20px;
+  background: radial-gradient(95% 120% at 100% 100%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%), radial-gradient(70% 80% at 0 0, color-mix(in srgb, var(--c) 8%, transparent), transparent 70%), var(--surface); }
+:root:not([data-theme='dark']) .ticket { box-shadow: 0 10px 34px -18px rgba(20,24,33,.35); }
+.ticket .rows { margin-top: 12px; --rule: color-mix(in srgb, var(--text) 10%, transparent); }
+.ticket .rows div { padding: 8px 0; }
+.ticket .rows dd.sub, .ticket .price s, .ticket .review--empty { color: var(--muted); }
+.ticket .btn--inv { width: 100%; margin-top: 12px; }
+.ticket .hint { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+.ticket .btn--soft { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.ticket .btn--soft:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.acts__sp { flex: 1; }
+
+/* El estado: la píldora lleva el color de su lista, con el mismo resplandor que las fichas de la Biblioteca */
+.state { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px 0 16px; border-radius: var(--r-pill); font-weight: 650; white-space: nowrap;
+  background: radial-gradient(110% 190% at 100% 100%, color-mix(in srgb, var(--c) 38%, transparent), transparent 75%), color-mix(in srgb, var(--c) 13%, var(--surface)); transition: transform .15s, filter .15s; }
+.state:hover { filter: brightness(1.1); }
+:root:not([data-theme='dark']) .state:hover { filter: brightness(.97); }
+.state:active { transform: scale(.97); }
+.state i, .menu i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.state svg.i { width: 14px; height: 14px; color: var(--muted); transition: transform .25s var(--ease); }
+.state[aria-expanded='true'] svg.i { transform: rotate(180deg); }
+
+h2 { font-size: 22px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.25; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+.sec-head p { color: var(--faint); }
+.sec-head > :last-child:not(h2):not(p) { margin-left: auto; }
+h3 { font-size: 15px; font-weight: 700; }
+
+/* Tu nota */
+.verdict { display: flex; align-items: center; gap: 18px; }
+.verdict__n { font-size: 104px; font-weight: 780; letter-spacing: -0.04em; line-height: .9; color: var(--c); }
+.verdict p { color: var(--muted); }
+.verdict p b { display: block; color: var(--text); font-size: 15px; font-weight: 700; }
+.review { margin-top: 14px; max-width: 46ch; }
+.review--empty { color: var(--faint); }
+.review + .btn { margin-top: 14px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: var(--r-pill); background: var(--inv-bg); color: var(--inv-ink); font-size: 13px; transform: translate(-50%, 160%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; white-space: nowrap; }
+.toast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .4s var(--ease); }
+.toast button { height: 30px; padding: 0 14px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--inv-ink) 12%, transparent); font-weight: 650; }
+/* Solo del mockup: para saltar entre casos */
+.mock { position: fixed; right: 12px; bottom: 12px; z-index: 45; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--inv-bg); color: var(--inv-ink); box-shadow: var(--lift); }
+.mock button { height: 28px; padding: 0 12px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.mock button[aria-pressed='true'] { background: color-mix(in srgb, var(--inv-ink) 14%, transparent); }
+
+
+/* ── Nuevo: la nota sin completar ── */
+.sc-none { --c: var(--muted); }
+.hero + section { margin-top: 88px; }
+section { margin-top: 64px; }
+.ticket--plain { --c: transparent; }
+.ticket > .btn { margin-top: 14px; }
+/* Sin nota: una línea discreta, sin resplandor; no compite con Jugar */
+.ticket--none { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 16px 16px 20px; --c: transparent; }
+.ticket--none p { color: var(--muted); font-size: 13px; }
+.ticket--none b { display: block; color: var(--text); font-size: 15px; font-weight: 700; }
+.ticket--none > .btn { margin-top: 0; flex: none; }
+.verdict { padding-bottom: 6px; }
+.verdict p span { white-space: nowrap; }
+.review { overflow-wrap: break-word; }
+.score--mine small { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.score--mine svg.i { width: 20px; height: 20px; }
+
+/* Editor: flota junto a su botón; en móvil, hoja inferior */
+#pop { position: fixed; z-index: 46; width: 400px; border-radius: 20px; background: var(--surface); box-shadow: var(--lift), 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); animation: pop .18s var(--ease); }
+:root[data-theme='dark'] #pop { background: oklch(.235 0 0); }
+#pop[hidden] { display: none; }
+@keyframes pop { from { opacity: 0; transform: scale(.97); } }
+.ed { display: grid; gap: 14px; padding: 18px 20px; }
+.ed header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ed h2 { font-size: 17px; }
+.ed header p { color: var(--muted); font-size: 13px; }
+.ed header b { color: var(--c); font-weight: 650; }
+.rate { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 12px; }
+.rate__v { display: grid; }
+.rate__v b { color: var(--c); font-size: 40px; font-weight: 780; letter-spacing: -0.035em; line-height: 1; transition: color .2s; }
+.rate__v span { margin-top: 4px; color: var(--c); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); height: 48px; padding: 5px 2px 0; border-radius: 8px; cursor: pointer; touch-action: none; user-select: none; }
+.dot { position: relative; justify-self: center; width: 22px; height: 22px; border-radius: 50%; background: var(--data-track); pointer-events: none; }
+.dot::after { content: attr(data-n); position: absolute; top: 100%; left: 50%; translate: -50% 3px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.dot span { position: absolute; inset: 0; border-radius: 50%; background: var(--c); transform: scale(0); transition: transform .16s var(--ease); }
+.dot:is(.is-on, .is-half) span { transform: none; }
+.dot.is-half span { clip-path: inset(0 50% 0 0); }
+.dot.is-ghost span { opacity: .4; }
+.ed__under { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; color: var(--muted); font-size: 13px; }
+.ed__under .link { flex: none; }
+.ed label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.ed textarea { width: 100%; min-height: 76px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--raised); font-size: 14px; font-weight: 400; line-height: 1.45; resize: vertical; }
+:root[data-theme='dark'] .ed textarea { background: var(--active); }
+.ed textarea::placeholder { color: var(--muted); opacity: 1; }
+.ed__add { justify-self: start; }
+.ed__err { padding: 9px 14px; border-radius: 10px; background: color-mix(in srgb, var(--sc-bad) 14%, var(--surface)); color: var(--sc-bad); font-size: 13px; font-weight: 600; }
+.ed footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.btn--soft { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.btn--soft:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.btn:disabled { opacity: .4; cursor: default; transform: none; }
+.toast.is-plain { padding-right: 18px; min-height: 46px; }
+.mock i { width: 1px; margin: 6px 2px; background: color-mix(in srgb, var(--inv-ink) 25%, transparent); }
+
+/* Todos los estados, de un vistazo */
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 32px 28px; align-items: start; }
+.figs figure { margin: 0; display: grid; gap: 12px; }
+.figs .ticket { width: 100%; max-width: none; }
+.figs--ed figure > div { border-radius: 20px; background: var(--surface); }
+:root:not([data-theme='dark']) .figs--ed figure > div { box-shadow: 0 10px 34px -18px rgba(20,24,33,.35); }
+.figs figcaption { padding-left: 2px; color: var(--muted); font-size: 13px; }
+.figs figcaption b { display: block; color: var(--text); font-size: 14px; }
+
+@media (max-width: 1500px) { .ticket { width: 340px; } .verdict { gap: 14px; } .verdict__n { font-size: 84px; } .hero { column-gap: 32px; } }
+@media (max-width: 980px) { .hero { grid-template-columns: minmax(0, 1fr); } .ticket { width: 100%; max-width: 460px; } }
+@media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr); } .side { display: none; } }
+@media (max-width: 640px) {
+  .canvas { padding: 14px 16px 120px; }
+  main { --art: 370px; }
+  .hero { padding-top: 190px; gap: 22px; }
+  h1 { font-size: 42px; }
+  .facts { gap: 2px 14px; font-size: 14px; }
+  .scores { gap: 10px 20px; }
+  .score { gap: 10px; min-height: 44px; } .score > b { min-width: 46px; height: 42px; font-size: 19px; } .score span { font-size: 13px; } .score small { font-size: 12px; }
+  .ticket { max-width: none; }
+  .back, .btn, .btn--sm, .state { height: 44px; }
+  .acts > :is(.btn--inv, .state) { flex: 1 1 40%; justify-content: center; }
+  .acts > .btn--quiet { flex: 1 1 auto; padding: 0 12px; font-size: 13px; }
+  #pop { inset: auto 0 0; width: auto; border-radius: 22px 22px 0 0; animation-name: sheet; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); }
+  #pop .ed { padding: 22px 18px 20px; gap: 16px; }
+  #pop .rate { grid-template-columns: minmax(0, 1fr); }
+  #pop .rate__v { display: flex; align-items: baseline; gap: 10px; } #pop .rate__v b { font-size: 48px; } #pop .rate__v span { font-size: 15px; }
+  #pop .dots { height: 58px; } #pop .dot { width: 30px; height: 30px; }
+  #pop .ed__under .link { min-height: 44px; }
+  #pop footer .btn { flex: 1; height: 48px; }
+  .toast { bottom: 76px; }
+  .mock { left: 8px; right: 8px; overflow-x: auto; scrollbar-width: none; border-radius: 22px; }
+  .mock button { height: 36px; flex: none; }
+}
+@keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.500c0 2.300 1.500 4 3 5.500l7 7z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.500 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></symbol>
+  <symbol id="i-inf" viewBox="0 0 24 24"><path d="M6.500 8.500C3 8.500 3 15.500 6.500 15.500S11 12 12 12s2 3.500 5.500 3.500S21 8.500 17.500 8.500 13 12 12 12 10 8.500 6.500 8.500z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.500-5 2.500zM9 21h6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.400 11h10.200L20 7H6"/><circle cx="9" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100L6.400 20l1.200-6.200L3 9.500l6.300-.800z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16zM13.500 6.500l4 4"/></symbol>
+</svg>
+<div class="app">
+  <aside class="side" aria-label="Navegación">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="var(--data)"/><path d="M8 7v12M18 7v12M8 13h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>HubGames</a>
+    <nav class="nav">
+      <a href="#"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</a>
+      <a href="#"><svg class="i"><use href="#i-heart"/></svg>Wishlist</a>
+      <a href="#"><svg class="i"><use href="#i-trophy"/></svg>Logros</a>
+      <a href="#"><svg class="i"><use href="#i-chart"/></svg>Estadísticas</a>
+    </nav>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="pop" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mock" role="group" aria-label="Controles del mockup" id="mock"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const ico = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`
+const app = (id, f) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/${f}`
+const num = (r) => r.toLocaleString('es-ES', { maximumFractionDigits: 1 })
+const num1 = (r) => r.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const tier = (r) => (r >= 9 ? 'top' : r >= 7 ? 'good' : r >= 5 ? 'mid' : 'bad')
+const word = (r) => ({ top: 'Imprescindible', good: 'Muy bueno', mid: 'Correcto', bad: 'Flojo' })[tier(r)]
+const tone = (r) => (r === null ? 'sc-none' : `sc-${tier(r)}`)
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+/* Notas, listas y fechas inventadas */
+const GAMES = {
+  nueva: { tab: 'Sin nota', id: 646570, name: 'Slay the Spire', st: 'rejugable', label: 'Rejugable', date: '23 ene 2019', genre: 'Cartas y roguelike', mc: 89, steam: 97, rating: null, review: '', endless: true },
+  puesta: { tab: 'Con nota', id: 367520, name: 'Hollow Knight', st: 'jugando', label: 'Jugando', date: '24 feb 2017', genre: 'Acción, aventura e indie', mc: 90, steam: 97, rating: 8.5, review: 'Me falta el jefe final, pero el mapa y la música ya valen la nota.' },
+  hecho: { tab: 'Completado', id: 620, name: 'Portal 2', st: 'completado', label: 'Completado', date: '18 abr 2011', genre: 'Acción y aventura', mc: 95, steam: 98, rating: 9.5, review: 'Los puzles cooperativos, lo mejor.', done: '2 de marzo de 2026' },
+}
+let key = 'nueva', place = 'A', draft = null, trigger = null
+
+/* ── Piezas ── */
+const editLabel = (g) => (g.rating === null ? 'Poner nota' : g.review ? 'Editar nota y reseña' : 'Editar nota')
+
+function ticket(g) {
+  const btn = `<button type="button" class="btn btn--sm btn--soft" data-edit>${g.rating === null ? ico('star') : ''}${editLabel(g)}</button>`
+  if (g.rating === null && !g.review)
+    return `<aside class="ticket ticket--none" aria-label="Tu nota"><p><b>Sin nota</b>Puntúalo cuando quieras</p>${btn}</aside>`
+  return `<aside class="ticket ${g.rating === null ? 'ticket--plain' : tone(g.rating)}" aria-label="Tu nota">
+    <div class="verdict">${g.rating === null ? '' : `<span class="verdict__n">${num(g.rating)}</span>`}<p><b>${g.rating === null ? 'Sin nota' : 'Tu nota'}</b>${g.done ? `Completado el <span>${g.done}</span>` : g.rating === null ? 'Conservas la reseña' : word(g.rating)}</p></div>
+    ${g.review ? `<p class="review">${esc(g.review)}</p>` : ''}${btn}</aside>`
+}
+
+/* Alternativa B: una más en la fila de notas */
+const badge = (g) => `<button type="button" class="score score--mine ${tone(g.rating)}" data-edit aria-haspopup="dialog"><b>${g.rating === null ? ico('star') : num(g.rating)}</b><span>Tu nota<small>${g.rating === null ? 'Poner nota' : `${word(g.rating)} · Editar`}</small></span></button>`
+
+const fill = (r, p) => (r === null ? '' : r >= p ? 'is-on' : r === p - 0.5 ? 'is-half' : '')
+const dots = (r, ghost = null) => Array.from({ length: 10 }, (_, i) => {
+  const on = fill(r, i + 1), gh = on ? '' : fill(ghost, i + 1)
+  return `<span class="dot ${on} ${gh ? `is-ghost ${gh}` : ''}" data-n="${i + 1}"><span></span></span>`
+}).join('')
+
+/* g = lo guardado; d = lo que hay en el editor */
+function editor(g, d, { error = '' } = {}) {
+  const isNew = g.rating === null
+  const changed = d.rating !== g.rating || d.review.trim() !== g.review
+  const was = !isNew && d.rating !== g.rating
+  return `<form class="ed" aria-label="${isNew ? 'Poner nota' : 'Editar nota'}">
+    <header><h2>${isNew ? 'Poner nota' : 'Editar nota'}</h2><p>Sigue en <b class="st-${g.st}">${g.label}</b></p></header>
+    <div class="rate ${tone(d.rating)}">
+      <div class="rate__v"><b>${d.rating === null ? '–' : num1(d.rating)}</b><span>${d.rating === null ? 'Sin nota' : word(d.rating)}</span></div>
+      <div class="dots" role="slider" tabindex="0" aria-label="Tu nota" aria-valuemin="0" aria-valuemax="10" ${d.rating === null ? '' : `aria-valuenow="${d.rating}"`} aria-valuetext="${d.rating === null ? 'Sin nota' : `${num1(d.rating)} de 10, ${word(d.rating)}`}">${dots(d.rating, d.ghost ?? null)}</div>
+    </div>
+    <div class="ed__under"><span>${was ? `Antes, un ${num(g.rating)}` : phone() ? 'Otro toque igual quita medio punto' : 'Medio punto: mitad izquierda del círculo'}</span>${d.rating !== null && !isNew ? '<button type="button" class="link" data-none>Quitar nota</button>' : ''}</div>
+    ${d.open ? `<label>Reseña<textarea rows="3" placeholder="¿Qué te ha parecido?">${esc(d.review)}</textarea></label>` : `<button type="button" class="btn btn--sm btn--soft ed__add" data-review>${ico('pen')}Añadir reseña</button>`}
+    ${error ? `<p class="ed__err" role="alert">${error}</p>` : ''}
+    <footer><button type="button" class="btn btn--soft" data-cancel>Cancelar</button><button type="submit" class="btn btn--inv" ${changed ? '' : 'disabled'}>${error ? 'Reintentar' : 'Guardar'}</button></footer>
+  </form>`
+}
+
+/* ── Página ── */
+function specimens() {
+  const s = { nueva: GAMES.nueva, hk: GAMES.puesta, p2: GAMES.hecho }
+  const none = { ...s.nueva, rating: null, review: '' }, noted = { ...s.nueva, rating: 8, review: '' }
+  const full = { ...s.hk, rating: 8.5, review: 'Me falta el jefe final, pero el mapa y la música ya valen la nota.' }
+  const onlyReview = { ...full, rating: null }
+  const fig = (html, t, d) => `<figure><div inert>${html}</div><figcaption><b>${t}</b>${d}</figcaption></figure>`
+  return `
+  <section><div class="sec-head"><h2>La nota en la cabecera</h2></div><div class="figs">
+    ${fig(ticket(none), 'Sin nota', 'En cualquier lista. Hoy aquí no sale nada.')}
+    ${fig(ticket(noted), 'Con nota, sin completar', 'La palabra de tu nota ocupa el sitio de la fecha.')}
+    ${fig(ticket(full), 'Con nota y reseña', 'Hoy se ve, pero no hay botón para cambiarla.')}
+    ${fig(ticket(onlyReview), 'Nota quitada', 'La reseña se conserva hasta que la borres.')}
+    ${fig(ticket({ ...s.p2, rating: 9.5 }), 'Completado', 'Como hoy: abre el diálogo con la fecha y las marcas.')}
+  </div></section>
+  <section><div class="sec-head"><h2>El editor</h2></div><div class="figs figs--ed">
+    ${fig(editor(none, { rating: null, review: '', ghost: 7.5 }), 'Nota nueva', 'Al pasar el ratón se ve la que pondrías.')}
+    ${fig(editor(none, { rating: 8, review: '' }), 'Elegida', 'Guardar se activa en cuanto cambia algo.')}
+    ${fig(editor(full, { rating: 9, review: full.review, open: true }), 'Cambiar una puesta', 'Recuerda la que tenías antes.')}
+    ${fig(editor(full, { rating: null, review: full.review, open: true }), 'Quitarla', 'Se guarda igual y se puede deshacer.')}
+    ${fig(editor(none, { rating: 8, review: '' }, { error: 'No se pudo guardar. Tu nota sigue aquí.' }), 'Si falla', 'El editor no se cierra ni pierde lo escrito.')}
+  </div></section>`
+}
+
+function render() {
+  const g = GAMES[key]
+  const inRow = place === 'B' && g.st !== 'completado'
+  $('#main').innerHTML = `
+    <div class="art"><img src="${app(g.id, 'library_hero.jpg')}" alt=""></div>
+    <div class="canvas"><a class="back" href="#">${ico('prev')}Biblioteca</a>
+      <header class="hero"><div>
+        <h1>${g.name}</h1>
+        <p class="facts"><span><b>${g.date}</b></span><span>${g.genre}</span></p>
+        <div class="scores">
+          <span class="score sc-top"><b>${g.mc}</b><span>Metacritic<small>${g.mc >= 90 ? 'Aclamado' : 'Favorable'}</small></span></span>
+          <span class="score sc-top"><b>${g.steam} %</b><span>Reseñas de Steam<small>Extremadamente positivas</small></span></span>
+          ${inRow ? badge(g) : ''}</div>
+        <div class="acts"><button class="btn btn--inv">${ico('play')}Jugar</button>
+          <button class="state st-${g.st}"><i></i>${g.label}${ico('down')}</button>
+          ${g.st === 'jugando' ? `<button class="btn btn--quiet">${ico('flag')}Completar</button>` : g.st === 'completado' ? '' : '<button class="btn btn--quiet">Pasar a Jugando</button>'}
+          <button class="btn btn--quiet btn--mark st-favorito" aria-pressed="false">${ico('heart')}Favorito</button>
+          <button class="btn btn--quiet btn--mark st-sin_final" aria-pressed="${!!g.endless}">${ico('inf')}Sin final</button></div>
+      </div>${inRow ? '' : ticket(g)}</header>
+      ${specimens()}</div>`
+  $('#mock').innerHTML = Object.entries(GAMES).map(([k, v]) => `<button data-game="${k}" aria-pressed="${k === key}">${v.tab}</button>`).join('') +
+    `<i></i><button data-place="A" aria-pressed="${place === 'A'}">A: a la derecha</button><button data-place="B" aria-pressed="${place === 'B'}">B: junto a Metacritic</button><i></i><button data-theme-toggle>Tema</button>`
+}
+
+/* ── Editor flotante (hoja inferior en móvil) ── */
+const phone = () => innerWidth <= 640
+function openEditor(btn) {
+  const g = GAMES[key]
+  if (g.st === 'completado') return toast('Aquí se abre el diálogo de completar de siempre, sin cambios.')
+  trigger = btn
+  draft = { rating: g.rating, review: g.review, open: !!g.review }
+  $('#pop').hidden = false
+  paint()
+  $('.dots', $('#pop')).focus({ preventScroll: true })
+}
+function paint(error) {
+  const pop = $('#pop'), focusDots = document.activeElement?.classList.contains('dots')
+  pop.innerHTML = editor(GAMES[key], draft, { error })
+  placePop()
+  if (focusDots) $('.dots', pop).focus({ preventScroll: true })
+}
+function placePop() {
+  const pop = $('#pop')
+  if (pop.hidden || phone()) return pop.removeAttribute('style')
+  const anchor = document.contains(trigger) ? trigger : $('#main [data-edit]')
+  const r = (anchor.closest('.ticket') ?? anchor).getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth
+  const below = r.bottom + 10 + h <= innerHeight - 12
+  pop.style.top = `${below ? r.bottom + 10 : Math.max(12, r.top - 10 - h)}px`
+  pop.style.left = `${Math.max(12, Math.min(innerWidth - w - 24, anchor.closest('.ticket') ? r.right - w : r.left))}px`
+  pop.style.transformOrigin = below ? '50% 0' : '50% 100%'
+}
+function closeEditor() {
+  if ($('#pop').hidden) return
+  $('#pop').hidden = true
+  $('#main .hero [data-edit]')?.focus({ preventScroll: true })
+}
+function save() {
+  const g = GAMES[key], before = { rating: g.rating, review: g.review }
+  const next = { rating: draft.rating, review: draft.review.trim() }
+  if (next.rating === before.rating && next.review === before.review) return
+  Object.assign(g, next)
+  render(); closeEditor()
+  const msg = next.rating === before.rating ? 'Reseña guardada' : next.rating === null ? 'Nota quitada' : before.rating === null ? `Le has puesto un <b>${num(next.rating)}</b>` : `De ${num(before.rating)} a <b>${num(next.rating)}</b>`
+  toast(msg, () => { Object.assign(g, before); render() })
+}
+let toastTimer
+function toast(html, undo) {
+  const t = $('#toast')
+  t.innerHTML = `<span>${html}</span>${undo ? '<button type="button">Deshacer</button>' : ''}`
+  t.classList.toggle('is-plain', !undo)
+  t.classList.add('is-on')
+  if (undo) $('button', t).onclick = () => { undo(); t.classList.remove('is-on') }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 5000)
+}
+
+/* Puntos: ratón, arrastre y teclado, como en el diálogo de completar */
+const at = (el, x) => { const r = el.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left - 2) / (r.width - 4))); return Math.max(0.5, Math.min(10, Math.ceil(f * 20) / 2)) }
+const clamp = (v) => Math.max(0, Math.min(10, Math.round(v * 2) / 2))
+let dragging = false, tap = null
+$('#pop').addEventListener('pointerdown', (e) => {
+  const d = e.target.closest('.dots'); if (!d) return
+  e.preventDefault(); d.focus({ preventScroll: true }); dragging = true
+  tap = e.pointerType === 'mouse' ? null : { from: draft.rating, x: e.clientX }
+  draft.rating = at(d, e.clientX); draft.ghost = null; paint()
+})
+addEventListener('pointermove', (e) => {
+  const d = $('#pop .dots'); if (!d || $('#pop').hidden) return
+  if (dragging) { if (tap && Math.abs(e.clientX - tap.x) < 6) return; tap = null; const v = at(d, e.clientX); if (v !== draft.rating) { draft.rating = v; paint() } return }
+  const over = e.target.closest?.('#pop .dots'), v = over && e.pointerType === 'mouse' ? at(d, e.clientX) : null
+  if (v !== (draft.ghost ?? null)) { draft.ghost = v; d.innerHTML = dots(draft.rating, v) }
+})
+addEventListener('pointerup', () => {
+  // Toque sin arrastrar: la cifra entera y, si ya la tenía, medio punto menos
+  if (dragging && tap) { const whole = Math.ceil(draft.rating); draft.rating = tap.from === whole ? whole - 0.5 : whole; paint() }
+  dragging = false; tap = null
+})
+$('#pop').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return closeEditor()
+  if (!e.target.classList.contains('dots')) return
+  const c = draft.rating, k = e.key
+  let v
+  if (/^[0-9]$/.test(k)) v = +k
+  else if (['ArrowRight', 'ArrowUp', '+'].includes(k)) v = c === null ? 5 : clamp(c + 0.5)
+  else if (['ArrowLeft', 'ArrowDown', '-'].includes(k)) v = c === null ? 5 : clamp(c - 0.5)
+  else if (k === 'Home') v = 0
+  else if (k === 'End') v = 10
+  else if (['Delete', 'Backspace'].includes(k)) v = null
+  else if (k === 'Enter') { e.preventDefault(); return save() }
+  else return
+  e.preventDefault(); draft.rating = v; draft.ghost = null; paint()
+})
+$('#pop').addEventListener('input', (e) => {
+  if (e.target.tagName !== 'TEXTAREA') return
+  draft.review = e.target.value
+  const g = GAMES[key]
+  $('#pop [type=submit]').disabled = draft.rating === g.rating && draft.review.trim() === g.review
+})
+$('#pop').addEventListener('submit', (e) => { e.preventDefault(); save() })
+$('#pop').addEventListener('click', (e) => {
+  if (e.target.closest('[data-cancel]')) return closeEditor()
+  if (e.target.closest('[data-none]')) { draft.rating = null; paint(); $('#pop .dots').focus({ preventScroll: true }) }
+  if (e.target.closest('[data-review]')) { draft.open = true; paint(); $('#pop textarea').focus() }
+})
+document.addEventListener('pointerdown', (e) => { if (!$('#pop').hidden && !e.target.closest('#pop, [data-edit]')) closeEditor() })
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, a'); if (!b) return
+  if (b.matches('a[href="#"]')) e.preventDefault()
+  if (b.matches('#main [data-edit]')) return $('#pop').hidden ? openEditor(b) : closeEditor()
+  if (b.dataset.game) { key = b.dataset.game; $('#pop').hidden = true; render() }
+  if (b.dataset.place) { place = b.dataset.place; $('#pop').hidden = true; render() }
+  if ('themeToggle' in b.dataset) document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+})
+addEventListener('resize', placePop); addEventListener('scroll', placePop, { passive: true })
+const q = new URLSearchParams(location.search)
+if (q.get('tema')) document.documentElement.dataset.theme = q.get('tema')
+if (GAMES[q.get('caso')]) key = q.get('caso')
+if (q.get('sitio')) place = q.get('sitio')
+render()
+</script>
+</body>
+</html>

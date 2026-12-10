@@ -127,11 +127,6 @@ export function dayLong(key: string): string {
     return DAY_LONG.format(new Date(Date.UTC(y, m - 1, d)))
 }
 
-/** Tu nota con coma y sin «,0»: 9,5 · 10. */
-export function formatRating(rating: number): string {
-    return Number.isInteger(rating) ? String(rating) : rating.toFixed(1).replace('.', ',')
-}
-
 /** Resumen del año listo para pintar. `now` decide el año en curso (para «hasta hoy»). */
 export function buildWrappedView(input: StatsInput, year: number, now: Date = new Date(), approx = approxMinutesByYear(input.games, input.unlocks)): WrappedView {
     const stats = yearStats(input, year, approx)

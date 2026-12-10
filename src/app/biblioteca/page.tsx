@@ -1059,7 +1059,7 @@ function Biblioteca() {
                                                     onChange={(v) => setFilters((f) => ({ ...f, completedYear: v === ALL ? null : Number(v) }))}
                                                 />
                                             )}
-                                            {(tab === 'completado' || tab === 'todos' || tab === 'abandonado' || tab === 'ya_jugado' || tab === 'favorito' || tab === 'sin_final') && (
+                                            {(options.rated || filters.minRating !== null) && (
                                                 <FilterGroup
                                                     title="Tu nota"
                                                     value={filters.minRating === null ? ALL : String(filters.minRating)}

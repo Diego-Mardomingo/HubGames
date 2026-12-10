@@ -12,6 +12,7 @@ import {
     ratingForKey,
     ratingTap,
     startBatch,
+    verdictNotice,
 } from './completion'
 
 describe('nota con el teclado', () => {
@@ -43,6 +44,19 @@ describe('nota con el teclado', () => {
         assert.equal(ratingForKey(8, 'Enter'), 'submit')
         assert.equal(ratingForKey(8, 'a'), null)
         assert.equal(ratingForKey(8, 'Tab'), null)
+    })
+})
+
+describe('aviso al guardar la nota', () => {
+    const v = (rating: number | null, review: string | null = null) => ({ rating, review })
+    it('puesta, cambiada y quitada', () => {
+        assert.deepEqual(verdictNotice(v(null), v(8)), { text: 'Le has puesto un', strong: '8' })
+        assert.deepEqual(verdictNotice(v(8.5), v(0)), { text: 'De 8,5 a', strong: '0' })
+        assert.deepEqual(verdictNotice(v(8.5, 'Bien'), v(null, 'Bien')), { text: 'Nota quitada' })
+    })
+    it('si solo cambia la reseña, habla de ella', () => {
+        assert.deepEqual(verdictNotice(v(8), v(8, 'Bien')), { text: 'Reseña guardada' })
+        assert.deepEqual(verdictNotice(v(null, 'Bien'), v(null)), { text: 'Reseña borrada' })
     })
 })
 

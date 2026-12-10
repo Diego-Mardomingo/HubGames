@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { formatPercent } from '@/lib/achievements'
 import { RARITY_TIER_LABELS, rarityTier, type RarityTier } from '@/lib/rarity'
-import { ratingLabel, ratingTier, type ScoreTier } from '@/lib/scores'
-import { dayLong, formatRating, type WrappedView } from '@/lib/wrapped'
+import { formatRating, ratingLabel, ratingTier, type ScoreTier } from '@/lib/scores'
+import { dayLong, type WrappedView } from '@/lib/wrapped'
 
 const NUMBER = new Intl.NumberFormat('es-ES')
 

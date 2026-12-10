@@ -24,8 +24,8 @@ const GROUPS: { status: GameStatus; hint: string }[][] = [
         { status: 'rejugable', hint: 'Vuelves de vez en cuando' },
     ],
     [
-        { status: 'completado', hint: 'Terminado y con nota' },
-        { status: 'ya_jugado', hint: 'De hace tiempo, sin nota' },
+        { status: 'completado', hint: 'Lo has terminado' },
+        { status: 'ya_jugado', hint: 'De hace tiempo' },
         { status: 'abandonado', hint: 'No lo vas a terminar' },
     ],
     [

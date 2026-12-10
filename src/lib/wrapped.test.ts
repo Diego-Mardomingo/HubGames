@@ -4,7 +4,6 @@ import type { StatsInput, StatsUnlock } from './stats'
 import {
     buildWrappedView,
     dayLong,
-    formatRating,
     hoursEquivalents,
     monthlyMinutes,
     otherYearWithData,
@@ -15,6 +14,7 @@ import {
     yearChoices,
     yearSpan,
 } from './wrapped'
+import { formatRating } from './scores'
 import { libraryGame as game } from './test-utils'
 
 function unlock(appid: number, unlocktime: string, global_percent: number | null = 50): StatsUnlock {

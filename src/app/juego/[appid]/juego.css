@@ -69,7 +69,7 @@ html:has(.ficha) {
   text-decoration-color: currentColor;
 }
 
-:is(.ficha, .ficha-viewer) :is(a, button, summary):focus-visible {
+:is(.ficha, .ficha-viewer, .ficha-rate) :is(a, button, summary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -102,6 +102,12 @@ html:has(.ficha) {
 
 .ficha-btn:active {
   transform: scale(0.97);
+}
+
+.ficha-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
 }
 
 .ficha-btn svg {
@@ -614,6 +620,147 @@ a.ficha-score:hover > span {
 
 .ficha-ticket .ficha-btn--soft {
   margin-top: 14px;
+}
+
+/* Sin nota: una línea, sin resplandor; no compite con Jugar */
+.ficha-ticket--blank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 16px 20px;
+}
+
+.ficha-ticket--blank .ficha-verdict {
+  padding: 0;
+}
+
+.ficha-ticket--blank .ficha-verdict p {
+  font-size: 13px;
+}
+
+.ficha-ticket--blank .ficha-btn--soft {
+  flex: none;
+  margin-top: 0;
+}
+
+.ficha-ticket__skel {
+  display: none;
+}
+
+/* Editor de tu nota: junto a la tarjeta o, en el móvil, hoja inferior (los puntos, en tracker.css) */
+.hg-popover.ficha-rate {
+  width: 400px;
+  padding: 18px 20px;
+  border-radius: 20px;
+}
+
+.ficha-rate .hg-dialog__close {
+  display: none; /* ya está Cancelar */
+}
+
+.ficha-rate__form {
+  display: grid;
+  gap: 14px;
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.ficha-rate__form :is(h2, p) {
+  margin: 0;
+}
+
+.ficha-rate__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ficha-rate__head h2 {
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -0.015em;
+}
+
+.ficha-rate__head p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ficha-rate__head b {
+  color: var(--c);
+  font-weight: 650;
+}
+
+.ficha-rate__under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ficha-rate__under .ficha-link {
+  flex: none;
+}
+
+.ficha-rate__touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .ficha-rate__mouse {
+    display: none;
+  }
+
+  .ficha-rate__touch {
+    display: inline;
+  }
+}
+
+.ficha-rate__review {
+  display: grid;
+  gap: 6px;
+}
+
+.ficha-rate__review label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ficha-rate__review textarea {
+  height: auto;
+  min-height: 76px;
+  padding: 10px 14px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ficha-rate__add {
+  justify-self: start;
+}
+
+.ficha-rate__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Si no cabe entero, se desplaza por dentro y Guardar sigue a la vista */
+.hg-popover .ficha-rate__form,
+.hg-popover .ficha-rate__foot {
+  background: inherit;
+}
+
+.hg-popover .ficha-rate__foot {
+  position: sticky;
+  bottom: -18px;
+  margin-bottom: -18px;
+  padding-bottom: 18px;
 }
 
 /* Sin mínimos entre medias, el botón se separa del precio */
@@ -1353,6 +1500,14 @@ button.ficha-leg:active .ficha-leg__bar {
     width: 100%;
     max-width: 460px;
   }
+
+  .ficha-ticket__skel {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    height: 76px;
+    border-radius: 20px;
+  }
 }
 
 /* Desde aquí hay barra de arriba y de abajo (nav.css), y se toca con el dedo */
@@ -1472,8 +1627,22 @@ button.ficha-leg:active .ficha-leg__bar {
     font-size: 12px;
   }
 
-  .ficha-ticket {
+  .ficha-ticket,
+  .ficha-ticket__skel {
     max-width: none;
+  }
+
+  .hg-sheet.ficha-rate {
+    padding: 22px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .ficha-rate__under .ficha-link {
+    min-height: 44px;
+  }
+
+  .ficha-rate__foot .ficha-btn {
+    flex: 1;
+    height: 48px;
   }
 
   .ficha-acts > :is(.ficha-btn--inv, .ficha-state, .is-main) {
