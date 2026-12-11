@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isMissingRpc, judiBestStreak, judiStreak, judiWeek, listCounts, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
+import { isMissingRpc, listCounts, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
 import { libraryGame as game } from './test-utils'
 
 const names = (list: { name: string | null }[]) => list.map((g) => g.name)
@@ -74,25 +74,6 @@ describe('dashboard', () => {
         assert.equal(judiTodayState(true, { fase6: true }), 'fallado')
     })
 
-    it('racha de JUDI como en /judi', () => {
-        const d = (fecha: string, completado = true, perdido = false) => ({ fecha, completado, perdido })
-        // Hoy sin jugar no rompe la racha.
-        assert.equal(judiStreak([d('25-10-2026', false), d('24-10-2026'), d('23-10-2026'), d('22-10-2026', false, true)], '25-10-2026'), 2)
-        // Hoy acertado cuenta.
-        assert.equal(judiStreak([d('25-10-2026'), d('24-10-2026')], '25-10-2026'), 2)
-        // Hoy fallado la rompe.
-        assert.equal(judiStreak([d('25-10-2026', false, true), d('24-10-2026')], '25-10-2026'), 0)
-        // El orden de entrada da igual (fechas DD-MM-YYYY).
-        assert.equal(judiStreak([d('30-09-2026'), d('01-10-2026', false), d('02-10-2026')], '02-10-2026'), 1)
-    })
-
-    it('mejor racha de JUDI: la serie más larga de acertados seguidos', () => {
-        const d = (fecha: string, completado = true) => ({ fecha, completado, perdido: !completado })
-        assert.equal(judiBestStreak([]), 0)
-        assert.equal(judiBestStreak([d('05-10-2026'), d('01-10-2026'), d('02-10-2026'), d('03-10-2026', false), d('04-10-2026')]), 2)
-        assert.equal(judiBestStreak([d('01-10-2026', false), d('02-10-2026'), d('03-10-2026'), d('04-10-2026')]), 3)
-    })
-
     it('función RPC inexistente: PGRST202, 42883 o el mensaje de PostgREST', () => {
         assert.equal(isMissingRpc({ code: 'PGRST202', message: 'Could not find the function public.hubgames_judi_today' }), true)
         assert.equal(isMissingRpc({ code: '42883', message: 'function does not exist' }), true)
@@ -125,19 +106,6 @@ describe('dashboard', () => {
             otros: 1,
             bandeja: 1,
         })
-    })
-
-    it('JUDI: los últimos 7 días, el último hoy', () => {
-        const days = [
-            { fecha: '20-10-2026', completado: false, perdido: true },
-            { fecha: '22-10-2026', completado: true, perdido: false },
-            { fecha: '23-10-2026', completado: false, perdido: false },
-            { fecha: '26-10-2026', completado: false, perdido: false },
-        ]
-        const week = judiWeek(days, '26-10-2026')
-        assert.deepEqual(week.map((d) => d.state), ['ko', 'sin_juego', 'ok', 'sin_jugar', 'sin_juego', 'sin_juego', 'hoy'])
-        assert.deepEqual(week.map((d) => d.label), ['M', 'X', 'J', 'V', 'S', 'D', 'Hoy'])
-        assert.equal(judiWeek([{ fecha: '26-10-2026', completado: true, perdido: false }], '26-10-2026')[6].state, 'ok')
     })
 
     it('minutos del mes', () => {

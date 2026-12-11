@@ -1,6 +1,5 @@
 /* ── Inicio: dashboard (#29) y portada sin sesión ──
-   Jerarquía: cabecera y atajos de listas → actividad (tiles + mapa) → [en curso | logros recientes] → qué jugar →
-   [cola, cerca del 100 % | JUDI, metas]. Cada sección lleva el color de la lista a la que pertenece.
+   Piezas compartidas del Inicio (el diseño actual está en home.css) y la portada. Cada sección lleva el color de su lista.
    Movimiento compartido (.hg-enter, .hg-bar--fill, .hg-rar-flash, .hg-pop-in, .hg-draw, CountUp) en styles/lists.css. */
 
 .dash {
@@ -10,13 +9,13 @@
   padding-bottom: 4rem;
 }
 
-/* Tonos que no son listas: JUDI y ritmo de las metas (mismos que la navegación) */
+/* Tonos que no son listas: correcto, fallido y aviso (mismos que la navegación) */
 .dash-ok { --c: var(--success); }
 .dash-ko { --c: var(--danger); }
 .dash-warn { --c: var(--warning); }
 .dash-leg { --c: var(--rar-leg); }
 
-/* El ámbar como texto no llega a 4,5:1 en claro: se oscurece (como .goal__pace--por_detras antes) */
+/* El ámbar como texto no llega a 4,5:1 en claro: se oscurece */
 :root:not([data-theme='dark']) .hg-tint.dash-warn,
 :root:not([data-theme='dark']) .hg-tint.st-pausado {
   color: color-mix(in srgb, var(--warning) 80%, var(--foreground));
@@ -268,7 +267,6 @@ a.dash-list:hover .dash-list__icon {
 }
 
 /* Vacíos: icono con el color de la lista, una frase y una acción */
-/* Frase suelta dentro de un panel (no es un vacío con icono): «Qué jugar», metas del mes */
 .dash-pill {
   display: inline-flex;
   align-items: center;
@@ -1009,9 +1007,3 @@ a.dash-list:hover .dash-list__icon {
 
 }
 
-/* Cola y «Qué jugar»: «Sin comprar» baja a otra línea antes que recortar el nombre */
-.dash-row--queue .lib-row__name,
-.dash-row--wtp .lib-row__name {
-  flex-wrap: wrap;
-  row-gap: 2px;
-}

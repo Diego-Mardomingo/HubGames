@@ -1,10 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, Check, Clock, Flag, Flame, Gamepad2, Inbox, Play, Star, Trophy, Wrench, X } from 'lucide-react'
+import { AlertTriangle, Flag, Gamepad2, Inbox, Play, Star, Trophy } from 'lucide-react'
 import {
-    judiBestStreak,
-    judiStreak,
-    judiWeek,
     listCounts,
     minutesInMonth,
     nextInQueue,
@@ -20,31 +17,26 @@ import {
     weeklyPace,
     yearSummary,
     type Activity,
-    type JudiTodayState,
     type ListCountKey,
 } from '@/lib/dashboard'
 import type { DashboardData, HomeWishlistGame } from '@/lib/dashboard-db'
 import { buildHeatmap, heatmapRangeLabel, longestDay, madridDate } from '@/lib/activity-heatmap'
 import { RARITY_TIER_LABELS, rarityColor, rarityTier } from '@/lib/rarity'
 import { formatPercent } from '@/lib/achievements'
-import { countsByMonth, monthElapsed, monthName, progressFor, suggestTargets } from '@/lib/goals'
 import { achievementPercent, gameDuration, inTab, sortGames, sortsFor } from '@/lib/library'
 import { formatHours } from '@/lib/format'
 import { metacriticScore, ratingTier } from '@/lib/scores'
 import { formatPrice, isAtAllStoresLow, isAtHistoricalLow } from '@/lib/wishlist'
 import { loadMostWishlisted } from '@/lib/steam-upcoming'
 import type { LibraryGame } from '@/lib/tracker'
-import { isJudiMaintenance, maintenanceReturn, maintenanceReturnLine, maintenanceUntilRaw, parseMaintenanceUntil } from '@/lib/judi-maintenance'
 import { Button } from '@/components/ui/button'
 import GameCover from '@/components/tracker/GameCover'
 import { StatusChip } from '@/components/tracker/status'
 import CountUp from '@/components/CountUp'
 import ActivityHeatmap from './ActivityHeatmap'
 import SyncButton from './SyncButton'
-import WhatToPlay from './WhatToPlay'
 import ListShortcuts from './ListShortcuts'
 import type { ListTileCover } from '@/components/tracker/ListTiles'
-import MonthlyGoals from './MonthlyGoals'
 import OpenSearchButton from './OpenSearchButton'
 import Carousel from './Carousel'
 import { ParkedActions, SoonActions } from './HomeActions'
@@ -61,6 +53,7 @@ const enter = (i: number): CSSVars => ({ '--i': i })
 const HOUR = new Intl.DateTimeFormat('es-ES', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Madrid' })
 const LONG_DAY = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' })
 const RELEASE_DAY = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const MONTH = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' })
 
 /** «Buenos días» de 6 a 14, «Buenas tardes» hasta las 21 y «Buenas noches» el resto, en hora de Madrid. */
 function greeting(now: number): string {
@@ -420,128 +413,6 @@ function ActivityItem({ item, index, now }: { item: Activity; index: number; now
     )
 }
 
-const JUDI_STATE: Record<JudiTodayState, { tone: string; icon: React.ReactNode; label: string; text: string }> = {
-    sin_juego: { tone: 'st-bandeja', icon: <Clock aria-hidden />, label: 'Sin juego', text: 'Hoy todavía no hay juego.' },
-    pendiente: { tone: 'dash-warn', icon: <Clock aria-hidden />, label: 'Hoy', text: 'El juego de hoy te está esperando.' },
-    en_curso: { tone: 'dash-warn', icon: <Clock aria-hidden />, label: 'A medias', text: 'Lo tienes a medias: aún te quedan vidas.' },
-    acertado: { tone: 'dash-ok', icon: <Check aria-hidden />, label: 'Acertado', text: '¡Acertado! Vuelve mañana.' },
-    fallado: { tone: 'dash-ko', icon: <X aria-hidden />, label: 'Fallado', text: 'Hoy se te resistió. Mañana, más.' },
-}
-
-const WEEK_STATE: Record<ReturnType<typeof judiWeek>[number]['state'], string> = {
-    ok: 'acertado',
-    ko: 'fallado',
-    hoy: 'sin terminar',
-    sin_jugar: 'sin jugar',
-    sin_juego: 'sin JUDI',
-}
-
-/** JUDI en mantenimiento (NEXT_PUBLIC_JUDI_MAINTENANCE): neutro con la llave, sin invitar a jugar. */
-const JUDI_MAINTENANCE_STATE = { tone: 'st-bandeja', icon: <Wrench aria-hidden />, label: 'Pausa', text: 'JUDI está en mantenimiento. Tus partidas y tus puntos están guardados.' }
-
-const CAPTURE = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta']
-
-type Shot = 'empty' | 'miss' | 'hit' | 'next' | 'off'
-
-/** Seis capturas, seis intentos: un marco por captura (fallados en rojo, el acierto en verde, el siguiente punteado). */
-function judiShots(state: JudiTodayState, failed: number): Shot[] {
-    return Array.from({ length: 6 }, (_, i): Shot => {
-        if (state === 'fallado') return 'miss'
-        if (state === 'acertado') return i < failed ? 'miss' : i === failed ? 'hit' : 'off'
-        if (state === 'en_curso') return i < failed ? 'miss' : i === failed ? 'next' : 'empty'
-        return 'empty'
-    })
-}
-
-function JudiPanel({ data, now }: { data: DashboardData; now: number }) {
-    const maintenance = isJudiMaintenance()
-    const state = data.judi.state
-    const s = maintenance ? JUDI_MAINTENANCE_STATE : JUDI_STATE[state]
-    const streak = judiStreak(data.judi.days, data.judi.today)
-    const best = Math.max(streak, judiBestStreak(data.judi.days))
-    const week = judiWeek(data.judi.days, data.judi.today)
-    const done = state === 'acertado' || state === 'fallado'
-    const failed = Math.min(6, data.judi.failedToday)
-    const lives = !maintenance && state === 'en_curso' ? failed : null
-    const maintenanceLine = maintenance ? maintenanceReturnLine(maintenanceReturn(parseMaintenanceUntil(maintenanceUntilRaw()), now)) : null
-    const shots = !maintenance && state !== 'sin_juego' ? judiShots(state, failed) : null
-    const caption =
-        state === 'en_curso' ? (
-            <>
-                <b>{failed} de 6</b> intentos usados
-            </>
-        ) : state === 'acertado' && failed < 6 ? (
-            <>
-                A la <b>{CAPTURE[failed]} captura</b> · nuevo juego a las 00:00
-            </>
-        ) : done ? (
-            'Nuevo juego a las 00:00 (hora de Madrid).'
-        ) : (
-            'Seis capturas, seis intentos.'
-        )
-    return (
-        <section className="home-panel home-judi" aria-labelledby="home-judi">
-            <div className="home-head">
-                <h2 id="home-judi" className="home-head__title">
-                    JUDI de hoy
-                </h2>
-                <span className="home-head__end">
-                    <span className={`home-chip hg-tint ${s.tone}`}>
-                        {s.icon}
-                        {s.label}
-                    </span>
-                </span>
-            </div>
-            <div className="home-judi__top">
-                <div className={`home-judi__streak${streak === 0 ? ' is-zero' : ''}`}>
-                    <span className="home-judi__n">
-                        <Flame aria-hidden />
-                        <CountUp value={streak} />
-                    </span>
-                    <span className="home-judi__lbl">
-                        <b>{streak === 1 ? 'día de racha' : 'días de racha'}</b>
-                        {best > 0 && `Mejor: ${best} ${best === 1 ? 'día' : 'días'}`}
-                    </span>
-                </div>
-                <ol className="home-judi__week" aria-label="Tus últimos 7 días de JUDI">
-                    {week.map((d, i) => (
-                        <li key={d.fecha} className={`is-${d.state}`} title={`${d.label === 'Hoy' ? 'Hoy' : d.fecha}: ${WEEK_STATE[d.state]}`}>
-                            <i style={enter(i)} aria-hidden>
-                                {d.state === 'ok' ? <Check /> : d.state === 'ko' ? <X /> : d.state === 'hoy' ? <Clock /> : null}
-                            </i>
-                            <span aria-hidden>{d.label}</span>
-                            <span className="sr-only">
-                                {d.label === 'Hoy' ? 'Hoy' : d.fecha}: {WEEK_STATE[d.state]}
-                            </span>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-            {shots && (
-                <div className="home-judi__shots">
-                    <div className="home-judi__frames" aria-hidden>
-                        {shots.map((shot, i) => (
-                            <span key={i} className={`is-${shot}`}>
-                                {shot === 'miss' ? <X /> : shot === 'hit' ? <Check /> : null}
-                            </span>
-                        ))}
-                    </div>
-                    <p>{caption}</p>
-                </div>
-            )}
-            <div className="home-panel__foot">
-                <span>{maintenanceLine ?? (lives !== null ? `Lo tienes a medias: te quedan ${6 - lives} ${6 - lives === 1 ? 'vida' : 'vidas'}.` : s.text)}</span>
-                {!maintenance && data.judi.todayId !== null && (
-                    <Link href="/judi" className={`home-btn${done ? '' : ' home-btn--inv'}`}>
-                        {!done && <Play aria-hidden className="home-btn__play" />}
-                        {done ? 'Ver JUDI' : state === 'en_curso' ? 'Seguir' : 'Jugar'}
-                    </Link>
-                )}
-            </div>
-        </section>
-    )
-}
-
 function ConnectCard() {
     return (
         <section className="dash-panel dash-connect hg-enter" style={enter(1)} aria-labelledby="dash-connect">
@@ -612,21 +483,19 @@ function listCovers(games: LibraryGame[]): Record<ListCountKey, ListTileCover[]>
 
 /**
  * Inicio con sesión: tu semana y tus listas arriba; lo que juegas, tus pendientes (lo más usado), los mínimos de la
- * wishlist y lo aparcado en carruseles; logros y lanzamientos; tu año y JUDI; y «¿Qué juego hoy?» al final.
+ * wishlist y lo aparcado en carruseles; logros y lanzamientos; y tu año al final.
  */
-export default function Dashboard({ data, now, seed }: { data: DashboardData; now: number; seed: number }) {
+export default function Dashboard({ data, now }: { data: DashboardData; now: number }) {
     const playing = playingNow(data.games)
     const queue = nextInQueue([...data.games, ...data.unowned], Infinity)
     const activity = recentActivity(data.recentUnlocks, data.games, 6)
     const year = yearSummary(data.games, data.unlocksThisYear, data.minutesThisYear)
-    const goalCounts = countsByMonth(data.games, data.goals.unlockTimes)
-    const monthProgress = progressFor(goalCounts, data.goals.month)
     const heatmap = buildHeatmap({ today: data.activity.today, playtime: data.activity.playtime, unlocks: data.activity.unlockTimes })
     const counts = listCounts(data.games, data.unowned)
     const covers = listCovers([...data.games, ...data.unowned])
-    const month = monthName(data.goals.month)
-    const [y, m, d] = data.activity.today.split('-').map(Number)
-    const monthDay = { day: d, days: new Date(Date.UTC(y, m, 0)).getUTCDate() }
+    // Clave del mes en curso (YYYY-MM-01, hora de Madrid) y su nombre, para «en diciembre» en Tu año.
+    const monthKey = `${data.activity.today.slice(0, 7)}-01`
+    const month = MONTH.format(new Date(`${monthKey}T12:00:00Z`))
     const linked = data.steam.linked
     const hidden = linked && data.steam.visibility !== null && data.steam.visibility !== 'publico'
 
@@ -680,11 +549,6 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
             <div className="home">
                 {head}
                 <ConnectCard />
-                <div className="home-duo">
-                    <div className="hg-enter" style={enter(2)}>
-                        <JudiPanel data={data} now={now} />
-                    </div>
-                </div>
             </div>
         )
     }
@@ -847,7 +711,7 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
                     </div>
                     <div>
                         <dd>
-                            <CountUp value={Math.round(minutesInMonth(data.activity.playtime, data.goals.month) / 60)} />
+                            <CountUp value={Math.round(minutesInMonth(data.activity.playtime, monthKey) / 60)} />
                             <small>h</small>
                         </dd>
                         <dt>en {month}</dt>
@@ -895,27 +759,6 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
                     }
                 />
             </section>
-
-            <div className="home-duo">
-                <div className="hg-enter" style={enter(9)}>
-                    <MonthlyGoals
-                        userId={data.userId}
-                        month={data.goals.month}
-                        saved={data.goals.targets}
-                        suggested={suggestTargets(goalCounts, data.goals.month)}
-                        progress={monthProgress}
-                        elapsed={monthElapsed(data.goals.month, new Date(now))}
-                        today={monthDay}
-                    />
-                </div>
-                <div className="hg-enter" style={enter(10)}>
-                    <JudiPanel data={data} now={now} />
-                </div>
-            </div>
-
-            <div className="hg-enter" style={enter(11)}>
-                <WhatToPlay games={data.games} unowned={data.unowned} now={now} initialSeed={seed} />
-            </div>
         </div>
     )
 }
