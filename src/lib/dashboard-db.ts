@@ -19,7 +19,7 @@ export interface DashboardData {
     username: string | null
     steam: { linked: boolean; lastSyncAt: string | null; visibility: string | null }
     games: LibraryGame[]
-    /** Pendientes sin comprar (owned = false), con su precio: van en la cola y en «Empezar algo nuevo», nunca en las cifras. */
+    /** Juegos sin comprar (owned = false), con su precio: van en la cola y en las fichas de listas, nunca en las cifras. */
     unowned: LibraryGame[]
     /** Límite de juegos en «Jugando» (#21). */
     playingLimit: number
@@ -64,10 +64,9 @@ export async function loadDashboard(supabase: Client, userId: string, now: Date 
         supabase.from('hubgames_usuarios').select('username, playing_limit').eq('id', userId).maybeSingle(),
         supabase.from('hubgames_user_steam').select('last_sync_at, visibility').eq('user_id', userId).maybeSingle(),
         all((from, to) => supabase.from('hubgames_library').select('*').eq('user_id', userId).eq('owned', true).order('appid').range(from, to)),
-        // Pendientes sin comprar (también los añadidos con su estado, #140): consulta aparte para que horas y completados sigan contando solo lo que tienes.
-        all((from, to) =>
-            supabase.from('hubgames_library').select('*').eq('user_id', userId).eq('owned', false).or('status.eq.pendiente,in_backlog.is.true').order('appid').range(from, to),
-        ),
+        // Sin comprar: consulta aparte para que horas y completados sigan contando solo lo que tienes. Todos, no solo los
+        // pendientes, para que las fichas de listas den los mismos números que en la Biblioteca.
+        all((from, to) => supabase.from('hubgames_library').select('*').eq('user_id', userId).eq('owned', false).order('appid').range(from, to)),
         supabase
             .from('hubgames_achievements')
             .select('appid, display_name, icon, global_percent, unlocktime')

@@ -236,6 +236,46 @@
   color: var(--warning);
 }
 
+/* La bandeja, aparte de las fichas: «N en la bandeja» y Clasificar (cabecera de la Biblioteca y del Inicio) */
+.list-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 5px 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+
+.list-tray:hover {
+  background: var(--surface-2);
+}
+
+.list-tray > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.list-tray b {
+  color: var(--foreground);
+}
+
+.list-tray__go {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+
 /* Si no caben seis con su nombre entero (tableta, o la columna estrecha): cuatro por fila */
 @container (max-width: 1100px) {
   .list-tiles__grid {
@@ -289,6 +329,14 @@
 
   .list-tile__cover:nth-child(3) {
     left: 17px;
+  }
+
+  .list-tray > span:not(.list-tray__go) {
+    display: none;
+  }
+
+  .list-tray {
+    padding-left: 10px;
   }
 }
 

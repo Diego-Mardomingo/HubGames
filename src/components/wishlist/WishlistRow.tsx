@@ -218,8 +218,20 @@ export default function WishlistRow({
                 </div>
                 <div className="wl-meta wl-meta--sub">
                     <span>
-                        {game.source === 'steam' ? 'Wishlist de Steam' : 'Añadido en HubGames'} · {DATE.format(new Date(game.date_added)).replace('.', '')}
+                        {game.source === 'steam' ? 'Wishlist de Steam' : 'Solo en HubGames'} · {DATE.format(new Date(game.date_added)).replace('.', '')}
                     </span>
+                    {/* Steam no deja escribir en tu wishlist desde fuera: se abre su página y lo añades tú. Al sincronizar pasa a ser «de Steam». */}
+                    {game.source === 'manual' && (
+                        <a
+                            className="wl-tosteam"
+                            href={`https://store.steampowered.com/app/${game.appid}/`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Se abre su página en Steam: pulsa «Añadir a tu lista de deseados». En la próxima sincronización quedará como de Steam."
+                        >
+                            <ExternalLink aria-hidden /> Añadir en Steam
+                        </a>
+                    )}
                     {game.price_final === null && game.coming_soon && game.release_date_text && (
                         <span className="wl-soon">
                             <CalendarDays aria-hidden /> Sale: {game.release_date_text}

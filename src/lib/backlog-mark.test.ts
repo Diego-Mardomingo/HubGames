@@ -1,8 +1,8 @@
 // #140: añadir a Pendientes sin perder el estado (marca in_backlog).
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { canMarkBacklog, inBacklog, inTab, sortGames } from './library'
-import { listCounts, nextInQueue } from './dashboard'
+import { canMarkBacklog, inBacklog, inTab, sortGames, tabCounts } from './library'
+import { nextInQueue } from './dashboard'
 import { evaluateGame, type RuleInput } from './tracker-rules'
 import { pendingAction } from './game-search'
 import { statusPatch } from './library-motion'
@@ -74,13 +74,18 @@ describe('Pendientes con su estado: Inicio', () => {
         assert.deepEqual(names(nextInQueue(list)), ['Rejugar', 'P2'])
     })
 
-    it('el atajo de Pendientes los cuenta, y siguen contando en su estado', () => {
-        const games = [game({ status: 'pendiente' }), game({ status: 'completado', in_backlog: true }), game({ status: 'completado' })]
-        const unowned = [game({ status: 'pendiente', owned: false }), game({ status: 'ya_jugado', in_backlog: true, owned: false })]
-        const counts = listCounts(games, unowned)
+    it('la ficha de Pendientes los cuenta, y siguen contando en su estado (comprados o no, como en la Biblioteca)', () => {
+        const games = [
+            game({ status: 'pendiente' }),
+            game({ status: 'completado', in_backlog: true }),
+            game({ status: 'completado' }),
+            game({ status: 'pendiente', owned: false }),
+            game({ status: 'ya_jugado', in_backlog: true, owned: false }),
+        ]
+        const counts = tabCounts(games)
         assert.equal(counts.pendiente, 4)
         assert.equal(counts.completado, 2)
-        assert.equal(counts.ya_jugado, 0)
+        assert.equal(counts.ya_jugado, 1)
     })
 })
 

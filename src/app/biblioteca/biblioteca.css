@@ -47,45 +47,6 @@
 }
 
 /* ── Cabecera: buscar, la bandeja y la wishlist ── */
-.lib-tray {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 5px 0 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.8125rem;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.15s;
-}
-
-.lib-tray:hover {
-  background: var(--surface-2);
-}
-
-.lib-tray > svg {
-  width: 15px;
-  height: 15px;
-}
-
-.lib-tray b {
-  color: var(--foreground);
-}
-
-.lib-tray__go {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-  font-weight: 600;
-}
-
 /* ── Fichas de listas (list-tiles.css) y lista abierta ── */
 .lib-lists {
   scroll-margin-top: 1rem;
@@ -1131,14 +1092,6 @@ button.lib-pos:focus-visible {
   .lib-search {
     flex: 1;
     justify-content: flex-start;
-  }
-
-  .lib-tray > span:not(.lib-tray__go) {
-    display: none;
-  }
-
-  .lib-tray {
-    padding-left: 10px;
   }
 
   .lib-wish__label {

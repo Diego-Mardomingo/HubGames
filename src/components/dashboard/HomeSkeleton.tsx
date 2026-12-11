@@ -29,7 +29,7 @@ export default function HomeSkeleton() {
                     </div>
                     <div className="list-tiles home-lib" aria-hidden>
                         <ul className="list-tiles__grid">
-                            {Array.from({ length: 8 }, (_, i) => (
+                            {Array.from({ length: 12 }, (_, i) => (
                                 <li key={i}>
                                     <Skeleton className="home-lib__skeleton" />
                                 </li>

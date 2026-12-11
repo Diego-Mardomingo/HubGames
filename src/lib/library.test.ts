@@ -11,6 +11,8 @@ import {
     moveInOrder,
     NO_FILTERS,
     sortGames,
+    tabCounts,
+    tileCovers,
 } from './library'
 import type { LibraryGame } from './tracker'
 import { libraryGame } from './test-utils'
@@ -205,5 +207,37 @@ describe('arrastrar pendientes', () => {
 
     it('ignora destinos desconocidos', () => {
         assert.deepEqual(moveInOrder([1, 2], 1, 9), [1, 2])
+    })
+})
+
+describe('fichas de listas (Biblioteca e Inicio)', () => {
+    it('cuentan cada lista como la Biblioteca: comprados o no, Todos sin bandeja/descartados/otros y las marcas aparte', () => {
+        const counts = tabCounts([
+            libraryGame({ status: 'jugando', favorite: true }),
+            libraryGame({ status: 'pendiente', owned: false }),
+            libraryGame({ status: 'completado', owned: false, endless: true }),
+            libraryGame({ status: 'bandeja' }),
+            libraryGame({ status: 'descartado' }),
+            libraryGame({ status: 'otros' }),
+        ])
+        assert.equal(counts.todos, 3)
+        assert.equal(counts.jugando, 1)
+        assert.equal(counts.pendiente, 1)
+        assert.equal(counts.completado, 1)
+        assert.equal(counts.favorito, 1)
+        assert.equal(counts.sin_final, 1)
+        assert.equal(counts.bandeja, 1)
+        assert.equal(counts.descartado, 1)
+    })
+
+    it('el abanico: las tres primeras de cada ficha en su orden por defecto', () => {
+        const covers = tileCovers([
+            libraryGame({ appid: 1, name: 'B', status: 'pendiente', backlog_position: 2 }),
+            libraryGame({ appid: 2, name: 'A', status: 'pendiente', backlog_position: 1 }),
+            libraryGame({ appid: 3, name: 'C', status: 'jugando' }),
+        ])
+        assert.deepEqual(covers.pendiente.map((c) => c.appid), [2, 1])
+        assert.deepEqual(covers.todos.length, 3)
+        assert.deepEqual(covers.favorito, [])
     })
 })

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isMissingRpc, listCounts, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
+import { isMissingRpc, moveListCount, minutesInMonth, judiTodayState, nearHundred, nextInQueue, playingNow, recentActivity, remainingMinutes, yearSummary } from './dashboard'
 import { libraryGame as game } from './test-utils'
 
 const names = (list: { name: string | null }[]) => list.map((g) => g.name)
@@ -82,32 +82,6 @@ describe('dashboard', () => {
         assert.equal(isMissingRpc(null), false)
     })
 
-    it('atajos de listas: los sin comprar cuentan en Pendiente', () => {
-        const owned = [
-            game({ status: 'jugando' }),
-            game({ status: 'pendiente' }),
-            game({ status: 'bandeja' }),
-            game({ status: 'descartado' }),
-            game({ status: 'ya_jugado' }),
-            game({ status: 'ya_jugado' }),
-            game({ status: 'otros' }),
-            game({ status: 'rejugable' }),
-            game({ status: 'rejugable' }),
-            game({ status: 'rejugable' }),
-        ]
-        const unowned = [game({ status: 'pendiente', owned: false })]
-        assert.deepEqual(listCounts(owned, unowned), {
-            jugando: 1,
-            pendiente: 2,
-            pausado: 0,
-            rejugable: 3,
-            completado: 0,
-            ya_jugado: 2,
-            otros: 1,
-            bandeja: 1,
-        })
-    })
-
     it('minutos del mes', () => {
         const rows = [{ date: '2026-09-30', minutes: 100 }, { date: '2026-10-01', minutes: 30 }, { date: '2026-10-26', minutes: 45 }]
         assert.equal(minutesInMonth(rows, '2026-10-01'), 75)
@@ -115,19 +89,28 @@ describe('dashboard', () => {
 })
 
 describe('moveListCount', () => {
-    const base = { jugando: 4, pendiente: 23, pausado: 0, rejugable: 0, completado: 87, ya_jugado: 0, otros: 0, bandeja: 3 }
+    const base = { todos: 120, jugando: 4, pendiente: 23, pausado: 0, completado: 87, abandonado: 2, descartado: 5, otros: 0 }
 
     it('baja el origen y sube el destino; con -1 lo deshace', () => {
         const moved = moveListCount(base, 'jugando', 'pausado')
         assert.equal(moved.jugando, 3)
         assert.equal(moved.pausado, 1)
+        assert.equal(moved.todos, 120)
         assert.deepEqual(moveListCount(moved, 'jugando', 'pausado', -1), base)
     })
 
-    it('ignora listas sin atajo y nunca baja de 0', () => {
-        const moved = moveListCount(base, 'abandonado', 'completado')
+    it('ignora listas que no están y nunca baja de 0', () => {
+        const moved = moveListCount(base, 'rejugable', 'completado')
         assert.equal(moved.completado, 88)
+        assert.equal('rejugable' in moved, false)
         assert.equal(moveListCount(base, 'pausado', 'completado').pausado, 0)
         assert.equal(base.jugando, 4)
+    })
+
+    it('Todos sube con un juego nuevo o que sale de Descartados, y baja al revés', () => {
+        assert.equal(moveListCount(base, '', 'pendiente').todos, 121)
+        assert.equal(moveListCount(base, 'descartado', 'pendiente').todos, 121)
+        assert.equal(moveListCount(base, 'jugando', 'descartado').todos, 119)
+        assert.equal(moveListCount(base, 'jugando', 'abandonado').todos, 120)
     })
 })
