@@ -13,10 +13,13 @@ type Props = {
     className?: string
     /** Al terminar bien; para páginas que cargan sus datos en el navegador (la bandeja). */
     onSynced?: () => void
+    /** Línea bajo el botón mientras no hay mensaje (la última sincronización en el inicio). */
+    hint?: string
+    hintTitle?: string
 }
 
 /** "Sincronizar ahora" (#14) en el dashboard y la bandeja vacía: al terminar, vuelve a pedir los datos de la página. */
-export default function SyncButton({ label = 'Sincronizar', variant = 'default', className, onSynced }: Props = {}) {
+export default function SyncButton({ label = 'Sincronizar', variant = 'default', className, onSynced, hint, hintTitle }: Props = {}) {
     const router = useRouter()
     const [syncing, setSyncing] = useState(false)
     const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -45,11 +48,17 @@ export default function SyncButton({ label = 'Sincronizar', variant = 'default',
                 <RefreshCw className={syncing ? 'hg-spin' : ''} aria-hidden />
                 {syncing ? 'Sincronizando…' : label}
             </Button>
-            {message && (
+            {message ? (
                 <span className={`dash-sync__msg ${message.ok ? '' : 'is-error'}`} role="status">
                     {message.ok && <Check aria-hidden className="hg-draw" />}
                     {message.text}
                 </span>
+            ) : (
+                hint && (
+                    <span className="dash-sync__hint" title={hintTitle}>
+                        {hint}
+                    </span>
+                )
             )}
         </div>
     )
