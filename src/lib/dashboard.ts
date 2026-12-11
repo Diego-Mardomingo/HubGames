@@ -93,15 +93,7 @@ export function yearSummary(games: LibraryGame[], unlocksThisYear: number, minut
     }
 }
 
-// ── Widget de JUDI ──
-
-export interface JudiDay {
-    /** DD-MM-YYYY, como hubgames_lista_videojuegos_judi.fecha. */
-    fecha: string
-    completado: boolean
-    /** Sexto fallo: perdido. */
-    perdido: boolean
-}
+// ── Estado del JUDI de hoy (indicador de la navegación) ──
 
 export type JudiTodayState = 'sin_juego' | 'pendiente' | 'en_curso' | 'acertado' | 'fallado'
 
@@ -129,33 +121,6 @@ export function isMissingRpc(error: { code?: string | null; message?: string | n
 export function parseJudiDate(fecha: string): number | null {
     const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(fecha)
     return m ? Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null
-}
-
-/**
- * Racha de JUDI, igual que en /judi: JUDI publicados seguidos acertados, del más reciente hacia atrás.
- * El de hoy sin terminar no la rompe; uno sin jugar, sí. `days` son todos los JUDI hasta hoy, con tu progreso.
- */
-export function judiStreak(days: JudiDay[], today: string): number {
-    const sorted = [...days].sort((a, b) => (parseJudiDate(b.fecha) ?? 0) - (parseJudiDate(a.fecha) ?? 0))
-    let streak = 0
-    for (const day of sorted) {
-        if (day.fecha === today && !day.completado && !day.perdido) continue
-        if (!day.completado) break
-        streak++
-    }
-    return streak
-}
-
-/** Mejor racha de JUDI: la serie más larga de JUDI publicados seguidos acertados (la actual cuenta si es la mayor). */
-export function judiBestStreak(days: JudiDay[]): number {
-    const sorted = [...days].sort((a, b) => (parseJudiDate(a.fecha) ?? 0) - (parseJudiDate(b.fecha) ?? 0))
-    let best = 0
-    let run = 0
-    for (const day of sorted) {
-        run = day.completado ? run + 1 : 0
-        best = Math.max(best, run)
-    }
-    return best
 }
 
 function time(iso: string | null): number {
@@ -198,28 +163,6 @@ export function moveListCount(
     if (from in out) out[from as ListCountKey] = Math.max(0, out[from as ListCountKey] - n)
     if (to in out) out[to as ListCountKey] = Math.max(0, out[to as ListCountKey] + n)
     return out
-}
-
-export type JudiWeekState = 'ok' | 'ko' | 'hoy' | 'sin_jugar' | 'sin_juego'
-
-const WEEKDAY = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
-
-/**
- * Los últimos 7 días de JUDI (el último, hoy): acertado, fallado, hoy sin terminar, sin jugar o sin JUDI publicado.
- * `today` en formato DD-MM-YYYY, como `fecha`.
- */
-export function judiWeek(days: JudiDay[], today: string): { fecha: string; label: string; state: JudiWeekState }[] {
-    const todayMs = parseJudiDate(today)
-    if (todayMs === null) return []
-    const byDate = new Map(days.map((d) => [d.fecha, d]))
-    return Array.from({ length: 7 }, (_, i) => {
-        const date = new Date(todayMs - (6 - i) * 86400_000)
-        const fecha = `${String(date.getUTCDate()).padStart(2, '0')}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${date.getUTCFullYear()}`
-        const day = byDate.get(fecha)
-        const isToday = i === 6
-        const state: JudiWeekState = !day ? 'sin_juego' : day.completado ? 'ok' : day.perdido ? 'ko' : isToday ? 'hoy' : 'sin_jugar'
-        return { fecha, label: isToday ? 'Hoy' : WEEKDAY[date.getUTCDay()], state }
-    })
 }
 
 /** Minutos jugados en el mes `month` (clave YYYY-MM-01) según la foto diaria. */

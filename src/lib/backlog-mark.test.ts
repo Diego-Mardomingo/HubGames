@@ -3,7 +3,6 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { canMarkBacklog, inBacklog, inTab, sortGames } from './library'
 import { listCounts, nextInQueue } from './dashboard'
-import { recommend } from './recommend'
 import { evaluateGame, type RuleInput } from './tracker-rules'
 import { pendingAction } from './game-search'
 import { statusPatch } from './library-motion'
@@ -82,24 +81,6 @@ describe('Pendientes con su estado: Inicio', () => {
         assert.equal(counts.pendiente, 4)
         assert.equal(counts.completado, 2)
         assert.equal(counts.ya_jugado, 0)
-    })
-})
-
-describe('Pendientes con su estado: ¿Qué juego hoy?', () => {
-    const NOW = Date.parse('2026-11-23T12:00:00Z')
-
-    it('«Empezar algo nuevo» propone los añadidos aunque ya los jugaras, en tu orden', () => {
-        const list = [
-            game({ name: 'Rejugar', status: 'completado', in_backlog: true, backlog_position: 1, playtime_forever: 3000 }),
-            game({ name: 'Nuevo', backlog_position: 2 }),
-            game({ name: 'Completado', status: 'completado', playtime_forever: 3000 }),
-        ]
-        assert.deepEqual(names(recommend(list, 'media', 'nuevo', NOW).map((r) => r.game)), ['Rejugar', 'Nuevo'])
-    })
-
-    it('«Terminar algo» no propone cerrar lo que ya terminaste y has vuelto a poner en la cola', () => {
-        const list = [game({ name: 'Rejugar', status: 'completado', in_backlog: true, playtime_forever: 3000, hltb_main: 600 })]
-        assert.deepEqual(recommend(list, 'media', 'terminar', NOW), [])
     })
 })
 

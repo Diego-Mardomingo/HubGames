@@ -48,7 +48,7 @@ function Landing() {
         <div className="land">
             <div className="land-top">
                 <div className="land-hero hg-enter">
-                    <h1 className="page-title">Tu biblioteca de Steam, tus logros y a qué jugar hoy</h1>
+                    <h1 className="page-title">Tu biblioteca de Steam, tus logros y tu wishlist</h1>
                     <p className="page-subtitle">
                         Conecta Steam y HubGames pone cada juego en su lista, te dice qué logros te faltan y cuándo algo de tu wishlist está más barato
                         que nunca.
@@ -116,6 +116,5 @@ export default async function HomePage() {
 
     const now = new Date()
     const data = await loadDashboard(supabase, user.id, now)
-    // La semilla de "Sorpréndeme" (#30) cambia en cada visita.
-    return <Dashboard data={data} now={now.getTime()} seed={now.getTime() % 1_000_000} />
+    return <Dashboard data={data} now={now.getTime()} />
 }
