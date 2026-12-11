@@ -242,8 +242,28 @@ export async function getCurrentPlayers(appid: number): Promise<number | null> {
     }
 }
 
+/** Meses de la tienda en español e inglés, por sus tres primeras letras. */
+const STORE_MONTHS: Record<string, number> = {
+    ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7,
+    ago: 8, aug: 8, sep: 9, oct: 10, nov: 11, dic: 12, dec: 12,
+}
+
+/**
+ * Fecha de la tienda → "YYYY-MM-DD". La tienda en español escribe "15 DIC 2026" y `new Date` no entiende
+ * ENE, ABR, AGO ni DIC; además lee la fecha en hora local y, al pasarla a UTC, la deja un día antes.
+ */
 export function parseSteamDate(dateText?: string): string | null {
     if (!dateText) return null
+    const iso = (y: string, m: number, d: string) => `${y}-${String(m).padStart(2, '0')}-${d.padStart(2, '0')}`
+    const text = dateText.trim()
+    // "15 DIC 2026", "15 dic. 2026", "15 Dec, 2026"
+    const dayFirst = /^(\d{1,2}) ([a-záéíóú]+)\.?,? (\d{4})$/i.exec(text)
+    const m1 = dayFirst && STORE_MONTHS[dayFirst[2].slice(0, 3).toLowerCase()]
+    if (dayFirst && m1) return iso(dayFirst[3], m1, dayFirst[1])
+    // "Dec 15, 2026"
+    const monthFirst = /^([a-z]+)\.? (\d{1,2}),? (\d{4})$/i.exec(text)
+    const m2 = monthFirst && STORE_MONTHS[monthFirst[1].slice(0, 3).toLowerCase()]
+    if (monthFirst && m2) return iso(monthFirst[3], m2, monthFirst[2])
     const direct = new Date(dateText)
     if (!Number.isNaN(direct.getTime())) return direct.toISOString().slice(0, 10)
     const fallback = new Date(dateText.replace(',', ''))

@@ -123,6 +123,11 @@
   gap: 20px;
 }
 
+/* La última sincronización va bajo el botón, centrada */
+.home-sync.dash-sync {
+  justify-items: center;
+}
+
 .home-week {
   display: flex;
   gap: 8px;

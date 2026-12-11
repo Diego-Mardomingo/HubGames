@@ -129,9 +129,10 @@ function PlayingTile({ game, rarest, now }: { game: LibraryGame; rarest: number 
     const pct = achievementPercent(game)
     return (
         <article className="home-play">
-            <span className="home-play__art">
+            {/* La imagen también lleva a la ficha: el ::after del nombre no sale de la franja (su backdrop-filter lo encierra). */}
+            <Link href={`/juego/${game.appid}`} className="home-play__art" tabIndex={-1} aria-hidden>
                 <GameCover appid={game.appid} name={game.name} headerImage={game.header_image} variant="header" sizes="(max-width: 640px) 85vw, (max-width: 1100px) 50vw, 460px" />
-            </span>
+            </Link>
             <div className="home-play__body">
                 <div className="home-play__top">
                     <div className="home-play__id">
@@ -642,18 +643,13 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
                         {!linked ? (
                             <span>Conecta tu cuenta de Steam para ver tu biblioteca y tus logros.</span>
                         ) : (
-                            <>
-                                <span>
-                                    Esta semana llevas <b>{formatHours(weekMinutes)}</b> y{' '}
-                                    <b>
-                                        {weekUnlocks} {weekUnlocks === 1 ? 'logro' : 'logros'}
-                                    </b>
-                                    .
-                                </span>
-                                <span className="home-sub__sync" title={data.steam.lastSyncAt ? new Date(data.steam.lastSyncAt).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }) : undefined}>
-                                    {data.steam.lastSyncAt ? `Sincronizado ${timeAgo(data.steam.lastSyncAt, now)}` : 'Aún no se ha sincronizado'}
-                                </span>
-                            </>
+                            <span>
+                                Esta semana llevas <b>{formatHours(weekMinutes)}</b> y{' '}
+                                <b>
+                                    {weekUnlocks} {weekUnlocks === 1 ? 'logro' : 'logros'}
+                                </b>
+                                .
+                            </span>
                         )}
                         {hidden && (
                             <span className="home-sub__warn">
@@ -666,7 +662,12 @@ export default function Dashboard({ data, now, seed }: { data: DashboardData; no
                 {linked && (
                     <div className="home-top__end">
                         <WeekStrip data={data} />
-                        <SyncButton variant="secondary" />
+                        <SyncButton
+                            variant="secondary"
+                            className="home-sync"
+                            hint={data.steam.lastSyncAt ? `Sincronizado ${timeAgo(data.steam.lastSyncAt, now)}` : 'Aún sin sincronizar'}
+                            hintTitle={data.steam.lastSyncAt ? new Date(data.steam.lastSyncAt).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }) : undefined}
+                        />
                     </div>
                 )}
             </div>
