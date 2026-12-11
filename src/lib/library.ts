@@ -21,6 +21,28 @@ export const LIBRARY_TABS: LibraryTab[] = [
     'bandeja',
 ]
 
+export const TAB_LABELS: Record<LibraryTab, string> = {
+    todos: 'Todos',
+    jugando: 'Jugando',
+    pendiente: 'Pendientes',
+    pausado: 'Pausados',
+    rejugable: 'Rejugables',
+    completado: 'Completados',
+    abandonado: 'Abandonados',
+    ya_jugado: 'Ya jugados',
+    descartado: 'Descartados',
+    otros: 'Otros',
+    favorito: 'Favoritos',
+    sin_final: 'Sin final',
+    bandeja: 'Bandeja',
+}
+
+/**
+ * Las fichas de listas, en el orden de la rejilla (6 × 2): las mismas en la Biblioteca y en el Inicio. La bandeja va
+ * aparte, como enlace en la cabecera.
+ */
+export const LIST_TILES: LibraryTab[] = ['todos', 'jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'abandonado', 'ya_jugado', 'descartado', 'otros', 'favorito', 'sin_final']
+
 export type SortKey = 'manual' | 'nombre' | 'horas' | 'reciente' | 'nota' | 'logros' | 'completado' | 'cambio' | 'duracion' | 'descuento'
 
 export const SORT_LABELS: Record<SortKey, string> = {
@@ -200,6 +222,27 @@ export function inTab(game: Pick<LibraryGame, 'status' | 'favorite' | 'endless' 
     if (tab === 'sin_final') return game.endless
     if (tab === 'pendiente') return inBacklog(game)
     return game.status === tab
+}
+
+/** Juegos en cada lista, comprados o no (uno puede estar en varias: su estado, Todos, Pendientes y sus marcas). */
+export function tabCounts(games: Pick<LibraryGame, 'status' | 'favorite' | 'endless' | 'in_backlog'>[]): Record<LibraryTab, number> {
+    const out = Object.fromEntries(LIBRARY_TABS.map((t) => [t, 0])) as Record<LibraryTab, number>
+    for (const g of games) for (const t of LIBRARY_TABS) if (inTab(g, t)) out[t]++
+    return out
+}
+
+/** Las tres primeras portadas de cada ficha de lista, en el orden por defecto de esa lista (el abanico de la ficha). */
+export function tileCovers(games: LibraryGame[]): Record<LibraryTab, { appid: number; name: string | null; headerImage: string | null }[]> {
+    const out = {} as Record<LibraryTab, { appid: number; name: string | null; headerImage: string | null }[]>
+    for (const t of LIST_TILES) {
+        out[t] = sortGames(
+            games.filter((g) => inTab(g, t)),
+            sortsFor(t)[0],
+        )
+            .slice(0, 3)
+            .map((g) => ({ appid: g.appid, name: g.name, headerImage: g.header_image }))
+    }
+    return out
 }
 
 export function matchesFilters(game: LibraryGame, f: LibraryFilters): boolean {

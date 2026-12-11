@@ -89,6 +89,8 @@ import {
     ACHIEVEMENT_FILTER_LABELS,
     DURATION_FILTER_LABELS,
     LIBRARY_TABS,
+    LIST_TILES,
+    TAB_LABELS,
     LIBRARY_VIEWS,
     MARK_FILTER_LABELS,
     NO_FILTERS,
@@ -105,6 +107,8 @@ import {
     sameHome,
     sortGames,
     sortsFor,
+    tabCounts,
+    tileCovers,
     type AchievementFilter,
     type DurationFilter,
     type LibraryFilters,
@@ -133,7 +137,7 @@ import SearchShortcut from '@/components/tracker/SearchShortcut'
 import { BacklogBadge, LIST_ICONS, MarkFlags, StatusChip, listClass } from '@/components/tracker/status'
 import { PriceTag } from '@/components/wishlist/PriceInfo'
 import { formatPrice, isAtHistoricalLow } from '@/lib/wishlist'
-import ListTiles, { type ListTileCover } from '@/components/tracker/ListTiles'
+import ListTiles from '@/components/tracker/ListTiles'
 import Carousel from '@/components/dashboard/Carousel'
 import '@/components/wishlist/wishlist.css'
 import './biblioteca.css'
@@ -193,22 +197,6 @@ interface LibToastData {
 
 const MARK_LIST: Record<Mark, 'favorito' | 'sin_final'> = { favorite: 'favorito', endless: 'sin_final' }
 
-const TAB_LABELS: Record<LibraryTab, string> = {
-    todos: 'Todos',
-    jugando: 'Jugando',
-    pendiente: 'Pendientes',
-    pausado: 'Pausados',
-    rejugable: 'Rejugables',
-    completado: 'Completados',
-    abandonado: 'Abandonados',
-    ya_jugado: 'Ya jugados',
-    descartado: 'Descartados',
-    otros: 'Otros',
-    favorito: 'Favoritos',
-    sin_final: 'Sin final',
-    bandeja: 'Bandeja',
-}
-
 const TAB_HINTS: Record<LibraryTab, string> = {
     todos: 'Todos tus juegos clasificados, menos los descartados y los de «Otros»',
     jugando: 'Lo que juegas ahora',
@@ -224,9 +212,6 @@ const TAB_HINTS: Record<LibraryTab, string> = {
     sin_final: 'Juegos que no se terminan: se juegan. Estén en la lista que estén',
     bandeja: 'Sin clasificar: decide a qué lista va cada uno',
 }
-
-/** Las fichas de listas, en el orden de la rejilla (6 × 2). La bandeja va aparte, en la cabecera. */
-const TILES: LibraryTab[] = ['todos', 'jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'abandonado', 'ya_jugado', 'descartado', 'otros', 'favorito', 'sin_final']
 
 /** «Todos» por listas: un carrusel por cada una, en este orden (las vacías no salen). */
 const SHELVES: LibraryTab[] = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'favorito', 'abandonado', 'ya_jugado']
@@ -325,7 +310,7 @@ function LibrarySkeleton({ tab }: { tab?: LibraryTab | null }) {
                 </header>
                 <div className="list-tiles lib-tiles" aria-hidden>
                     <ul className="list-tiles__grid">
-                        {TILES.map((t) => (
+                        {LIST_TILES.map((t) => (
                             <li key={t}>
                                 <Skeleton className="lib-tiles__skeleton" />
                             </li>
@@ -471,12 +456,8 @@ function Biblioteca() {
     }
 
     const counts = useMemo(() => {
-        const out = Object.fromEntries(LIBRARY_TABS.map((t) => [t, 0])) as Record<LibraryTab, number>
-        let unowned = 0
-        for (const g of games ?? []) {
-            for (const t of LIBRARY_TABS) if (inTab(g, t)) out[t]++
-            if (!g.owned) unowned++
-        }
+        const out = tabCounts(games ?? [])
+        const unowned = (games ?? []).filter((g) => !g.owned).length
         // "Todos" no enseña los descartados ni "Otros", pero también están clasificados.
         return { ...out, unowned, classified: out.todos + out.descartado + out.otros }
     }, [games])
@@ -495,18 +476,7 @@ function Biblioteca() {
     const current: LibraryHome = { tab, sort, filters, view: overview ? 'listas' : view }
 
     // Las tres primeras portadas de cada lista (en su orden por defecto) para el abanico de su ficha.
-    const covers = useMemo(() => {
-        const out = {} as Record<LibraryTab, ListTileCover[]>
-        for (const t of TILES) {
-            out[t] = sortGames(
-                (games ?? []).filter((g) => inTab(g, t)),
-                sortsFor(t)[0],
-            )
-                .slice(0, 3)
-                .map((g) => ({ appid: g.appid, name: g.name, headerImage: g.header_image }))
-        }
-        return out
-    }, [games])
+    const covers = useMemo(() => tileCovers(games ?? []), [games])
     const isHomeTab = home?.tab === tab
     const homeChanged = isHomeTab && home ? !sameHome(home, current) : false
 
@@ -595,7 +565,7 @@ function Biblioteca() {
         const rail = railRef.current?.querySelector('.list-tiles__grid')
         const target =
             dest === 'bandeja'
-                ? document.querySelector('.lib-tray[data-list="bandeja"] b')
+                ? document.querySelector('.list-tray[data-list="bandeja"] b')
                 : rail?.querySelector(`[data-list="${dest}"] .list-tile__n`)
         if (reduce || !rail || !target) return false
         const a = row.getBoundingClientRect()
@@ -871,7 +841,7 @@ function Biblioteca() {
                             <Search aria-hidden /> <span className="lib-search__label">Buscar juego</span> <SearchShortcut className="hg-kbd lib-kbd" />
                         </Button>
                         {counts.bandeja > 0 && (
-                            <Link href="/biblioteca/bandeja" className="lib-tray" data-list="bandeja">
+                            <Link href="/biblioteca/bandeja" className="list-tray" data-list="bandeja">
                                 <Inbox aria-hidden />
                                 <span>
                                     <b>
@@ -879,7 +849,7 @@ function Biblioteca() {
                                     </b>{' '}
                                     en la bandeja
                                 </span>
-                                <span className="lib-tray__go">Clasificar</span>
+                                <span className="list-tray__go">Clasificar</span>
                             </Link>
                         )}
                         <Button variant="secondary" asChild>
@@ -900,7 +870,7 @@ function Biblioteca() {
                     <ListTiles
                         label="Listas"
                         className="lib-tiles"
-                        items={TILES.map((t) => ({
+                        items={LIST_TILES.map((t) => ({
                             key: t,
                             label: TAB_LABELS[t],
                             count: <AnimatedCount value={held[t] ?? counts[t]} />,

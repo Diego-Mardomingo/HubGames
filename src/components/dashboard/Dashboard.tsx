@@ -2,7 +2,6 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Flag, Gamepad2, Inbox, Play, Star, Trophy } from 'lucide-react'
 import {
-    listCounts,
     minutesInMonth,
     nextInQueue,
     parkedGames,
@@ -17,13 +16,12 @@ import {
     weeklyPace,
     yearSummary,
     type Activity,
-    type ListCountKey,
 } from '@/lib/dashboard'
 import type { DashboardData, HomeWishlistGame } from '@/lib/dashboard-db'
 import { buildHeatmap, heatmapRangeLabel, longestDay, madridDate } from '@/lib/activity-heatmap'
 import { RARITY_TIER_LABELS, rarityColor, rarityTier } from '@/lib/rarity'
 import { formatPercent } from '@/lib/achievements'
-import { achievementPercent, gameDuration, inTab, sortGames, sortsFor } from '@/lib/library'
+import { achievementPercent, gameDuration, tabCounts, tileCovers } from '@/lib/library'
 import { formatHours } from '@/lib/format'
 import { metacriticScore, ratingTier } from '@/lib/scores'
 import { formatPrice, isAtAllStoresLow, isAtHistoricalLow } from '@/lib/wishlist'
@@ -36,7 +34,6 @@ import CountUp from '@/components/CountUp'
 import ActivityHeatmap from './ActivityHeatmap'
 import SyncButton from './SyncButton'
 import ListShortcuts from './ListShortcuts'
-import type { ListTileCover } from '@/components/tracker/ListTiles'
 import OpenSearchButton from './OpenSearchButton'
 import Carousel from './Carousel'
 import { ParkedActions, SoonActions } from './HomeActions'
@@ -465,22 +462,6 @@ function ConnectCard() {
 }
 
 
-/** Las tres primeras portadas de cada lista (en su orden de la biblioteca), para el abanico de su ficha. */
-function listCovers(games: LibraryGame[]): Record<ListCountKey, ListTileCover[]> {
-    const keys: ListCountKey[] = ['jugando', 'pendiente', 'pausado', 'rejugable', 'completado', 'ya_jugado', 'otros', 'bandeja']
-    return Object.fromEntries(
-        keys.map((k) => [
-            k,
-            sortGames(
-                games.filter((g) => inTab(g, k)),
-                sortsFor(k)[0],
-            )
-                .slice(0, 3)
-                .map((g) => ({ appid: g.appid, name: g.name, headerImage: g.header_image })),
-        ]),
-    ) as Record<ListCountKey, ListTileCover[]>
-}
-
 /**
  * Inicio con sesión: tu semana y tus listas arriba; lo que juegas, tus pendientes (lo más usado), los mínimos de la
  * wishlist y lo aparcado en carruseles; logros y lanzamientos; y tu año al final.
@@ -491,8 +472,9 @@ export default function Dashboard({ data, now }: { data: DashboardData; now: num
     const activity = recentActivity(data.recentUnlocks, data.games, 6)
     const year = yearSummary(data.games, data.unlocksThisYear, data.minutesThisYear)
     const heatmap = buildHeatmap({ today: data.activity.today, playtime: data.activity.playtime, unlocks: data.activity.unlockTimes })
-    const counts = listCounts(data.games, data.unowned)
-    const covers = listCovers([...data.games, ...data.unowned])
+    // Las mismas cifras y portadas que las fichas de la Biblioteca: comprados y sin comprar, en cada lista.
+    const counts = tabCounts([...data.games, ...data.unowned])
+    const covers = tileCovers([...data.games, ...data.unowned])
     // Clave del mes en curso (YYYY-MM-01, hora de Madrid) y su nombre, para «en diciembre» en Tu año.
     const monthKey = `${data.activity.today.slice(0, 7)}-01`
     const month = MONTH.format(new Date(`${monthKey}T12:00:00Z`))
@@ -531,6 +513,16 @@ export default function Dashboard({ data, now }: { data: DashboardData; now: num
                 {linked && (
                     <div className="home-top__end">
                         <WeekStrip data={data} />
+                        {/* La bandeja va aparte de las fichas, como en la Biblioteca. */}
+                        {counts.bandeja > 0 && (
+                            <Link href="/biblioteca/bandeja" className="list-tray" data-list="bandeja" title="Clasificar los juegos nuevos">
+                                <Inbox aria-hidden />
+                                <span>
+                                    <b>{counts.bandeja}</b> en la bandeja
+                                </span>
+                                <span className="list-tray__go">Clasificar</span>
+                            </Link>
+                        )}
                         <SyncButton
                             variant="secondary"
                             className="home-sync"

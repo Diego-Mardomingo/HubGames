@@ -129,40 +129,25 @@ function time(iso: string | null): number {
 
 // ── Rediseño del Inicio ──
 
-export type ListCountKey = 'jugando' | 'pendiente' | 'pausado' | 'rejugable' | 'completado' | 'ya_jugado' | 'otros' | 'bandeja'
+/** Listas fuera de «Todos» (y «''», un juego que aún no estaba en la biblioteca). */
+const OUT_OF_ALL_LISTS = ['', 'bandeja', 'descartado', 'otros']
 
 /**
- * Juegos por lista para los atajos de la cabecera. `unowned` son los pendientes sin comprar (cuentan solo en
- * Pendiente, como en la biblioteca).
+ * Un juego cambia de lista sin recargar el Inicio (aparcados, sale pronto): baja el contador de `from` y sube el de
+ * `to` (`n` negativo para deshacer); «Todos» sube o baja si el juego entra o sale de él. `from` vacío: un juego nuevo.
+ * Las listas que no están en `counts` se ignoran; nunca baja de 0.
  */
-export function listCounts(
-    games: Pick<LibraryGame, 'status' | 'in_backlog'>[],
-    unowned: Pick<LibraryGame, 'status' | 'in_backlog'>[] = [],
-): Record<ListCountKey, number> {
-    const out: Record<ListCountKey, number> = { jugando: 0, pendiente: 0, pausado: 0, rejugable: 0, completado: 0, ya_jugado: 0, otros: 0, bandeja: 0 }
-    for (const g of games) {
-        if (g.status in out) out[g.status as ListCountKey]++
-        // Los añadidos a Pendientes con su estado (#140) cuentan en las dos listas, como en la biblioteca.
-        if (g.status !== 'pendiente' && inBacklog(g)) out.pendiente++
+export function moveListCount<K extends string>(counts: Record<K, number>, from: string, to: string, n: number = 1): Record<K, number> {
+    const out: Record<string, number> = { ...counts }
+    const bump = (key: string, d: number) => {
+        if (key in out) out[key] = Math.max(0, out[key] + d)
     }
-    for (const g of unowned) if (inBacklog(g)) out.pendiente++
-    return out
-}
-
-/**
- * Un juego cambia de lista sin recargar el Inicio (panel de sugerencias): baja el contador de `from` y sube el de `to`
- * (`n` negativo para deshacer). Las listas que no tienen atajo se ignoran; nunca baja de 0.
- */
-export function moveListCount(
-    counts: Record<ListCountKey, number>,
-    from: string,
-    to: string,
-    n: number = 1,
-): Record<ListCountKey, number> {
-    const out = { ...counts }
-    if (from in out) out[from as ListCountKey] = Math.max(0, out[from as ListCountKey] - n)
-    if (to in out) out[to as ListCountKey] = Math.max(0, out[to as ListCountKey] + n)
-    return out
+    bump(from, -n)
+    bump(to, n)
+    const wasIn = !OUT_OF_ALL_LISTS.includes(from)
+    const isIn = !OUT_OF_ALL_LISTS.includes(to)
+    if (wasIn !== isIn) bump('todos', isIn ? n : -n)
+    return out as Record<K, number>
 }
 
 /** Minutos jugados en el mes `month` (clave YYYY-MM-01) según la foto diaria. */

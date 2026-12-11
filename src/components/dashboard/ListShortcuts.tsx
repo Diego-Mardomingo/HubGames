@@ -1,21 +1,11 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties } from 'react'
-import { moveListCount, type ListCountKey } from '@/lib/dashboard'
-import { Inbox } from 'lucide-react'
+import { moveListCount } from '@/lib/dashboard'
+import { LIST_TILES, TAB_LABELS, type LibraryTab } from '@/lib/library'
 import CountUp from '@/components/CountUp'
 import ListTiles, { type ListTileCover } from '@/components/tracker/ListTiles'
-
-const LIST_SHORTCUTS: { key: ListCountKey; label: string }[] = [
-    { key: 'jugando', label: 'Jugando' },
-    { key: 'pendiente', label: 'Pendientes' },
-    { key: 'pausado', label: 'Pausados' },
-    { key: 'rejugable', label: 'Rejugables' },
-    { key: 'completado', label: 'Completados' },
-    { key: 'ya_jugado', label: 'Ya jugados' },
-    { key: 'otros', label: 'Otros' },
-    { key: 'bandeja', label: 'Bandeja' },
-]
+import { LIST_ICONS } from '@/components/tracker/status'
 
 /** Lo emite quien mueve un juego de lista sin recargar el Inicio (aparcados, sale pronto); los atajos lo cuentan. */
 const LIST_MOVE_EVENT = 'hubgames:list-move'
@@ -44,8 +34,8 @@ function listShortcut(list: string): HTMLElement | null {
 }
 
 /**
- * Atajos a tus listas: las mismas fichas que la Biblioteca (todas iguales, cada una con el resplandor de su color y el
- * abanico de sus primeras portadas), en dos filas de cuatro; la bandeja, la última.
+ * Atajos a tus listas: exactamente las fichas de la Biblioteca (las mismas listas, en el mismo orden y con los mismos
+ * números), cada una con el resplandor de su color y el abanico de sus primeras portadas. La bandeja va aparte.
  */
 export default function ListShortcuts({
     counts: initial,
@@ -53,9 +43,9 @@ export default function ListShortcuts({
     covers,
     style,
 }: {
-    counts: Record<ListCountKey, number>
+    counts: Record<LibraryTab, number>
     limit: number
-    covers: Record<ListCountKey, ListTileCover[]>
+    covers: Record<LibraryTab, ListTileCover[]>
     style?: CSSProperties
 }) {
     // Los cambios hechos en el Inicio se suman a lo que vino del servidor; al recargar (sincronizar), manda el servidor.
@@ -92,17 +82,20 @@ export default function ListShortcuts({
             label="Tus listas"
             className="home-lib hg-enter"
             style={style}
-            items={LIST_SHORTCUTS.map(({ key, label }) => ({
-                key,
-                label,
-                count: <CountUp value={counts[key]} />,
-                suffix: key === 'jugando' ? `/${limit}` : undefined,
-                icon: key === 'bandeja' ? <Inbox aria-hidden /> : undefined,
-                covers: covers[key],
-                href: key === 'bandeja' ? '/biblioteca/bandeja' : `/biblioteca?estado=${key}`,
-                over: key === 'jugando' && counts.jugando > limit,
-                title: key === 'bandeja' ? 'Clasificar los juegos nuevos' : `Ver ${label.toLowerCase()}`,
-            }))}
+            items={LIST_TILES.map((key) => {
+                const Mark = key === 'favorito' || key === 'sin_final' ? LIST_ICONS[key] : null
+                return {
+                    key,
+                    label: TAB_LABELS[key],
+                    count: <CountUp value={counts[key]} />,
+                    suffix: key === 'jugando' ? `/${limit}` : undefined,
+                    icon: Mark ? <Mark aria-hidden /> : undefined,
+                    covers: covers[key],
+                    href: `/biblioteca?estado=${key}`,
+                    over: key === 'jugando' && counts.jugando > limit,
+                    title: `Ver ${TAB_LABELS[key].toLowerCase()}`,
+                }
+            })}
         />
     )
 }

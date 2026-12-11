@@ -480,6 +480,25 @@
   animation: hg-pop-in 0.26s var(--ease-out) 0.1s backwards;
 }
 
+/* Añadido solo en HubGames: abrir su página de Steam para añadirlo allí */
+.wl-tosteam {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wl-tosteam:hover {
+  text-decoration: underline;
+}
+
+.wl-tosteam svg {
+  width: 12px;
+  height: 12px;
+}
+
 .wl-soon {
   display: inline-flex;
   align-items: center;
