@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca: B o C | HubGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+<style>
+/*
+  Segunda vuelta de docs/mockups/marca.html: Diego eligió el nombre 3 (Hub + Games en cobalto) y el icono con fondo cobalto,
+  y duda entre las Celdas (B) y la Balda (C). Aquí las dos, cara a cara, en todos los sitios donde va a vivir el icono.
+  La C tiene dos versiones porque sobre cobalto el lomo elegido no se distingue si todo va en blanco.
+*/
+:root {
+  --font: 'Golos Text', system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --bg: #f6f6f6; --surface: #fff; --surface-2: #e5e5e5; --surface-3: #dcdcdc;
+  --fg: #0f0f0f; --muted: #4d4d4d; --border: #dbdbdb; --track: #d4d4d4;
+  --primary: #174ee6; --inv-bg: #0f0f0f; --inv-ink: #fff;
+  --control: color-mix(in srgb, var(--fg) 8%, transparent);
+  --control-hover: color-mix(in srgb, var(--fg) 13%, transparent);
+  --cobalt: #174ee6;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #0c0c0c; --surface: #181818; --surface-2: #252525; --surface-3: #2e2e2e;
+  --fg: #f5f5f5; --muted: #b4b4b4; --border: #262626; --track: #2e2e2e;
+  --primary: #74a1ff; --inv-bg: #fff; --inv-ink: #0c0c0c;
+  --control: color-mix(in srgb, var(--fg) 10%, transparent);
+  --control-hover: color-mix(in srgb, var(--fg) 16%, transparent);
+  color-scheme: dark;
+}
+
+/* Colores del símbolo. En la interfaz: texto, carril y acento del tema. */
+:root { --m-fg: var(--fg); --m-track: var(--track); --m-acc: var(--primary); --m-fg-o: 1; }
+.pal-light { --m-fg: #0f0f0f; --m-track: #d4d4d4; --m-acc: #174ee6; background: #f6f6f6; color: #0f0f0f; }
+.pal-dark { --m-fg: #f5f5f5; --m-track: #2e2e2e; --m-acc: #74a1ff; background: #0c0c0c; color: #f5f5f5; }
+/* Sobre cobalto todo pasa a blanco; la C necesita además separar el lomo elegido */
+.on-cobalt { --m-fg: #fff; --m-track: #ffffff40; --m-acc: #fff; background: var(--cobalt); color: #fff; }
+.on-cobalt.v-c1 { --m-fg-o: .5; }
+.on-cobalt.v-c2 { --m-acc: #0c0c0c; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in srgb, var(--primary) 32%, transparent); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+h1, h2, h3, p, figure { margin: 0; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 56px 40px 96px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; padding-bottom: 36px; }
+.top h1 { font-size: 44px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
+.top p { margin-top: 14px; max-width: 64ch; color: var(--muted); font-size: 16px; }
+.control { display: grid; gap: 6px; }
+.control-label { font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--control); }
+.seg button { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed='true'] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px #0000001f; }
+[data-theme='dark'] .seg button[aria-pressed='true'] { background: var(--surface-3); }
+.replay { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--control); font-size: 14px; font-weight: 500; transition: background .2s var(--ease); }
+.replay:hover { background: var(--control-hover); }
+.replay svg { width: 15px; height: 15px; }
+.tools { display: flex; gap: 20px; align-items: end; flex-wrap: wrap; }
+
+/* Tabla: una fila por contexto, una columna por opción */
+.grid { display: grid; grid-template-columns: 180px repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); }
+.grid > * { border-bottom: 1px solid var(--border); }
+.col-head { position: sticky; top: 0; z-index: 2; padding: 16px 20px; background: var(--bg); }
+.col-head h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: -0.025em; font-weight: 700; line-height: 1.2; }
+.col-head p { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.letter { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--inv-bg); color: var(--inv-ink); font-size: 14px; }
+.row-head { padding: 24px 20px 24px 0; font-size: 14px; color: var(--muted); }
+.row-head strong { display: block; color: var(--fg); font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+.cell { display: grid; place-items: center; padding: 24px 16px; }
+
+.tiles { display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+.tile { display: grid; place-items: center; flex: none; }
+.sizes { display: flex; align-items: flex-end; gap: 14px; }
+
+/* Pantalla de inicio de un móvil */
+.home { width: 100%; max-width: 250px; padding: 18px 16px 14px; border-radius: 22px; }
+.home.pal-light { background: #d9dde3; }
+.home.pal-dark { background: #1d1f22; }
+.home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+.app { display: grid; justify-items: center; gap: 5px; font-size: 10px; }
+.app .ph { width: 46px; height: 46px; border-radius: 11px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.homes { display: grid; gap: 12px; width: 100%; justify-items: center; }
+
+/* Pestaña */
+.tabbar { width: 100%; max-width: 280px; display: flex; align-items: flex-end; padding: 8px 8px 0; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
+.tab { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 10px 0 12px; border-radius: 9px 9px 0 0; font-size: 12.5px; background: var(--surface); }
+.tab-x { margin-left: auto; width: 14px; height: 14px; opacity: .55; }
+
+/* Menú */
+.brand { display: inline-flex; align-items: center; gap: 9px; padding: 14px 16px; border-radius: 14px; background: var(--surface); }
+.wm { font-weight: 700; letter-spacing: -0.025em; line-height: 1; font-size: 17px; color: var(--fg); }
+.wm-acc { color: var(--primary); }
+.brands { display: grid; gap: 10px; justify-items: center; }
+.brand.pal-light { background: #fff; } .brand.pal-light .wm { color: #0f0f0f; } .brand.pal-light .wm-acc { color: #174ee6; }
+.brand.pal-dark { background: #181818; } .brand.pal-dark .wm { color: #f5f5f5; } .brand.pal-dark .wm-acc { color: #74a1ff; }
+
+/* Notificación (Android pinta el badge solo con su silueta) */
+.notif { width: 100%; max-width: 290px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 12px 14px; border-radius: 18px; background: #2a2b2e; color: #e8e8e8; font-size: 12px; }
+.notif .badge { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--cobalt); }
+.notif strong { font-weight: 600; }
+.notif span { color: #b9b9b9; }
+
+/* Imagen para compartir */
+.og-frame { position: relative; width: 100%; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 12px; }
+.og { position: absolute; top: 0; left: 0; width: 1200px; height: 630px; transform-origin: 0 0; transform: scale(var(--s, .3)); overflow: hidden; }
+.og-brand { position: absolute; left: 80px; top: 72px; display: flex; align-items: center; gap: 18px; }
+.og-brand .wm { font-size: 54px; color: #fff; }
+.og-brand .wm-acc { color: #0c0c0c; }
+.og h3 { position: absolute; left: 80px; bottom: 214px; width: 660px; font-size: 74px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; color: #fff; text-wrap: balance; }
+.og p { position: absolute; left: 80px; bottom: 84px; width: 620px; font-size: 34px; line-height: 1.3; color: #ffffffcc; }
+.og-giant { position: absolute; right: -70px; bottom: -90px; }
+
+.end { padding-top: 40px; max-width: 72ch; color: var(--muted); }
+.end strong { color: var(--fg); font-weight: 600; }
+
+/* Símbolos */
+.mk { display: block; flex: none; overflow: visible; }
+.mk-b .c { transform-box: fill-box; transform-origin: center; opacity: var(--o, 1); transition: opacity .3s var(--ease); }
+.mk-b .t { transform-box: fill-box; transform-origin: center; }
+.mk-c .s { opacity: var(--m-fg-o); }
+.mk-c .s, .mk-c .pk { transform-box: fill-box; transition: transform .4s var(--ease); }
+.tile:hover .mk-b .c, .brand:hover .mk-b .c { opacity: 1; }
+.tile:hover .mk-c .pk, .brand:hover .mk-c .pk { transform: translateY(-2px); }
+.play .mk-b .c, .play .mk-b .t { animation: pop .45s var(--ease) backwards; animation-delay: calc(var(--i) * 55ms); }
+@keyframes pop { from { opacity: 0; transform: scale(.35); } }
+.play .mk-c .s { animation: rise .5s var(--ease) backwards; animation-delay: calc(var(--i) * 60ms); }
+.play .mk-c .pk { animation: pick .75s var(--ease) .32s backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pick { from { transform: translateY(5.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}
+
+@media (max-width: 1000px) {
+  .page { padding: 32px 16px 72px; }
+  .top { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row-head { grid-column: 1 / -1; padding: 20px 0 0; border-bottom: 0 !important; }
+  .corner { display: none; }
+  .col-head { padding: 12px 8px; }
+  .col-head p { display: none; }
+  .cell { padding: 16px 6px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div>
+      <h1>Celdas o balda, en cobalto</h1>
+      <p>Con el nombre en dos colores y el icono sobre cobalto. La balda va en dos versiones: sobre cobalto, si todo es blanco, el juego que sacas no se distingue, así que o los demás lomos bajan de intensidad (C1) o el elegido va en negro (C2).</p>
+    </div>
+    <div class="tools">
+      <div class="control">
+        <span class="control-label" id="lbl-theme">Tema</span>
+        <div class="seg" role="group" aria-labelledby="lbl-theme">
+          <button type="button" data-value="light" aria-pressed="true">Claro</button>
+          <button type="button" data-value="dark" aria-pressed="false">Oscuro</button>
+        </div>
+      </div>
+      <button class="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reproducir</button>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="end">Dime <strong>B, C1 o C2</strong>. Si ninguna te convence del todo, dime qué le falta a cada una y hago otra vuelta.</p>
+</main>
+
+<script>
+const MARKS = {
+  b: () => {
+    const pos = [2, 12, 22]
+    const on = { '0,0': 1, '0,1': .72, '0,2': 1, '1,1': 1, '2,0': .82, '2,1': 1, '2,2': .9 }
+    const order = ['0,0', '0,1', '1,0', '0,2', '1,1', '2,0', '1,2', '2,1', '2,2']
+    return order.map((k, i) => {
+      const [c, r] = k.split(',').map(Number)
+      return on[k]
+        ? `<rect class="c" style="--o:${on[k]};--i:${i}" x="${pos[c]}" y="${pos[r]}" width="8" height="8" rx="2.2" fill="var(--m-acc)"/>`
+        : `<rect class="t" style="--i:${i}" x="${pos[c]}" y="${pos[r]}" width="8" height="8" rx="2.2" fill="var(--m-track)"/>`
+    }).join('')
+  },
+  c: () => `
+    <rect class="s" style="--i:0" x="3" y="10" width="5" height="16.5" rx="1.6" fill="var(--m-fg)"/>
+    <rect class="s" style="--i:1" x="10" y="5" width="5" height="21.5" rx="1.6" fill="var(--m-fg)"/>
+    <rect class="pk" x="17" y="2" width="5" height="19.5" rx="1.6" fill="var(--m-acc)"/>
+    <rect class="s" style="--i:2" x="24" y="12" width="5" height="14.5" rx="1.6" fill="var(--m-fg)"/>
+    <rect x="2" y="27.5" width="28" height="2.6" rx="1.3" fill="var(--m-fg)"/>`,
+}
+const mark = (k, h) => `<svg class="mk mk-${k}" viewBox="0 0 32 32" width="${h}" height="${h}" aria-hidden="true">${MARKS[k]()}</svg>`
+
+/** Silueta de un solo color (badge de notificaciones): todo en blanco, sin carriles. */
+const silhouette = (k, h) => k === 'b'
+  ? `<svg viewBox="0 0 32 32" width="${h}" height="${h}" fill="#fff" aria-hidden="true">${[[2,2],[2,12],[2,22],[12,12],[22,2],[22,12],[22,22]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2.2"/>`).join('')}</svg>`
+  : `<svg viewBox="0 0 32 32" width="${h}" height="${h}" fill="#fff" aria-hidden="true"><rect x="3" y="10" width="5" height="16.5" rx="1.6"/><rect x="10" y="5" width="5" height="21.5" rx="1.6"/><rect x="17" y="2" width="5" height="19.5" rx="1.6"/><rect x="24" y="12" width="5" height="14.5" rx="1.6"/><rect x="2" y="27.5" width="28" height="2.6" rx="1.3"/></svg>`
+
+const OPTS = [
+  { id: 'b', k: 'b', v: 'v-b', name: 'Celdas', letter: 'B', note: 'Celdas blancas; los dos huecos, al 25 %.' },
+  { id: 'c1', k: 'c', v: 'v-c1', name: 'Balda', letter: 'C1', note: 'Lomos al 50 %; el elegido, blanco entero.' },
+  { id: 'c2', k: 'c', v: 'v-c2', name: 'Balda', letter: 'C2', note: 'Lomos blancos; el elegido, en negro.' },
+]
+
+const tile = (o, size) => `<span class="tile on-cobalt ${o.v}" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .225)}px">${mark(o.k, Math.round(size * .58))}</span>`
+const CLOSE = '<svg class="tab-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+const WM = '<span class="wm">Hub<span class="wm-acc">Games</span></span>'
+
+const home = (o, pal) => `
+  <div class="home ${pal}">
+    <div class="home-grid">
+      ${['Fotos', 'Mapas', '', 'Notas'].map(n => n
+        ? `<span class="app"><span class="ph"></span>${n}</span>`
+        : `<span class="app">${tile(o, 46)}HubGames</span>`).join('')}
+    </div>
+  </div>`
+
+const og = o => `
+  <div class="og-frame">
+    <div class="og on-cobalt ${o.v}">
+      <div class="og-brand">${mark(o.k, 68)}${WM}</div>
+      <h3>Tu biblioteca de Steam y tus logros, en orden.</h3>
+      <p>Lo que juegas, lo que te falta y a qué jugar hoy.</p>
+      <div class="og-giant">${mark(o.k, 520)}</div>
+    </div>
+  </div>`
+
+const ROWS = [
+  ['Icono de la app', 'Instalada, a 120, 72 y 48 px.', o => `<div class="tiles">${tile(o, 120)}${tile(o, 72)}${tile(o, 48)}</div>`],
+  ['En la pantalla de inicio', 'Entre otras apps, con fondo claro y oscuro.', o => `<div class="homes">${home(o, 'pal-light')}${home(o, 'pal-dark')}</div>`],
+  ['Favicon', 'En la pestaña a 16 px, y a 32 y 24.', o => `<div class="homes"><div class="sizes">${tile(o, 32)}${tile(o, 24)}${tile(o, 16)}</div><div class="tabbar"><div class="tab">${tile(o, 16)}<span>Inicio | HubGames</span>${CLOSE}</div></div></div>`],
+  ['En el menú', 'Sin fondo, con el nombre 3, en claro y en oscuro.', o => `<div class="brands"><span class="brand pal-light">${mark(o.k, 22)}${WM}</span><span class="brand pal-dark">${mark(o.k, 22)}${WM}</span></div>`],
+  ['Notificación', 'Android solo usa la silueta, en un solo color.', o => `<div class="notif"><span class="badge">${silhouette(o.k, 16)}</span><strong>Hades II bajó a 14,99 €</strong><span>Mínimo histórico en Steam</span></div>`],
+  ['Al compartir un enlace', 'La imagen de 1200 × 630, también en cobalto.', o => og(o)],
+]
+
+const grid = document.getElementById('grid')
+grid.innerHTML =
+  `<div class="col-head corner"></div>` +
+  OPTS.map(o => `<div class="col-head"><h2><span class="letter">${o.letter}</span>${o.name}</h2><p>${o.note}</p></div>`).join('') +
+  ROWS.map(([t, d, f]) => `<div class="row-head"><strong>${t}</strong>${d}</div>` + OPTS.map(o => `<div class="cell">${f(o)}</div>`).join('')).join('')
+
+const play = () => { grid.classList.remove('play'); void grid.offsetWidth; grid.classList.add('play') }
+play()
+document.querySelector('.replay').addEventListener('click', play)
+
+function fitOg() { document.querySelectorAll('.og').forEach(o => o.style.setProperty('--s', o.parentElement.clientWidth / 1200)) }
+new ResizeObserver(fitOg).observe(document.body)
+fitOg()
+
+document.querySelector('.seg').addEventListener('click', e => {
+  const btn = e.target.closest('button')
+  if (!btn) return
+  btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)))
+  document.documentElement.dataset.theme = btn.dataset.value
+})
+</script>
+</body>
+</html>

@@ -1,26 +1,30 @@
-/**
- * Marca HubGames: la H y la G dibujadas como las barras y anillos de progreso de la interfaz.
- * El travesaño de la H es una barra al 70 % y la G un anillo casi completo; la abertura de la G queda como pista vacía.
- * Las animaciones (entrada, la barra que se completa al pasar el ratón y las de la 404 y el error)
- * viven en globals.css.
- */
-const STEMS = 'M10 36V84M48 36V84'
-const BAR = 'M16 60H42'
-const G = 'M109.15 43.93A25 25 0 1 0 115 60H92'
-const G_GAP = 'M109.15 43.93A25 25 0 0 1 115 60'
+import type { CSSProperties } from 'react'
 
-/** Recorte del viewBox alrededor del dibujo: ancho / alto. */
-const VIEWBOX = '3 28 120 64'
-const RATIO = 120 / 64
+/**
+ * Marca HubGames: «la balda». Cuatro juegos en una estantería y uno, en el color de acento, que sale de la fila: el que vas a
+ * jugar hoy. La app ordena, tú eliges. Los lomos y la balda van en el color del texto (`currentColor`) y el elegido en
+ * `--primary`. Las animaciones (entrada, el juego que sube un poco más al pasar el ratón y las de la 404 y el error) viven en
+ * globals.css. Los iconos (favicon, app instalada, badge) y la imagen para compartir llevan el mismo dibujo sobre cobalto,
+ * con los lomos al 50 %: los genera `scripts/brand-assets.mjs`.
+ */
+export const MARK_SPINES = [
+    { x: 3, y: 10, h: 16.5 },
+    { x: 10, y: 5, h: 21.5 },
+    { x: 24, y: 12, h: 14.5 },
+] as const
+export const MARK_PICK = { x: 17, y: 2, h: 19.5 } as const
+export const MARK_SHELF = { x: 2, y: 27.5, w: 28, h: 2.6 } as const
+export const MARK_SPINE_W = 5
+export const MARK_RX = 1.6
 
 type LogoMarkProps = {
-    /** Alto en px; el ancho sale de la proporción del monograma. */
+    /** Lado en px (el símbolo es cuadrado). */
     size?: number
-    /** La G y la barra de la H se rellenan al montar. */
+    /** Los lomos suben a la balda y el elegido sale de la fila al montar. */
     animated?: boolean
     /**
-     * Páginas de estado, una sola vez al montar: `lost` (404: la barra casi llega al 100 %, duda y vuelve a su 70 %) y
-     * `broken` (error: la barra parpadea dos veces y se queda en rojo de error).
+     * Páginas de estado, una sola vez al montar: `lost` (404: el juego sale, duda y vuelve a su sitio) y
+     * `broken` (error: el juego parpadea dos veces, se queda en rojo de error y cae a la balda).
      */
     variant?: 'lost' | 'broken'
     className?: string
@@ -33,21 +37,36 @@ export function LogoMark({ size = 24, animated = false, variant, className, titl
     return (
         <svg
             className={classes}
-            width={Math.round(size * RATIO)}
+            width={size}
             height={size}
-            viewBox={VIEWBOX}
-            fill="none"
-            strokeWidth={12}
+            viewBox="0 0 32 32"
+            fill="currentColor"
             role={title ? 'img' : undefined}
             aria-label={title}
             aria-hidden={title ? undefined : true}
         >
-            <path d={STEMS} stroke="currentColor" strokeLinecap="round" />
-            <path d={BAR} stroke="var(--surface-3)" />
-            <path className="hg-mark__bar" d={BAR} pathLength={100} stroke="var(--primary)" />
-            <path d={G_GAP} stroke="var(--surface-3)" strokeLinecap="round" />
-            <path d={G} stroke="var(--surface-3)" strokeLinecap="round" strokeLinejoin="round" />
-            <path className="hg-mark__g" d={G} pathLength={100} stroke="var(--primary)" strokeLinecap="round" strokeLinejoin="round" />
+            {MARK_SPINES.map((s, i) => (
+                <rect
+                    key={s.x}
+                    className="hg-mark__spine"
+                    style={{ '--i': i } as CSSProperties}
+                    x={s.x}
+                    y={s.y}
+                    width={MARK_SPINE_W}
+                    height={s.h}
+                    rx={MARK_RX}
+                />
+            ))}
+            <rect
+                className="hg-mark__pick"
+                x={MARK_PICK.x}
+                y={MARK_PICK.y}
+                width={MARK_SPINE_W}
+                height={MARK_PICK.h}
+                rx={MARK_RX}
+                fill="var(--primary)"
+            />
+            <rect x={MARK_SHELF.x} y={MARK_SHELF.y} width={MARK_SHELF.w} height={MARK_SHELF.h} rx={MARK_SHELF.h / 2} />
         </svg>
     )
 }

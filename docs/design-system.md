@@ -13,6 +13,15 @@ Dirección «Panel de actividad»: una herramienta para consultar tu biblioteca 
 - **Texto sobrio.** Español, frases cortas, mayúscula solo inicial. Sin etiquetas en MAYÚSCULAS con tracking, sin «eyebrows», sin numeraciones decorativas ni «→» en cada enlace. Botones con verbo concreto.
 - **Accesible en los dos temas.** Texto ≥ 4,5:1, foco visible, objetivos táctiles ≥ 44 px en móvil, botones-icono con `aria-label`, y nada que dependa solo del color (la rareza va siempre con su nombre o su %).
 
+## Marca
+
+**La balda** (`src/components/brand/Logo.tsx`): cuatro juegos en una estantería y uno que sale de la fila, el que vas a jugar hoy. La app ordena, tú eliges. Mockups de la elección en `docs/mockups/marca.html` y `docs/mockups/marca-bc.html`.
+
+- **En la interfaz:** lomos y balda en el color del texto, el juego elegido en `--primary`. Al lado, el nombre `Hub` + `Games` (en `--primary`), en Golos Text 700.
+- **Iconos e imagen para compartir:** fondo cobalto `#174ee6`, lomos y balda en blanco al 50 % y el elegido en blanco entero. En la imagen para compartir, «Games» va en negro. El badge de las notificaciones es la silueta en blanco sobre transparente.
+- **Movimiento:** al entrar, los lomos suben a la balda y el elegido sale de la fila; al pasar el ratón sale un poco más. En la 404 sale, duda y vuelve a su sitio; en el error parpadea, se queda en rojo y cae a la balda.
+- **Generar los archivos:** `node scripts/brand-assets.mjs` (favicon, iconos de la app, apple-touch, badge y logos de `public/img`). La imagen para compartir se captura a 1200 × 630 desde `scripts/brand-og.html`.
+
 ## Color
 
 Claro en `:root`, oscuro en `[data-theme='dark']` (lo pone `themeScript` de `src/lib/theme.ts` antes de pintar; el selector es `ThemeToggle`). **No escribas colores a mano**: usa siempre variables.
