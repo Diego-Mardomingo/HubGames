@@ -6,7 +6,11 @@ import {
     closestToLow,
     formatEuroPerHour,
     hasOwnAlert,
+    isNearLow,
     lowPosition,
+    lowsStrip,
+    matchesWishlistQuery,
+    parseWishlistView,
     matchesWishlistFilter,
     restoreAt,
     rowFacts,
@@ -180,5 +184,53 @@ describe('restoreAt', () => {
         assert.deepEqual(restoreAt([a, c], b, 1).map((g) => g.name), ['A', 'B', 'C'])
         assert.deepEqual(restoreAt([a], c, 9).map((g) => g.name), ['A', 'C'])
         assert.deepEqual(restoreAt([a, b], b, 0).map((g) => g.name), ['A', 'B'])
+    })
+})
+
+describe('isNearLow y lowsStrip', () => {
+    it('a un paso: rebajado, sin llegar al mínimo de Steam y como mucho un 25 % por encima', () => {
+        assert.equal(isNearLow(game({ price_final: 1199, discount_percent: 60, steam_low: 999 })), true)
+        assert.equal(isNearLow(game({ price_final: 1299, discount_percent: 55, steam_low: 999 })), false)
+        assert.equal(isNearLow(game({ price_final: 999, discount_percent: 66, steam_low: 999 })), false)
+        assert.equal(isNearLow(game({ price_final: 1099, discount_percent: 0, steam_low: 999 })), false)
+        assert.equal(isNearLow(game({ price_final: 1099, discount_percent: 10, steam_low: null })), false)
+    })
+
+    it('mínimos por descuento y, detrás, los cercanos de más cerca a menos', () => {
+        const low20 = game({ name: 'Bajo 20', price_final: 800, discount_percent: 20, steam_low: 800 })
+        const low75 = game({ name: 'Bajo 75', price_final: 500, discount_percent: 75, steam_low: 500 })
+        const nearFar = game({ name: 'Lejos', price_final: 1200, discount_percent: 40, steam_low: 1000 })
+        const nearClose = game({ name: 'Cerca', price_final: 1050, discount_percent: 40, steam_low: 1000 })
+        const full = game({ name: 'Normal' })
+        const { lows, near } = lowsStrip([low20, nearFar, full, low75, nearClose])
+        assert.deepEqual(lows.map((g) => g.name), ['Bajo 75', 'Bajo 20'])
+        assert.deepEqual(near.map((g) => g.name), ['Cerca', 'Lejos'])
+    })
+})
+
+describe('matchesWishlistQuery', () => {
+    it('sin mayúsculas ni tildes; vacío lo deja pasar todo', () => {
+        assert.equal(matchesWishlistQuery(game({ name: 'Pokémon Legends' }), 'pokemon'), true)
+        assert.equal(matchesWishlistQuery(game({ name: 'Celeste' }), '  CEL '), true)
+        assert.equal(matchesWishlistQuery(game({ name: 'Celeste' }), 'hades'), false)
+        assert.equal(matchesWishlistQuery(game({ name: 'Celeste' }), ''), true)
+        assert.equal(matchesWishlistQuery(game({ name: null, appid: 4242 }), '4242'), true)
+    })
+})
+
+describe('parseWishlistView', () => {
+    it('portadas por defecto', () => {
+        assert.equal(parseWishlistView(null), 'portadas')
+        assert.equal(parseWishlistView('rara'), 'portadas')
+        assert.equal(parseWishlistView('lista'), 'lista')
+    })
+})
+
+describe('orden por € por hora', () => {
+    it('el más barato por hora primero; sin duración, al final', () => {
+        const cheap = game({ name: 'Barato', price_final: 1000, hltb_main: 1200 })
+        const pricey = game({ name: 'Caro', price_final: 3000, hltb_main: 600 })
+        const unknown = game({ name: 'Sin datos', price_final: 500 })
+        assert.deepEqual(sortWishlist([unknown, pricey, cheap], 'hora').map((g) => g.name), ['Barato', 'Caro', 'Sin datos'])
     })
 })

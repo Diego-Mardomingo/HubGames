@@ -56,12 +56,15 @@ export default function PriceAlertControl({
     name,
     alert,
     onSaved,
+    variant = 'row',
 }: {
     game: AlertGame
     userId: string
     name: string
     alert: PriceAlert | null
     onSaved: (alert: PriceAlert) => void
+    /** En la fila, campana gris; sobre la portada, en un círculo oscuro (se ve siempre si el aviso es propio). */
+    variant?: 'row' | 'poster'
 }) {
     const current = alert ?? DEFAULT_ALERT
     const [open, setOpen] = useState(false)
@@ -134,14 +137,16 @@ export default function PriceAlertControl({
     const off = current.mode === 'off'
     const own = current.mode === 'precio' || current.mode === 'descuento'
     const met = own && meetsAlert(game, current)
-    const cls = ['price-alert__trigger', off && 'is-off', own && (met ? 'is-met' : 'is-set'), swing > 0 && 'is-swing'].filter(Boolean).join(' ')
+    const cls = ['wl-ib price-alert__trigger', variant === 'poster' && 'wl-ib--dark', off && 'is-off', own && (met ? 'is-met' : 'is-set'), swing > 0 && 'is-swing']
+        .filter(Boolean)
+        .join(' ')
     return (
         <Popover open={open} onOpenChange={reset}>
             <PopoverTrigger asChild>
-                <Button size="icon" variant="ghost" className={cls} aria-label={`Aviso de precio de ${name}: ${alertLabel(alert)}`} title={alertLabel(alert)}>
+                <button type="button" className={cls} aria-label={`Aviso de precio de ${name}: ${alertLabel(alert)}`} title={alertLabel(alert)}>
                     {off ? <BellOff aria-hidden /> : <Bell aria-hidden />}
                     {own && <span key={swing} className="price-alert__dot" aria-hidden />}
-                </Button>
+                </button>
             </PopoverTrigger>
             <PopoverContent align="end" className="price-alert">
                 <p className="price-alert__title">Avisarme de {name}</p>
@@ -158,7 +163,9 @@ export default function PriceAlertControl({
                                 className={`price-alert__mode ${mode === m ? 'is-active' : ''}`}
                                 onClick={() => setMode(m)}
                             >
-                                <Icon className="price-alert__mode-icon" aria-hidden />
+                                <span className="price-alert__mode-icon" aria-hidden>
+                                    <Icon />
+                                </span>
                                 <span className="price-alert__mode-label">{ALERT_MODE_LABELS[m]}</span>
                                 <span className="price-alert__mode-hint">{HINTS[m]}</span>
                             </button>
