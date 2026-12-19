@@ -16,7 +16,7 @@ export const WISHLIST_FILTER_LABELS: Record<WishlistFilter, string> = {
     pronto: 'Próximamente',
 }
 
-export const WISHLIST_SORTS = ['descuento', 'cerca', 'precio', 'valorados', 'prioridad', 'recientes', 'nombre'] as const
+export const WISHLIST_SORTS = ['descuento', 'cerca', 'precio', 'valorados', 'hora', 'prioridad', 'recientes', 'nombre'] as const
 export type WishlistSort = (typeof WISHLIST_SORTS)[number]
 
 export const WISHLIST_SORT_LABELS: Record<WishlistSort, string> = {
@@ -24,6 +24,7 @@ export const WISHLIST_SORT_LABELS: Record<WishlistSort, string> = {
     cerca: 'Más cerca de su mínimo',
     precio: 'Precio más bajo',
     valorados: 'Mejor valorados',
+    hora: 'Menos € por hora',
     prioridad: 'Prioridad de Steam',
     recientes: 'Añadidos recientemente',
     nombre: 'Nombre',
@@ -85,6 +86,8 @@ function compare(a: WishlistGame, b: WishlistGame, sort: WishlistSort): number {
             return (a.price_final ?? Infinity) - (b.price_final ?? Infinity)
         case 'valorados':
             return (b.steamspy_userscore ?? -1) - (a.steamspy_userscore ?? -1) || (b.metacritic_score ?? -1) - (a.metacritic_score ?? -1)
+        case 'hora':
+            return (rowFacts(a).euroPerHour ?? Infinity) - (rowFacts(b).euroPerHour ?? Infinity)
         case 'prioridad':
             // En Steam 0 = sin ordenar: van detrás de los ordenados, de más reciente a más antiguo.
             return (a.priority || Infinity) - (b.priority || Infinity) || Date.parse(b.date_added) - Date.parse(a.date_added)
@@ -93,6 +96,51 @@ function compare(a: WishlistGame, b: WishlistGame, sort: WishlistSort): number {
         case 'nombre':
             return 0
     }
+}
+
+/** Vistas de la página: portadas (por defecto) o lista. */
+export const WISHLIST_VIEWS = ['portadas', 'lista'] as const
+export type WishlistView = (typeof WISHLIST_VIEWS)[number]
+
+export const WISHLIST_VIEW_LABELS: Record<WishlistView, string> = { portadas: 'Portadas', lista: 'Lista' }
+
+/** Lo que se ha guardado en el navegador, o portadas si no es una vista conocida. */
+export function parseWishlistView(value: string | null | undefined): WishlistView {
+    return (WISHLIST_VIEWS as readonly string[]).includes(value ?? '') ? (value as WishlistView) : 'portadas'
+}
+
+/** Buscar en la wishlist: el nombre contiene lo escrito, sin mayúsculas ni tildes. */
+export function matchesWishlistQuery(game: Pick<WishlistGame, 'name' | 'appid'>, query: string): boolean {
+    const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+    const q = fold(query)
+    return !q || fold(game.name ?? `App ${game.appid}`).includes(q)
+}
+
+/** Margen sobre el mínimo de Steam para estar «a un paso» de él (un 25 % más caro como mucho). */
+export const NEAR_LOW_MARGIN = 1.25
+
+/**
+ * A un paso de su mínimo: rebajado, sin llegar al mínimo de Steam y a no más de un 25 % por encima de él. Salen
+ * detrás de los mínimos en la franja de arriba.
+ */
+export function isNearLow(game: Pick<WishlistGame, 'price_final' | 'discount_percent' | 'steam_low' | 'all_low'>): boolean {
+    return (
+        isOnSale(game) &&
+        !isAtHistoricalLow(game) &&
+        game.price_final !== null &&
+        game.steam_low !== null &&
+        game.steam_low > 0 &&
+        game.price_final <= game.steam_low * NEAR_LOW_MARGIN
+    )
+}
+
+/** La franja «Hoy en su mínimo»: los que están en él (más descuento primero) y luego los que están a un paso (más cerca primero). */
+export function lowsStrip(games: WishlistGame[]): { lows: WishlistGame[]; near: WishlistGame[] } {
+    const lows = sortWishlist(games.filter(isAtHistoricalLow), 'descuento')
+    const near = games
+        .filter(isNearLow)
+        .sort((a, b) => (a.price_final! - a.steam_low!) - (b.price_final! - b.steam_low!) || byName(a, b))
+    return { lows, near }
 }
 
 export function sortWishlist(games: WishlistGame[], sort: WishlistSort): WishlistGame[] {

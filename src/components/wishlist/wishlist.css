@@ -8,11 +8,11 @@
 }
 
 /* Aviso propio: campana en cobalto con un punto (en verde si el precio de hoy ya lo cumple) */
-.hg-button.price-alert__trigger.is-set {
+.price-alert__trigger.is-set {
   color: var(--primary);
 }
 
-.hg-button.price-alert__trigger.is-met {
+.price-alert__trigger.is-met {
   color: var(--sc-top);
 }
 
@@ -48,15 +48,15 @@
 .price-alert {
   display: grid;
   gap: 0.6rem;
-  width: 300px;
-  padding: 0.75rem;
+  width: 330px;
+  padding: 0.9rem;
 }
 
 .price-alert__title {
   overflow: hidden;
   margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -68,8 +68,9 @@
 
 .price-alert__mode {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 1px 8px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 10px;
   padding: 0.5rem 0.65rem;
   border: 0;
   border-radius: var(--radius-sm);
@@ -93,14 +94,24 @@
 
 .price-alert__mode-icon {
   grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s;
+}
+
+.price-alert__mode-icon svg {
   width: 15px;
   height: 15px;
-  margin-top: 2px;
-  color: var(--muted);
 }
 
 .price-alert__mode.is-active .price-alert__mode-icon {
-  color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .price-alert__now {
@@ -126,7 +137,7 @@
 }
 
 .price-alert__mode.is-active .price-alert__mode-label {
-  color: var(--primary);
+  color: var(--foreground);
 }
 
 .price-alert__mode-hint {
@@ -262,142 +273,685 @@
 }
 
 /* ══ /wishlist ══
-   Fila de un pendiente sin comprar: cápsula, nombre (y su lista si está en la Biblioteca), duración, notas y €/h;
-   precio con veredicto y regla (amarillo en mínimo, ámbar si ha estado más barato). */
-.wish-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+   Arriba, «Hoy en su mínimo» (el carrusel del Inicio); debajo, toda la lista en portadas (por defecto) o en filas planas.
+   El color solo habla del precio: amarillo = mínimo histórico, verde = rebajado, ámbar = ha estado más barato. */
+.wl .page-subtitle .wl-hl {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--deal);
+  color: var(--deal-foreground);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.wl .page-subtitle b {
+.wl-sec + .wl-sec {
+  margin-top: 2.25rem;
+}
+
+.wl-head-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Hoy en su mínimo: la cabecera del juego, el sello amarillo, el precio grande y lo que te ahorras ── */
+.wl-lows {
+  grid-auto-columns: calc((100% - 3 * 16px) / 3.4);
+  gap: 16px;
+}
+
+.wl-low {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.wl-low__art {
+  position: relative;
+  display: block;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.wl-low__art .game-cover img {
+  transition: opacity 0.2s var(--ease-out), transform 0.45s var(--ease-out);
+}
+
+.wl-low:hover .wl-low__art img {
+  transform: scale(1.04);
+}
+
+.wl-low:focus-visible {
+  outline: none;
+}
+
+.wl-low:focus-visible .wl-low__art {
+  box-shadow: 0 0 0 2px var(--cursor);
+}
+
+.wl-low__off,
+.wl-low__near,
+.wl-low__met {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.wl-low__off {
+  left: 10px;
+  overflow: hidden;
+  background: var(--deal);
+  color: var(--deal-foreground);
+  font-weight: 800;
+}
+
+.wl-low__off svg,
+.wl-low__met svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.4;
+}
+
+.wl-low__near,
+.wl-low__met {
+  background: rgb(0 0 0 / 0.78);
+  color: #fff;
+  font-weight: 650;
+  backdrop-filter: blur(6px);
+}
+
+.wl-low__near {
+  left: 10px;
+}
+
+.wl-low__met {
+  right: 10px;
+}
+
+.wl-low__met svg {
+  color: oklch(0.79 0.115 155);
+}
+
+.wl-low__name {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wl-low__price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -6px;
+}
+
+.wl-low__price b {
+  font-size: 1.5rem;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+}
+
+.wl-low__price s {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.wl-low__save {
+  margin-left: auto;
+  color: var(--sc-top);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.wl-low__save.is-near {
+  color: var(--sc-mid);
+}
+
+.wl-low__meta {
+  display: flex;
+  gap: 12px;
+  margin-top: -6px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.wl-low__all {
   color: var(--foreground);
   font-weight: 600;
 }
 
-/* Filtros: icono con su color y contador (amarillo sólido en mínimo histórico, verde en oferta, cobalto con aviso) */
-.wl-filters .hg-seg__opt {
-  min-height: 32px;
-  padding: 0 0.7rem;
+.wl-low.is-near .wl-low__art img {
+  filter: saturate(0.7);
 }
 
-.hg-seg__icon {
-  display: inline-flex;
+.wl-low.is-near:hover .wl-low__art img {
+  filter: none;
 }
 
-.wl-f-ic {
-  color: var(--muted);
+.wl-lows__sep {
+  width: 1px;
+  margin: 0 4px;
+  background: var(--border);
 }
 
-.wl-f-ic.is-deal {
-  color: var(--warning);
+/* ── Barra: filtros a la izquierda; buscar, orden y vista a la derecha ── */
+.wl-tools {
+  margin-bottom: 0;
 }
 
-.wl-f-ic.sc-top,
-.wl-f-ic.st-todos {
-  color: var(--c);
+.wl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.hg-seg__count.wl-cnt {
-  justify-content: center;
+.wl-chip .wl-f-ic {
+  color: inherit;
+}
+
+.wl-chip--deal .wl-f-ic {
+  color: color-mix(in srgb, var(--deal) 55%, var(--deal-foreground));
+}
+
+[data-theme='dark'] .wl-chip--deal .wl-f-ic {
+  color: var(--deal);
+}
+
+.wl-chip[aria-pressed='true'] .wl-f-ic {
+  color: inherit;
+}
+
+.wl-chip__n {
+  display: grid;
+  place-items: center;
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 12%, transparent);
-  color: var(--muted);
-  font-size: 0.71875rem;
-  font-weight: 700;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 750;
+  transition: background 0.2s, color 0.2s;
 }
 
-.hg-seg__count.wl-cnt.hg-tint {
-  /* Sobre --surface y no sobre el carril gris del control, que le quitaría contraste */
-  background: color-mix(in srgb, var(--c) var(--tint), var(--surface));
-  color: var(--c);
+.wl-chip[aria-pressed='true'] .wl-chip__n {
+  background: color-mix(in srgb, var(--background) 18%, transparent);
 }
 
-.hg-seg__count.wl-cnt.is-deal {
+.wl-chip--deal:not(.is-zero) .wl-chip__n {
   background: var(--deal);
   color: var(--deal-foreground);
 }
 
-.wl-cnt.is-zero {
-  opacity: 0.55;
+.wl-chip.is-zero .wl-chip__n {
+  opacity: 0.5;
 }
 
-.wl-sort {
+.wl-find {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  width: 220px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  transition: width 0.3s var(--ease-out), box-shadow 0.15s;
+}
+
+.wl-find:focus-within {
+  width: 260px;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.wl-find > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.wl-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.wl-find input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.wl-find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.wl-find kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 0.6875rem var(--font-sans, inherit);
+}
+
+.wl-find__clear {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.wl-find__clear:hover {
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+
+.wl-find__clear svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lib-select.wl-sort {
+  min-width: 0;
+}
+
+/* «Toda tu wishlist» con el buscador a la derecha */
+.wl-all-head {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 10px;
+}
+
+.wl-all-head .wl-find {
+  margin-left: auto;
+}
+
+.wl-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 14px 0 12px;
   color: var(--muted);
   font-size: 0.8125rem;
-  font-weight: 500;
 }
 
-.wl-sort .lib-select {
-  min-width: 210px;
-  height: 38px;
+.wl-posters + .lib-more,
+.wl-rows + .lib-more {
+  margin-top: 1.5rem;
 }
 
-/* Lista: cada fila en un .wl-item que se pliega al quitarla */
-.wl-list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* Cada juego en un .wl-item, que se pliega al quitarlo */
 .wl-item {
   display: grid;
   grid-template-rows: 1fr;
   min-width: 0;
-  transition: grid-template-rows 0.24s var(--ease-out), margin 0.24s var(--ease-out);
+  list-style: none;
+  transition: grid-template-rows 0.24s var(--ease-out), opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
 }
 
-.wl-item > .hg-row {
+.wl-item > * {
   min-height: 0;
 }
 
-.hg-row.wl-row {
-  grid-template-columns: 112px minmax(0, 1fr) 236px auto;
-  gap: 1.1rem;
+/* Botón redondo de icono: campana y menú */
+.wl-ib {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s, opacity 0.15s;
+}
+
+.wl-ib:hover,
+.wl-ib[aria-expanded='true'],
+.wl-ib[data-state='open'] {
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+
+.wl-ib:active {
+  transform: scale(0.92);
+}
+
+.wl-ib:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.wl-ib svg {
+  width: 17px;
+  height: 17px;
+}
+
+.wl-ib.is-off {
+  color: var(--faint, var(--muted));
+}
+
+.wl-ib.is-set {
+  color: var(--primary);
+}
+
+.wl-ib.is-met {
+  color: var(--sc-top);
+}
+
+/* Sobre la portada: círculo oscuro */
+.wl-ib--dark,
+.wl-ib--dark.is-off {
+  width: 30px;
+  height: 30px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+
+.wl-ib--dark:hover,
+.wl-ib--dark[data-state='open'] {
+  background: rgb(0 0 0 / 0.92);
+  color: #fff;
+}
+
+.wl-ib--dark.is-set {
+  color: oklch(0.78 0.13 264);
+}
+
+.wl-ib--dark.is-met {
+  color: oklch(0.82 0.13 155);
+}
+
+.wl-ib--dark .price-alert__dot {
+  top: 6px;
+  right: 6px;
+  box-shadow: none;
+}
+
+.wl-ib--dark svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Menú ⋯ */
+.wl-menu {
+  max-width: 290px;
+}
+
+.wl-menu__note {
+  margin: 0;
+  padding: 4px 10px 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* ── Portadas (la de la Biblioteca): el precio encima; campana y menú arriba a la derecha ── */
+.lib-posters.wl-posters {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 16px;
+}
+
+.wl-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.wl-tag i {
+  font-style: normal;
+  color: oklch(0.82 0.13 155);
+}
+
+.wl-tag--soon {
+  right: auto;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.wl-tag svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.wl-deal {
+  overflow: hidden;
+}
+
+.wl-poster__acts {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.wl-poster__acts > * {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s, transform 0.18s, background 0.15s;
+}
+
+.wl-poster:hover .wl-poster__acts > *,
+.wl-poster:focus-within .wl-poster__acts > *,
+.wl-poster__acts > [data-state='open'],
+.wl-poster__acts > .is-set,
+.wl-poster__acts > .is-met {
+  opacity: 1;
+  transform: none;
+}
+
+.wl-poster__meta {
+  display: flex;
+  gap: 10px;
+  margin-top: -5px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* Datos con color: Metacritic, reseñas y €/h */
+.wl-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.wl-fact > svg {
+  width: 13px;
+  height: 13px;
+}
+
+.wl-fact__lbl {
+  color: var(--muted);
+}
+
+.wl-sc {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--c, var(--foreground));
+  font-weight: 700;
+}
+
+.wl-sc svg {
+  width: 12px;
+  height: 12px;
+}
+
+.wl-fact.sc-top { --c: var(--sc-top); }
+.wl-fact.sc-good { --c: var(--sc-good); }
+.wl-fact.sc-mid { --c: var(--sc-mid); }
+.wl-fact.sc-bad { --c: var(--sc-bad); }
+
+/* ── Lista: filas planas, la cabecera del juego a la izquierda ── */
+.wl-rows {
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.wl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) minmax(170px, 230px) 196px 74px;
+  align-items: center;
+  gap: 20px;
   min-height: 84px;
-  padding: 10px 10px 10px 16px;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  padding: 10px 12px;
+  border-radius: var(--radius-lg, 14px);
+  transition: background 0.15s;
 }
 
-.wl-row .hg-row__cover img {
-  transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+.wl-item + .wl-item > .wl-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--border);
+  transition: opacity 0.15s;
 }
 
-.wl-row:hover .hg-row__cover img {
+.wl-row:hover,
+.wl-row:has(:focus-visible) {
+  background: var(--surface);
+}
+
+.wl-row:hover::before,
+.wl-row:has(:focus-visible)::before,
+.wl-item:hover + .wl-item > .wl-row::before,
+.wl-item:has(:focus-visible) + .wl-item > .wl-row::before {
+  opacity: 0;
+}
+
+.wl-row__art {
+  position: relative;
+  display: block;
+  width: 128px;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.wl-row__art img {
+  transition: opacity 0.2s var(--ease-out), transform 0.4s var(--ease-out) !important;
+}
+
+.wl-row:hover .wl-row__art img {
   transform: scale(1.05);
 }
 
-.wl-main {
+.wl-row__main {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
-.wl-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.wl-name .hg-row__link {
-  min-width: 0;
+.wl-row__name {
+  margin: 0;
+  overflow: hidden;
   font-size: 0.9375rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wl-row__link {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+/* Toda la fila abre la ficha */
+.wl-row__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.wl-row__link:focus-visible {
+  outline: none;
+}
+
+.wl-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.wl-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .wl-lib {
   display: inline-flex;
-  flex: none;
   align-items: center;
   gap: 4px;
 }
@@ -413,177 +967,50 @@
   height: 11px;
 }
 
-.wl-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.wl-meta--sub {
-  font-size: 0.75rem;
-}
-
-.wl-mc,
-.wl-rev {
+.wl-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  white-space: nowrap;
-}
-
-.wl-mc__lbl {
-  color: var(--muted);
-  font-size: 0.6875rem;
-  font-weight: 700;
-}
-
-.wl-eph {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 6px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c, var(--muted)) 14%, transparent);
+  color: var(--c, var(--muted));
   font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.wl-alert {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 6px;
-  font-size: 0.71875rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.wl-alert svg,
-.wl-soon svg {
-  width: 12px;
-  height: 12px;
-}
-
-.wl-alert.is-off {
-  padding: 0;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.wl-alert.is-new {
-  animation: hg-pop-in 0.26s var(--ease-out) 0.1s backwards;
-}
-
-/* Añadido solo en HubGames: abrir su página de Steam para añadirlo allí */
-.wl-tosteam {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--foreground);
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.wl-tosteam:hover {
-  text-decoration: underline;
-}
-
-.wl-tosteam svg {
+.wl-pill svg {
+  flex: none;
   width: 12px;
   height: 12px;
 }
 
-.wl-soon {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.wl-pill.sc-top { --c: var(--sc-top); }
+.wl-pill.st-pendiente { --c: var(--st-pendiente); }
+.wl-pill--own { --c: var(--primary); }
+.wl-pill--plain { --c: var(--muted); }
+
+.wl-pill--link:hover {
+  background: color-mix(in srgb, var(--c, var(--muted)) 24%, transparent);
   color: var(--foreground);
-  font-weight: 600;
 }
 
-/* Precio: descuento, precio de hoy y el de antes; veredicto; regla */
-.wl-price {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
+.wl-pill.is-new {
+  animation: hg-pop-in 0.3s var(--ease-out) 0.1s backwards;
 }
 
-.wl-price__now {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.wl-cut {
-  align-self: center;
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-size: 0.78125rem;
-  font-weight: 700;
-}
-
-.wl-big {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.wl-was {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.wl-verdict {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.wl-verdict__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.wl-verdict__tag svg {
-  width: 12px;
-  height: 12px;
-}
-
-.wl-plain {
-  background: var(--surface-2);
-  color: var(--muted);
-}
-
-.wl-price--none {
-  justify-items: end;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.wl-price--none b {
-  color: var(--foreground);
-  font-size: 0.9375rem;
-}
-
-/* Regla pequeña: de lo más barato que ha estado (izquierda) al precio normal (derecha) */
+/* Regla pequeña (la de la ficha): de lo más barato que ha estado (izquierda) al precio normal (derecha) */
 .wl-rule {
+  position: relative;
+  z-index: 1;
   display: grid;
   min-width: 0;
-  gap: 3px;
-  padding-top: 3px;
+  gap: 6px;
 }
 
 .wl-rule__track {
@@ -592,17 +1019,20 @@
   margin: 0 5px;
   border-radius: 999px;
   background: var(--surface-3);
-  overflow: clip;
-  overflow-clip-margin: 9px;
 }
 
 .wl-rule__low {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--lw);
-  border-radius: 999px 0 0 999px;
-  background: var(--deal);
+  inset: 0 auto 0 -5px;
+  width: calc(var(--lw) + 5px);
+  min-width: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--deal) 45%, transparent);
   transform-origin: left;
+}
+
+.wl-rule.is-low .wl-rule__low {
+  background: var(--deal);
 }
 
 .wl-rule__pos {
@@ -616,38 +1046,43 @@
   position: absolute;
   top: 50%;
   left: 0;
-  width: 13px;
-  height: 13px;
-  border: 2.5px solid var(--surface);
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--foreground);
-  box-shadow: 0 0 0 1px var(--border-hover);
+  box-shadow: 0 0 0 3px var(--background);
   translate: -50% -50%;
+  transition: box-shadow 0.15s;
+}
+
+.wl-row:hover .wl-rule__dot,
+.wl-row:has(:focus-visible) .wl-rule__dot {
+  box-shadow: 0 0 0 3px var(--surface);
 }
 
 .wl-rule.is-low .wl-rule__dot {
   background: var(--deal);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--deal-foreground) 45%, transparent);
+  box-shadow: 0 0 0 3px var(--background), 0 0 0 4.5px var(--deal-foreground);
+}
+
+.wl-row:hover .wl-rule.is-low .wl-rule__dot,
+.wl-row:has(:focus-visible) .wl-rule.is-low .wl-rule__dot {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--deal-foreground);
 }
 
 .wl-rule__labels {
   display: flex;
   min-width: 0;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.2;
   white-space: nowrap;
 }
 
-/* Si el mínimo es de otra tienda, su nombre va debajo («en Epic Games Store») y se recorta si no cabe */
 .wl-rule__min {
-  display: grid;
   min-width: 0;
-}
-
-.wl-rule__shop {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -658,69 +1093,138 @@
 
 .wl-rule__labels b {
   color: var(--foreground);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .wl-rule--none {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+}
+
+/* Precio: descuento, precio de hoy y el de antes; debajo, lo que dice de él */
+.wl-price {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 0;
   text-align: right;
 }
 
-/* Acciones: aviso, tienda y quitar (los de Steam no tienen papelera: dejan su hueco) */
-.wl-actions {
+.wl-price__now {
   display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.wl-off {
+  flex: none;
+  align-self: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--sc-top) 15%, transparent);
+  color: var(--sc-top);
+  font-size: 0.75rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.wl-off.is-low {
+  position: relative;
+  overflow: hidden;
+  background: var(--deal);
+  color: var(--deal-foreground);
+}
+
+.wl-big {
+  font-size: 1.25rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+}
+
+.wl-was {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.wl-say {
+  display: inline-flex;
   align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wl-say svg {
+  width: 12px;
+  height: 12px;
+}
+
+.wl-say--low {
+  color: oklch(0.5 0.12 88);
+  font-weight: 700;
+}
+
+[data-theme='dark'] .wl-say--low {
+  color: color-mix(in srgb, var(--deal) 75%, var(--foreground));
+}
+
+.wl-say--was {
+  color: var(--sc-mid);
+}
+
+.wl-price--none b {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.wl-row__acts {
+  position: relative;
+  z-index: 1;
+  display: flex;
   justify-content: flex-end;
   gap: 2px;
 }
 
-.wl-actions .hg-button.hg-button--icon-only {
-  width: 36px;
-  height: 36px;
-  color: var(--muted);
+.wl-row .wl-more {
+  opacity: 0.55;
 }
 
-.wl-actions .hg-button:hover {
-  color: var(--foreground);
+.wl-row:hover .wl-more,
+.wl-row:has(:focus-visible) .wl-more,
+.wl-row .wl-more[data-state='open'] {
+  opacity: 1;
 }
 
-.wl-actions .hg-button.price-alert__trigger.is-set {
-  color: var(--primary);
-}
-
-.wl-actions .hg-button.price-alert__trigger.is-met {
-  color: var(--sc-top);
-}
-
-.wl-actions .hg-button.wl-trash:hover {
-  color: var(--danger);
-}
-
-.wl-actions__gap {
-  width: 36px;
-  height: 36px;
-}
-
-/* Quitar: la fila se desliza y se apaga, y luego se cierra el hueco */
-.wl-item.is-leaving > .wl-row {
+/* Quitar: la fila se desliza y se apaga, y luego se cierra el hueco (en portadas, solo se funde) */
+.wl-item.is-leaving {
   opacity: 0;
-  transform: translateX(28px);
+  transform: translateX(24px);
+}
+
+.wl-posters .wl-item.is-leaving {
+  transform: scale(0.94);
 }
 
 .wl-item.is-collapsing {
   grid-template-rows: 0fr;
-  margin-bottom: -6px;
 }
 
 .wl-item.is-collapsing > .wl-row {
   overflow: hidden;
   padding-top: 0;
   padding-bottom: 0;
-  border-width: 0;
+  min-height: 0;
 }
 
-/* Deshacer: vuelve a su sitio con el cursor de selección que se apaga */
+/* Deshacer: vuelve a su sitio con un fondo en cobalto que se apaga */
 .wl-item.is-back {
   animation: hg-enter 0.32s var(--ease-out);
 }
@@ -729,41 +1233,56 @@
   animation: wl-back 1.2s var(--ease-out);
 }
 
-@keyframes wl-back {
-  from { box-shadow: 0 0 0 2px var(--cursor); }
+.wl-item.is-back .lib-poster__art {
+  animation: wl-back-ring 1.2s var(--ease-out);
 }
 
-/* Vacíos (EmptyState): el icono del filtro toma el color del vacío (neutro, o amarillo sólido en el mínimo) */
+@keyframes wl-back {
+  from { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+}
+
+@keyframes wl-back-ring {
+  from { box-shadow: 0 0 0 3px var(--cursor); }
+}
+
+/* Vacíos (EmptyState): el icono del filtro toma el color del vacío */
 .hg-empty__icon .wl-f-ic {
   color: inherit;
 }
 
-/* Cargando: esqueleto con la forma de las filas (huesos de components/ui/skeleton.tsx) */
+/* Cargando: esqueleto con la forma de la vista */
 .wl-loading {
   display: grid;
   gap: 1rem;
 }
 
 .wl-loading__bar {
-  width: min(560px, 100%);
-  height: 38px;
-  border-radius: var(--radius-sm);
+  width: min(620px, 100%);
+  height: 34px;
+  border-radius: 999px;
 }
 
-.wl-skel-row__cover {
-  height: 52px;
+.wl-skel-poster {
+  display: grid;
+  gap: 10px;
+}
+
+.wl-skel-poster__art {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
 }
 
 .wl-skel-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 200px;
-  gap: 1.1rem;
+  grid-template-columns: 128px minmax(0, 1fr) 200px;
+  gap: 20px;
   align-items: center;
   min-height: 84px;
-  padding: 10px 16px;
-  background: var(--surface);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.wl-skel-row__cover {
+  height: 60px;
 }
 
 .wl-skel-row__lines,
@@ -777,66 +1296,75 @@
 }
 
 .wish-attribution {
-  margin: 0.5rem 0 0;
+  margin: 1.75rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
-  text-align: center;
+  font-size: 0.8125rem;
 }
 
 .wish-attribution a {
   color: var(--muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* ── Microanimaciones de /wishlist ──
-   Entrada (solo al llegar, .is-entering): filas escalonadas, contadores con pop, el mínimo histórico destella en
-   amarillo y su sello salta, el tramo amarillo de la regla crece y el punto se desliza desde el precio normal.
-   Al filtrar, fundido cruzado (.wl-swap) y solo el punto, más corto. */
+.wish-attribution a:hover {
+  color: var(--foreground);
+}
+
+/* ── Microanimaciones ──
+   Entrada (solo al llegar, .is-entering): tarjetas y juegos escalonados, una franja de luz cruza una vez los sellos
+   amarillos y el punto de cada regla se desliza desde el precio normal. Al filtrar o cambiar de vista, fundido. */
+.wl.is-entering .wl-low {
+  animation: hg-enter 0.45s var(--ease-out) backwards;
+}
+
+.wl.is-entering .wl-low:nth-child(2) { animation-delay: 45ms; }
+.wl.is-entering .wl-low:nth-child(3) { animation-delay: 90ms; }
+.wl.is-entering .wl-low:nth-child(4) { animation-delay: 135ms; }
+.wl.is-entering .wl-low:nth-child(n + 5) { animation-delay: 180ms; }
+
 .wl.is-entering .wl-item {
-  animation: hg-enter 0.32s var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 8) * 30ms);
+  animation: hg-enter 0.4s var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * 26ms);
 }
 
-.wl.is-entering .wl-filters .wl-cnt {
-  animation: hg-pop-in 0.26s var(--ease-out) backwards;
-  animation-delay: 120ms;
+.wl-low__off::after,
+.wl-off.is-low::after,
+.wl-deal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 
-.wl.is-entering .wl-row.v-low {
-  animation: wl-deal-flash 1s var(--ease-out) backwards;
-  animation-delay: calc(380ms + min(var(--i, 0), 8) * 30ms);
+.wl.is-entering .wl-low__off::after {
+  animation: wl-shine 0.9s var(--ease-out) 0.35s;
 }
 
-.wl.is-entering .wl-row.v-low .hg-deal {
-  animation: wl-deal-pop 0.5s var(--ease-out) backwards;
-  animation-delay: calc(380ms + min(var(--i, 0), 8) * 30ms);
-}
-
-.wl.is-entering .wl-rule__low {
-  animation: hg-bar-fill 0.4s var(--ease-out) backwards;
-  animation-delay: calc(150ms + min(var(--i, 0), 8) * 30ms);
+.wl.is-entering .wl-off.is-low::after,
+.wl.is-entering .wl-deal::after {
+  animation: wl-shine 0.9s var(--ease-out) backwards;
+  animation-delay: calc(450ms + min(var(--i, 0), 14) * 26ms);
 }
 
 .wl.is-entering .wl-rule__pos {
-  animation: wl-dot-slide 0.6s var(--ease-out) backwards;
-  animation-delay: calc(200ms + min(var(--i, 0), 8) * 30ms);
+  animation: wl-dot-slide 0.9s var(--ease-out) backwards;
+  animation-delay: calc(150ms + min(var(--i, 0), 14) * 26ms);
 }
 
 .wl:not(.is-entering) .wl-swap {
-  animation: wl-fade 0.2s var(--ease-out);
+  animation: wl-fade 0.22s var(--ease-out);
 }
 
 .wl:not(.is-entering) .wl-swap .wl-rule__pos {
-  animation: wl-dot-slide 0.45s var(--ease-out) backwards;
+  animation: wl-dot-slide 0.5s var(--ease-out) backwards;
 }
 
-@keyframes wl-deal-flash {
-  from { background-color: color-mix(in srgb, var(--deal) 38%, var(--surface)); }
-}
-
-@keyframes wl-deal-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  55% { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); }
+@keyframes wl-shine {
+  to { transform: translateX(120%); }
 }
 
 @keyframes wl-dot-slide {
@@ -847,118 +1375,164 @@
   from { opacity: 0; }
 }
 
-/* ── ~1000 px: la columna del precio se estrecha ── */
+/* ── Tableta: sin regla y precio más estrecho ── */
 @media (max-width: 1100px) {
-  .hg-row.wl-row {
-    grid-template-columns: 112px minmax(0, 1fr) 210px auto;
-    gap: 0.9rem;
+  .wl-lows {
+    grid-auto-columns: calc((100% - 2 * 16px) / 2.4);
   }
 
-  .wl-rev__label {
+  .wl-row {
+    grid-template-columns: 112px minmax(0, 1fr) 190px 74px;
+  }
+
+  .wl-row__art {
+    width: 112px;
+  }
+
+  .wl-row .wl-rule {
     display: none;
   }
 }
 
-/* ── Móvil: cápsula y nombre arriba; precio, veredicto y regla a todo el ancho debajo, con las acciones a 44 px ── */
+/* ── Móvil: carrusel al 78 %, filtros que se deslizan, buscador a lo ancho y filas compactas ── */
 @media (max-width: 640px) {
-  .wish-toolbar {
-    gap: 8px;
+  .wl-sec + .wl-sec {
+    margin-top: 1.75rem;
   }
 
-  .wish-toolbar > .hg-seg {
-    max-width: 100%;
+  .wl-lows {
+    grid-auto-columns: 78%;
+    gap: 12px;
   }
 
-  .wl-filters .hg-seg__opt {
-    min-height: 38px;
+  .wl-low__price b {
+    font-size: 1.3rem;
   }
 
-  .wl-sort {
-    width: 100%;
+  .wl-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: calc(100% + 2rem);
+    margin: 0 -1rem;
+    padding: 0 1rem;
   }
 
-  .wl-sort .lib-select {
+  .wl-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wl-tools .lib-tools__sp {
+    display: none;
+  }
+
+  .wl-all-head .wl-find {
+    flex: 1 1 100%;
+    width: auto;
+    height: 40px;
+    margin-left: 0;
+  }
+
+  .wl-find:focus-within {
+    width: auto;
+  }
+
+  .wl-find kbd,
+  .wl-note__hint {
+    display: none;
+  }
+
+  .lib-select.wl-sort {
     flex: 1;
-    height: 44px;
-    min-width: 0;
   }
 
-  .hg-row.wl-row {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
+  .lib-posters.wl-posters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .wl-poster__acts > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .wl-rows {
+    margin: 0 -8px;
+  }
+
+  .wl-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
     grid-template-areas:
-      "cover main main"
-      "price price act";
-    gap: 10px 12px;
-    padding: 10px 8px 8px 14px;
-    align-items: start;
+      'art main price'
+      'art main acts';
+    gap: 2px 12px;
+    min-height: 0;
+    padding: 12px 8px;
   }
 
-  .wl-row .hg-row__cover {
-    grid-area: cover;
+  .wl-row__art {
+    grid-area: art;
+    align-self: start;
+    width: 84px;
   }
 
-  .wl-main {
+  .wl-row__main {
     grid-area: main;
-    gap: 4px;
+    align-self: start;
+  }
+
+  .wl-row__name {
+    font-size: 0.875rem;
+  }
+
+  .wl-facts {
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .wl-wide,
+  .wl-fact__lbl {
+    display: none;
   }
 
   .wl-price {
     grid-area: price;
-    align-self: center;
+    align-self: start;
   }
 
-  .wl-actions {
-    grid-area: act;
-    align-self: end;
+  .wl-price__now {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
   }
 
-  .wl-actions .hg-button.hg-button--icon-only,
-  .wl-actions__gap {
-    width: 44px;
-    height: 44px;
+  .wl-big {
+    font-size: 1.0625rem;
   }
 
-  .wl-price__now,
-  .wl-verdict {
-    justify-content: flex-start;
-  }
-
-  .wl-price__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-  }
-
-  .wl-price--none {
-    justify-items: start;
-  }
-
-  .wl-rule--none {
-    text-align: left;
-  }
-
-  .wl-rev__label,
-  .wl-mc__lbl {
+  .wl-was,
+  .wl-say {
     display: none;
   }
 
-  .wl-name {
-    flex-wrap: wrap;
-    gap: 4px 8px;
+  .wl-row__acts {
+    grid-area: acts;
+    align-self: end;
+    margin-right: -6px;
   }
 
-  .wl-name .hg-row__link {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    font-size: 0.875rem;
-    line-height: 1.3;
-    white-space: normal;
+  .wl-row .wl-more {
+    opacity: 1;
+  }
+
+  .wl-ib:not(.wl-ib--dark) {
+    width: 40px;
+    height: 40px;
   }
 
   .wl-skel-row {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
   }
 
   .wl-skel-row__price {
@@ -966,13 +1540,20 @@
   }
 
   .wl-skel-row__cover {
-    height: 45px;
+    height: 40px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wl-item,
-  .hg-row.wl-row {
+  .wl-row,
+  .wl-find {
     transition: none;
+  }
+
+  .wl-low__off::after,
+  .wl-off.is-low::after,
+  .wl-deal::after {
+    display: none;
   }
 }
